@@ -676,7 +676,7 @@
         record = Ghosts.enabled.record ? options.world_record : null; // (its ghost off: not raced)
         kept = recorder.savable();
         this.has_next = !!(typeof options.has_next_level === "function" ? options.has_next_level() : void 0);
-        caption = !kept ? '' : record && time < record.time ? 'New World Record!' : (best == null) || time < best ? 'New Personal Record!' : '';
+        caption = !kept ? '' : record && time < record.time ? '<div class="fp-caption fp-world">New World Record!</div>' : (best == null) || time < best ? '<div class="fp-caption">New Personal Record!</div>' : '';
         lines = [];
         if (best != null) {
           lines.push(this.line('Your best', best, time));
@@ -697,7 +697,7 @@
   <div class="fp-card">
     <div class="fp-title">${number ? `Level #${number}` : 'Finished!'}</div>
     <div class="fp-time">${TimePanel.format(time)}</div>
-    ${caption ? `<div class=\"fp-caption\">${caption}</div>` : ''}
+    ${caption}
     ${!kept ? '<div class="fp-note">From a checkpoint: this run isn\'t kept</div>' : ''}
     ${lines.length ? `<div class=\"fp-lines\">${lines.join('')}</div>` : ''}
     <div class="fp-buttons">
@@ -736,7 +736,7 @@
         return `<div class="fp-line">
   <span class="fp-label" title="${$('<span>').text(label).html()}">${$('<span>').text(label).html()}</span>
   <span class="fp-value">${TimePanel.format(reference)}</span>
-  <span class="fp-diff ${klass}">${GameScene.format_diff(diff)}</span>
+  <span class="fp-diff ${klass}"><span class="fp-badge">${GameScene.format_diff(diff)}</span></span>
 </div>`;
       }
 

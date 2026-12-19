@@ -1608,13 +1608,13 @@ html.mobile .fps-meter {
 
 .fp-card {
   pointer-events: auto;
-  min-width: 300px;
-  padding: 20px 26px 16px;
-  border-radius: 16px;
-  background: rgba(16, 18, 22, 0.72);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  width: 320px;
+  padding: 22px 22px 20px;
+  border-radius: 20px;
+  background: rgba(16, 18, 22, 0.78);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   text-align: center;
   animation: fp-in 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
@@ -1625,42 +1625,53 @@ html.mobile .fps-meter {
 }
 
 .fp-title {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  opacity: 0.7;
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .fp-time {
-  margin-top: 2px;
-  font-size: 46px;
+  margin-top: 6px;
+  font-size: 52px;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1;
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
+/* (a badge under the time: blue for the player, gold for the world) */
 .fp-caption {
-  margin-top: 2px;
-  color: #4FC0FF; /* (the blue of the ghosts of the bar, lighter) */
-  font-size: 15px;
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(79, 192, 255, 0.16);
+  color: #7FD3FF;
+  font-size: 12px;
   font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.fp-caption.fp-world {
+  background: rgba(255, 200, 60, 0.18);
+  color: #FFD36B;
 }
 
 .fp-note {
-  margin-top: 4px;
+  margin-top: 10px;
   font-size: 12px;
-  opacity: 0.65;
+  color: rgba(255, 255, 255, 0.55);
 }
 
+/* (the run compared with the best ones: a small table as wide as the buttons) */
 .fp-lines {
   display: grid;
-  grid-template-columns: auto auto auto;
-  justify-content: center;
-  column-gap: 14px;
-  row-gap: 3px;
-  margin: 12px auto 0;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  margin-top: 18px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
@@ -1669,45 +1680,72 @@ html.mobile .fps-meter {
   display: contents;
 }
 
+.fp-line > span {
+  padding-block: 9px;
+  line-height: 22px; /* (the height of a badge: the rows and their lines straight) */
+}
+
+.fp-line + .fp-line > span {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
 .fp-label {
-  max-width: 170px; /* (a long name of player: "WR (Good times of Xmo…") */
+  padding-left: 14px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: left;
-  opacity: 0.7;
+  color: rgba(255, 255, 255, 0.6);
 }
 
 .fp-value {
+  padding-left: 12px;
   text-align: right;
 }
 
 .fp-diff {
-  min-width: 48px;
+  padding-left: 12px;
+  padding-right: 10px;
   text-align: right;
   font-weight: 700;
 }
 
-.fp-ahead  { color: #3DFF6A; } /* (earlier: the colors of the times of the strawberries, GameScene) */
-.fp-behind { color: #FF5959; }
+/* (earlier/later: the colors of the times of the strawberries, GameScene, on a tinted badge) */
+.fp-badge {
+  display: inline-block;
+  min-width: 46px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  box-sizing: border-box;
+  line-height: 22px;
+  vertical-align: top;
+  text-align: center;
+  font-size: 12px;
+}
+
+.fp-ahead  .fp-badge { background: rgba(61, 255, 106, 0.14); color: #5BFF84; }
+.fp-behind .fp-badge { background: rgba(255, 89, 89, 0.16);  color: #FF7676; }
 
 .fp-buttons {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 16px;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 10px;
+  margin-top: 18px;
 }
 
 .fp-button {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 14px;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
   border: none;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
   color: #ffffff;
   font-family: inherit;
   font-size: 14px;
@@ -1717,7 +1755,7 @@ html.mobile .fps-meter {
 }
 
 .fp-button:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .fp-button.fp-primary {
@@ -1752,14 +1790,14 @@ html.mobile .fps-meter {
 }
 
 .fp-button kbd {
-  margin-left: 2px;
   padding: 1px 5px;
   border-radius: 4px;
-  background: rgba(127, 127, 127, 0.22);
+  background: rgba(127, 127, 127, 0.18);
   font-family: inherit;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
-  opacity: 0.8;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
 }
 
 /* (a phone: bigger buttons, no keys; compact, above the "Race" pill) */
@@ -1768,35 +1806,35 @@ html.mobile .fps-meter {
 }
 
 .fp-touch .fp-card {
-  padding: 12px 22px 8px;
+  width: 300px;
+  padding: 14px 16px 14px;
 }
 
 .fp-touch .fp-time {
-  font-size: 36px;
+  margin-top: 4px;
+  font-size: 38px;
+}
+
+.fp-touch .fp-caption {
+  margin-top: 8px;
 }
 
 .fp-touch .fp-lines {
-  margin-top: 6px;
+  margin-top: 10px;
+}
+
+.fp-touch .fp-line > span {
+  padding-block: 6px;
 }
 
 .fp-touch .fp-buttons {
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .fp-touch .fp-button {
   height: 44px;
-  padding: 0 18px;
   border-radius: 22px;
   font-size: 15px;
-}
-
-/* (the icon at the edge: a little less padding, its drawing has margins) */
-.fp-touch .fp-retry {
-  padding-left: 16px;
-}
-
-.fp-touch .fp-next {
-  padding-right: 16px;
 }
 
 /* MOBILE: a phone or a tablet (mobile.js, src/touch_controls.coffee). The

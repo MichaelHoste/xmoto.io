@@ -42,8 +42,8 @@ class FinishPanel
     @has_next = !!options.has_next_level?()
 
     caption = if !kept then ''
-    else if record && time < record.time then 'New World Record!'
-    else if !best? || time < best then 'New Personal Record!'
+    else if record && time < record.time then '<div class="fp-caption fp-world">New World Record!</div>'
+    else if !best? || time < best then '<div class="fp-caption">New Personal Record!</div>'
     else ''
 
     lines = []
@@ -58,7 +58,7 @@ class FinishPanel
         <div class="fp-card">
           <div class="fp-title">#{if number then "Level ##{number}" else 'Finished!'}</div>
           <div class="fp-time">#{TimePanel.format(time)}</div>
-          #{if caption then "<div class=\"fp-caption\">#{caption}</div>" else ''}
+          #{caption}
           #{if !kept then '<div class="fp-note">From a checkpoint: this run isn\'t kept</div>' else ''}
           #{if lines.length then "<div class=\"fp-lines\">#{lines.join('')}</div>" else ''}
           <div class="fp-buttons">
@@ -91,7 +91,7 @@ class FinishPanel
       <div class="fp-line">
         <span class="fp-label" title="#{$('<span>').text(label).html()}">#{$('<span>').text(label).html()}</span>
         <span class="fp-value">#{TimePanel.format(reference)}</span>
-        <span class="fp-diff #{klass}">#{GameScene.format_diff(diff)}</span>
+        <span class="fp-diff #{klass}"><span class="fp-badge">#{GameScene.format_diff(diff)}</span></span>
       </div>
     """
 
