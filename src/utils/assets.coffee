@@ -58,8 +58,9 @@ class Assets
         src: "#{@data_path}/Textures/Fonts/#{item}"
       )
 
-    items = _.uniqBy(items, 'id');
-    urls  = _.map(items, (item) -> item.src)
+    seen  = {}
+    items = (item for item in items when !seen[item.id] && (seen[item.id] = true)) # (the first of each id)
+    urls  = (item.src for item in items)
 
     PIXI.Assets.load(urls).then( =>
       for item in items

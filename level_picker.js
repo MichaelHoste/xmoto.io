@@ -359,7 +359,7 @@
     if (this.current) this.current.row.classList.add('lp-current');
 
     // The keys stay in the list while it's open, wherever the focus is (the
-    // game listens to the keys of the page: arrows, Enter, C uploads a capture...)
+    // game listens to the keys of the page: arrows, Enter, F...)
     this.trap = function(event) {
       if (!self.is_open) return;
       event.stopPropagation();

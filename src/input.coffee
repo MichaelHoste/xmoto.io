@@ -71,17 +71,6 @@ class Input
           if !event.ctrlKey && !event.metaKey && !event.altKey
             @level.toggle_fullscreen()
             event.preventDefault()
-      when 67 # c
-        url = document.URL
-        url = if url.substr(url.length-1) != '/' then "#{url}/capture" else "#{url}capture"
-
-        canvas_selector = "#{@level.options.container} > canvas:first"
-        image           = $(canvas_selector)[0].toDataURL()
-
-        $.post(url,
-          steps: @level.physics.steps
-          image: image
-        ).done( -> alert("Capture uploaded")).fail( -> alert("Capture failed"))
 
   keyup: (event) =>
     switch(event.which || event.keyCode)

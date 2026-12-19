@@ -44,7 +44,6 @@ class Physics
 
   init: ->
     @last_step_ms = @level.time
-    @steps        = 0
     @step_ms      = 1000 / STEPS_PER_SEC # Time in ms of a single step
 
   # Another run (Enter, the buttons): a better run of the player is kept (its
@@ -77,7 +76,6 @@ class Physics
   # physics (BikePhysics), the Planck.js world only holds the static level
   # (debug drawing). (ReplayPlayer runs steps without drawing to move in time)
   step: ->
-    @steps += 1
     @level.particle_sources.update_physics(@level.scene.time) # (every other step, like X-Moto)
     @level.scene.before_players()
     @level.ghosts.move()

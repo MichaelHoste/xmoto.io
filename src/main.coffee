@@ -27,7 +27,6 @@ $.xmoto = (level_filename, options = {}) ->
       #textureGCActive:       false, # We manage texture GC manually (`renderer.gc.enabled` can be toggled)
       powerPreference:       'high-performance' # Hint for GPU power preference (WebGL & WebGPU).
       antialias:              GameSettings.get('antialiasing', options.mobile) # Way better rendering ("false" by default in Pixi, for performance): a computer, not a phone by default (GameSettings)
-      #preserveDrawingBuffer: true  # Need to be true when capturing with "toDataUrl" (may have low performance impact)
       #transparent: true            # May be useful later (moto on website)
     })
 
@@ -85,20 +84,6 @@ $.xmoto = (level_filename, options = {}) ->
     container.append(debug_canvas_html)       # Add debug canvas to container (physics)
     $('#xmoto-debug').hide()                  # Hide debug canvas
 
-  bind_stats_fps = (container_selector) ->
-    stats = new Stats()
-    stats.showPanel(0) # 0: fps, 1: ms, 2: mb, 3+: custom
-    $(container_selector)[0].appendChild(stats.dom)
-    $(container_selector).find('div:last').addClass('stats-fps')
-    stats
-
-  bind_stats_ms = (container_selector) ->
-    stats = new Stats()
-    stats.showPanel(1) # 0: fps, 1: ms, 2: mb, 3+: custom
-    $(container_selector)[0].appendChild(stats.dom)
-    $(container_selector).find('div:last').addClass('stats-ms')
-    stats
-
   # ?fps=true: over the game, the frames per second, the time of an update
   # (physics, script, sounds) and of a render (on the processor: the graphics
   # chip draws after it), and the resolution drawn (the pixels of the canvas,
@@ -127,8 +112,6 @@ $.xmoto = (level_filename, options = {}) ->
   main_loop = (level_filename, renderer, options) ->
     container_selector = $(options.container)
 
-    stats_fps = bind_stats_fps(container_selector) if Constants.debug
-    stats_ms  = bind_stats_ms(container_selector)  if Constants.debug
     container_selector.find('.fps-meter').remove()
     fps_meter = null
 
@@ -148,18 +131,12 @@ $.xmoto = (level_filename, options = {}) ->
           else
             fps_meter = bind_fps_meter(container_selector, renderer)
 
-        stats_fps.begin() if Constants.debug
-        stats_ms.begin()  if Constants.debug
-
         start = performance.now() if fps_meter
         level.update(time)
         updated = performance.now() if fps_meter
         renderer.render(level.stage, { clear: false }) if !Constants.debug_physics
         fps_meter(updated - start, performance.now() - updated) if fps_meter
         window.game_loop = requestAnimationFrame(update)
-
-        stats_fps.end() if Constants.debug
-        stats_ms.end()  if Constants.debug
 
       window.game_loop = requestAnimationFrame(update)
     )

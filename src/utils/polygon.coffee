@@ -126,7 +126,7 @@ class Polygon
   # Decompose a (convex or concave) polygon into convex sub-polygons using multiple strategies (cf. DECOMPOSE_STRATEGIES)
   # Returns the original polygon if the polygon intersect with itself with a strategy that doesn't support it
   decompose: (strategy = DEFAULT_DECOMPOSE_STRATEGY) ->
-    if !_.values(DECOMPOSE_STRATEGIES).includes(strategy)
+    if !Object.values(DECOMPOSE_STRATEGIES).includes(strategy)
       throw new Error("XMoto error: unknown Polygon#decompose strategy '#{strategy}'") # hard failure!
 
     # Force Bayazit strategy if self-intersecting polygon (the only one that supports it)

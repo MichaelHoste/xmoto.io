@@ -61,7 +61,7 @@ create_form_with_url_params = (params) ->
     $('form.debug .template:first').hide()
 
 $ ->
-  params = $.url().param()
+  params = Object.fromEntries(new URLSearchParams(location.search))
 
   if Constants.debug || params.debug == 'true'
     $('.debug').show()

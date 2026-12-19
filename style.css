@@ -23,25 +23,6 @@ body::after {
   flex: 2;
 }
 
-.back {
-  text-align: left;
-  font-size: 14px;
-  padding-left: 7px;
-  margin-top: 5px;
-}
-
-.back a {
-  color: #08c;
-  text-decoration: none;
-  font-size: 14px;
-  font-family: "Helvetica Neue",Helvetica,Arial,sans-serif;
-  line-height: 34px;
-}
-
-.back a:hover {
-  color: black;
-}
-
 /* Deployed commit, added by deploy.sh at the end of the page: shown when
    the mouse is on it */
 #deploy-info {
@@ -199,22 +180,6 @@ body::after {
   height: 600px;
 }
 
-/* The counters of debug mode (in #xmoto), above the top right corner of the
-   game, on the left of the "normal mode" link and on its bottom line */
-.stats-fps {
-  position: absolute !important;
-  right: 182px !important;
-  left: inherit !important;
-  top: -55px !important;
-}
-
-.stats-ms {
-  position: absolute !important;
-  left: inherit !important;
-  right: 96px !important;
-  top: -55px !important;
-}
-
 /* (narrower when the page has no room for them: the game stays centered) */
 #prev-level, #next-level {
   position: absolute;
@@ -281,18 +246,21 @@ body::after {
   }
 }
 
-/* (the keys, centered under the game) */
+/* (the keys, centered under the game: quiet, flat keys with a thin edge,
+   grey words) */
 #hint {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 30px;
   padding-top: 11px;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 #hint .hint-item {
   display: flex;
   align-items: center;
+  gap: 3px;
 }
 
 #hint .hint-item .key-cap {
@@ -302,36 +270,31 @@ body::after {
   box-sizing: border-box;
   min-width: 22px;
   height: 22px;
-  padding: 0 4px;
-  margin-right: 1px;
-  background: linear-gradient(to bottom, #ffffff, #e2e2e2);
-  border: 1px solid #b8b8b8;
-  border-bottom: 2px solid #999999;
-  border-radius: 4px;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
-  color: #555555;
-  font-family: "Helvetica Neue",Helvetica,Arial,sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
+  padding: 0 5px;
+  border: 1px solid #dadada;
+  border-radius: 5px;
+  background: #ffffff;
+  box-shadow: 0 1px 0 #d0d0d0; /* (the edge of the key) */
+  color: #8a8a8a;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   line-height: 1;
 }
 
 #hint .hint-item .key-cap svg {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
 }
 
 #hint .hint-item .key-cap-wide {
-  min-width: auto;
-  padding: 0 8px;
+  min-width: 64px; /* (a space bar) */
 }
 
 #hint .hint-item .hint-label {
-  margin-left: 4px;
-  font-size: 14px;
-  font-family: "Helvetica Neue",Helvetica,Arial,sans-serif;
-  color: #333;
+  margin-left: 5px;
+  color: #999999;
+  font-size: 13px;
 }
 
 div#debug {

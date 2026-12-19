@@ -936,7 +936,7 @@
     }
 
     keydown(event) {
-      var canvas_selector, code, image, ref1, ref2, url;
+      var code, ref1, ref2;
       code = event.which || event.keyCode;
       // keys of the script of the level (Game.SetKeyHook): letters and digits
       if ((code >= 48 && code <= 57) || (code >= 65 && code <= 90)) {
@@ -973,20 +973,6 @@
               return event.preventDefault();
             }
           }
-          break;
-        case 67: // c
-          url = document.URL;
-          url = url.substr(url.length - 1) !== '/' ? `${url}/capture` : `${url}capture`;
-          canvas_selector = `${this.level.options.container} > canvas:first`;
-          image = $(canvas_selector)[0].toDataURL();
-          return $.post(url, {
-            steps: this.level.physics.steps,
-            image: image
-          }).done(function() {
-            return alert("Capture uploaded");
-          }).fail(function() {
-            return alert("Capture failed");
-          });
       }
     }
 
@@ -1656,7 +1642,7 @@
   }).call(this);
 
   $.xmoto = function(level_filename, options = {}) {
-    var bind_fps_meter, bind_render_to_dom, bind_stats_fps, bind_stats_ms, initialize, load_options, main_loop, raw_options, renderer_resolution;
+    var bind_fps_meter, bind_render_to_dom, initialize, load_options, main_loop, raw_options, renderer_resolution;
     // (the same level again, with a new renderer: the gear changed the
     // antialiasing or the resolution, TouchControls)
     raw_options = options;
@@ -1692,7 +1678,6 @@
         powerPreference: 'high-performance', // Hint for GPU power preference (WebGL & WebGPU).
         antialias: GameSettings.get('antialiasing', options.mobile) // Way better rendering ("false" by default in Pixi, for performance): a computer, not a phone by default (GameSettings)
       }));
-      //preserveDrawingBuffer: true  # Need to be true when capturing with "toDataUrl" (may have low performance impact)
       //transparent: true            # May be useful later (moto on website)
       bind_render_to_dom(renderer, options);
       return main_loop(level_filename, renderer, options);
@@ -1746,22 +1731,7 @@
       container.append(debug_canvas_html); // Add debug canvas to container (physics)
       return $('#xmoto-debug').hide(); // Hide debug canvas
     };
-    bind_stats_fps = function(container_selector) {
-      var stats;
-      stats = new Stats();
-      stats.showPanel(0); // 0: fps, 1: ms, 2: mb, 3+: custom
-      $(container_selector)[0].appendChild(stats.dom);
-      $(container_selector).find('div:last').addClass('stats-fps');
-      return stats;
-    };
-    bind_stats_ms = function(container_selector) {
-      var stats;
-      stats = new Stats();
-      stats.showPanel(1); // 0: fps, 1: ms, 2: mb, 3+: custom
-      $(container_selector)[0].appendChild(stats.dom);
-      $(container_selector).find('div:last').addClass('stats-ms');
-      return stats;
-    };
+    
     // ?fps=true: over the game, the frames per second, the time of an update
     // (physics, script, sounds) and of a render (on the processor: the graphics
     // chip draws after it), and the resolution drawn (the pixels of the canvas,
@@ -1790,14 +1760,8 @@
       };
     };
     main_loop = function(level_filename, renderer, options) {
-      var container_selector, fps_meter, level, stats_fps, stats_ms;
+      var container_selector, fps_meter, level;
       container_selector = $(options.container);
-      if (Constants.debug) {
-        stats_fps = bind_stats_fps(container_selector);
-      }
-      if (Constants.debug) {
-        stats_ms = bind_stats_ms(container_selector);
-      }
       container_selector.find('.fps-meter').remove();
       fps_meter = null;
       level = new Level(renderer, options);
@@ -1819,12 +1783,6 @@
               fps_meter = bind_fps_meter(container_selector, renderer);
             }
           }
-          if (Constants.debug) {
-            stats_fps.begin();
-          }
-          if (Constants.debug) {
-            stats_ms.begin();
-          }
           if (fps_meter) {
             start = performance.now();
           }
@@ -1840,13 +1798,7 @@
           if (fps_meter) {
             fps_meter(updated - start, performance.now() - updated);
           }
-          window.game_loop = requestAnimationFrame(update);
-          if (Constants.debug) {
-            stats_fps.end();
-          }
-          if (Constants.debug) {
-            return stats_ms.end();
-          }
+          return window.game_loop = requestAnimationFrame(update);
         };
         return window.game_loop = requestAnimationFrame(update);
       });
@@ -1876,7 +1828,6 @@
 
       init() {
         this.last_step_ms = this.level.time;
-        this.steps = 0;
         return this.step_ms = 1000 / STEPS_PER_SEC; // Time in ms of a single step
       }
 
@@ -1914,7 +1865,6 @@
       // (debug drawing). (ReplayPlayer runs steps without drawing to move in time)
       step() {
         var moto, ref1;
-        this.steps += 1;
         this.level.particle_sources.update_physics(this.level.scene.time); // (every other step, like X-Moto)
         this.level.scene.before_players();
         this.level.ghosts.move();
@@ -24157,7 +24107,7 @@
     }
 
     load(callback) {
-      var item, items, j1, l1, len1, len2, len3, len4, len5, len6, len7, n1, o1, q, ref1, ref2, ref3, ref4, ref5, ref6, ref7, u1, urls, z1;
+      var item, items, j1, l1, len1, len2, len3, len4, len5, len6, len7, n1, o1, q, ref1, ref2, ref3, ref4, ref5, ref6, ref7, seen, u1, urls, z1;
       items = [];
       ref1 = this.textures;
       for (q = 0, len1 = ref1.length; q < len1; q++) {
@@ -24215,10 +24165,28 @@
           src: `${this.data_path}/Textures/Fonts/${item}`
         });
       }
-      items = _.uniqBy(items, 'id');
-      urls = _.map(items, function(item) {
-        return item.src;
-      });
+      seen = {};
+      items = (function() {
+        var j2, len8, results1;
+// (the first of each id)
+        results1 = [];
+        for (j2 = 0, len8 = items.length; j2 < len8; j2++) {
+          item = items[j2];
+          if (!seen[item.id] && (seen[item.id] = true)) {
+            results1.push(item);
+          }
+        }
+        return results1;
+      })();
+      urls = (function() {
+        var j2, len8, results1;
+        results1 = [];
+        for (j2 = 0, len8 = items.length; j2 < len8; j2++) {
+          item = items[j2];
+          results1.push(item.src);
+        }
+        return results1;
+      })();
       return PIXI.Assets.load(urls).then(() => {
         var j2, len8;
         for (j2 = 0, len8 = items.length; j2 < len8; j2++) {
@@ -24697,7 +24665,7 @@
 
   $(function() {
     var params;
-    params = $.url().param();
+    params = Object.fromEntries(new URLSearchParams(location.search));
     if (Constants.debug || params.debug === 'true') {
       $('.debug').show();
       $('body').addClass('debug');
@@ -25081,7 +25049,7 @@
       // Returns the original polygon if the polygon intersect with itself with a strategy that doesn't support it
       decompose(strategy = DEFAULT_DECOMPOSE_STRATEGY) {
         var len1, polygon, polygons, q;
-        if (!_.values(DECOMPOSE_STRATEGIES).includes(strategy)) {
+        if (!Object.values(DECOMPOSE_STRATEGIES).includes(strategy)) {
           throw new Error(`XMoto error: unknown Polygon#decompose strategy '${strategy}'`);
         }
         
