@@ -1,5 +1,3 @@
-AABB = planck.AABB
-
 # Camera of the original X-Moto (src/xmscene/Camera.cpp): it looks 1.7m ahead
 # of the bike in its direction, swings faster when the bike changes direction,
 # zooms out at high speed ("active zoom"), and follows the knee of the rider
@@ -331,8 +329,7 @@ class Camera
         hh = half_h * aabb_factor
 
         parallax.camera_aabb ?= new AABB()
-        parallax.camera_aabb.lowerBound.set(cx - hw, cy - hh)
-        parallax.camera_aabb.upperBound.set(cx + hw, cy + hh)
+        parallax.camera_aabb.set(cx - hw, cy - hh, cx + hw, cy + hh)
 
       # Opaque culling to see where sprites are "filtered out"
       if Constants.debug_culling
@@ -409,5 +406,4 @@ class Camera
     half_w = size_x / 2
     half_h = size_y / 2
 
-    @aabb.lowerBound.set(t.x - half_w, t.y - half_h)
-    @aabb.upperBound.set(t.x + half_w, t.y + half_h)
+    @aabb.set(t.x - half_w, t.y - half_h, t.x + half_w, t.y + half_h)

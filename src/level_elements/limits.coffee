@@ -1,5 +1,3 @@
-AABB = planck.AABB
-
 class Limits
 
   constructor: (level) ->
@@ -28,8 +26,8 @@ class Limits
       x: @screen.right - @screen.left
       y: @screen.top   - @screen.bottom
 
-    # Each wall is a rectangle (in Y-up world coords) — its AABB, physics polygon,
-    # and Mesh are all derived from these four bounds.
+    # Each wall is a rectangle (in Y-up world coords) — its AABB
+    # and Mesh are derived from these four bounds.
     @walls = [
       { name: 'left',   left: @screen.left,  right: @player.left,   bottom: @screen.bottom, top: @screen.top    }
       { name: 'right',  left: @player.right, right: @screen.right,  bottom: @screen.bottom, top: @screen.top    }
@@ -62,29 +60,8 @@ class Limits
     @assets.textures.push(texture_name) for texture_name in @texture_names
 
   init: ->
-    @init_physics()
     @init_graphics()
     @init_culling_debug()
-
-  init_physics: ->
-    ground = Constants.ground
-
-    for wall in @walls
-      vertices = [
-        { x: wall.left,  y: wall.top    }
-        { x: wall.left,  y: wall.bottom }
-        { x: wall.right, y: wall.bottom }
-        { x: wall.right, y: wall.top    }
-      ]
-
-      user_data =
-        name: 'ground'
-
-      @level.physics.create_polygon(vertices, { x: 0, y: 0 }, 0, 'static', user_data, {
-        density:     ground.density,
-        restitution: ground.restitution,
-        friction:    ground.friction
-      })
 
   init_graphics: ->
     @textures = (PIXI.Texture.from(@assets.get_url(name)) for name in @texture_names)
@@ -170,11 +147,7 @@ class Limits
     AABB.testOverlap(wall.aabb, @level.camera.aabb)
 
   compute_aabb: (wall) ->
-    aabb = new AABB()
-    aabb.lowerBound.set(wall.left,  wall.bottom)
-    aabb.upperBound.set(wall.right, wall.top)
-
-    return aabb
+    new AABB(wall.left, wall.bottom, wall.right, wall.top)
 
   texture_names: (texture_params) ->
     for frame_i in [0..texture_params.frames_count - 1]

@@ -1,12 +1,8 @@
-Circle = planck.Circle
-AABB   = planck.AABB
-
 class Entities
 
   constructor: (level) ->
     @level        = level
     @assets       = level.assets
-    @world        = level.physics.world
     @list         = []
     @player_start = { x: 0, y: 0 }
     @strawberries = []
@@ -124,27 +120,25 @@ class Entities
             @assets.anims.push(@frame_name(entity.up_sprite, i))
 
   init: ->
-    @init_physics()
+    @init_lists()
     @init_graphics()
     @init_culling_debug()
 
-  init_physics: ->
+  # The entities touched by the bikes, the strawberries, the wreckers, the start
+  init_lists: ->
     for entity in @list
       # End of level
       if entity.typeid == 'EndOfLevel'
-        @init_entity_physics(entity, 'end_of_level')
         @end_of_level = entity
         @interactive.push(entity)
 
       # Strawberries
       else if entity.typeid == 'Strawberry'
-        @init_entity_physics(entity, 'strawberry')
         @strawberries.push(entity)
         @interactive.push(entity)
 
       # Wreckers
       else if entity.typeid == 'Wrecker'
-        @init_entity_physics(entity, 'wrecker')
         @wreckers.push(entity)
         @interactive.push(entity)
 
@@ -157,15 +151,6 @@ class Entities
         @player_start =
           x: entity.position.x
           y: entity.position.y
-
-  init_entity_physics: (entity, name) ->
-    user_data =
-      name:   name
-      entity: entity
-
-    @level.physics.create_circle(entity.size.r, entity.position, 0, 'static', user_data, {
-      is_sensor: true
-    })
 
   init_graphics: ->
     for entity in @list
@@ -345,11 +330,7 @@ class Entities
       xs.push(rotated.x)
       ys.push(rotated.y)
 
-    aabb = new AABB()
-    aabb.lowerBound.set(Math.min(xs...), Math.min(ys...))
-    aabb.upperBound.set(Math.max(xs...), Math.max(ys...))
-
-    return aabb
+    new AABB(Math.min(xs...), Math.min(ys...), Math.max(xs...), Math.max(ys...))
 
   visible: (entity) ->
     entity.display && entity.alive && AABB.testOverlap(entity.aabb, @level.camera.aabb)

@@ -89,10 +89,3 @@ class Constants
     lower_leg: { player: 'playerlowerleg.png',   ghost: 'ghostlowerleg.png'   }
     upper_arm: { player: 'playerupperarm.png',   ghost: 'ghostupperarm.png'   }
     lower_arm: { player: 'playerlowerarm.png',   ghost: 'ghostlowerarm.png'   }
-
-  # GROUND
-
-  @ground =
-    density:     1.0
-    restitution: 0.2
-    friction:    1.2

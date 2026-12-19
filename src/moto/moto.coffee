@@ -1,5 +1,3 @@
-AABB = planck.AABB
-
 # The bike of the player (or of a ghost): controls, entities, death and
 # rendering. The physics are in BikePhysics (port of the original X-Moto).
 class Moto
@@ -455,10 +453,8 @@ class Moto
     r      = Constants.physics.bike_wheel_radius + 0.5
     points = [state.front_wheel, state.rear_wheel].concat(point for name, point of state.rider)
 
-    aabb = new AABB()
-    aabb.lowerBound.set(Math.min((p.x for p in points)...) - r, Math.min((p.y for p in points)...) - r)
-    aabb.upperBound.set(Math.max((p.x for p in points)...) + r, Math.max((p.y for p in points)...) + r)
-    aabb
+    new AABB(Math.min((p.x for p in points)...) - r, Math.min((p.y for p in points)...) - r,
+             Math.max((p.x for p in points)...) + r, Math.max((p.y for p in points)...) + r)
 
   visible: ->
     AABB.testOverlap(@aabb, @level.camera.aabb)

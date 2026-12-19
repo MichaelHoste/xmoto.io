@@ -1,5 +1,3 @@
-AABB = planck.AABB
-
 class Blocks
 
   constructor: (level) ->
@@ -36,9 +34,6 @@ class Blocks
         physics:
           grip:   parseFloat($(xml_block).find('physics').attr('grip'))
         vertices: []
-
-      block.no_collision  =  block.position.background                                     # background                   => no collision (old syntax)
-      block.no_collision ||= block.position.islayer && block.position.layerid != undefined # layer with specific layerid  => no collision
 
       # 'dirt' fallback if no texture or 'default'
       block.usetexture.id = 'dirt' if !block.usetexture.id || block.usetexture.id == 'default'
@@ -95,27 +90,11 @@ class Blocks
       block.edges.load_assets()
 
   init: ->
-    @init_physics()
     @init_graphics()
     @init_culling_debug()
 
     for block in @blocks
       block.edges.init()
-
-  init_physics: ->
-    ground = Constants.ground
-
-    for block in @blocks
-      if !block.no_collision
-        user_data =
-          name: 'ground'
-
-        # create_polygon_with_chains / create_polygon_with_rectangles / create_polygon_with_edges / create_polygon
-        @level.physics.create_polygon_with_chains(block.vertices, block.position, 0, 'static', user_data, {
-          density:     ground.density,
-          restitution: ground.restitution
-          friction:    ground.friction
-        })
 
   init_graphics: ->
     for block in @blocks
@@ -354,11 +333,7 @@ class Blocks
     x_positions = block.vertices.map((v) -> v.absolute_x)
     y_positions = block.vertices.map((v) -> v.absolute_y)
 
-    aabb = new AABB()
-    aabb.lowerBound.set(Math.min.apply(null, x_positions), Math.min.apply(null, y_positions))
-    aabb.upperBound.set(Math.max.apply(null, x_positions), Math.max.apply(null, y_positions))
-
-    return aabb
+    new AABB(Math.min.apply(null, x_positions), Math.min.apply(null, y_positions), Math.max.apply(null, x_positions), Math.max.apply(null, y_positions))
 
   texture_names: (texture_params) ->
     for frame_i in [0..texture_params.frames_count - 1]

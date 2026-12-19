@@ -3,8 +3,6 @@
 # -> MeshGeometry with uvs for texture position
 # -> 1 GPU call for full edge
 
-AABB = planck.AABB
-
 class Edges
 
   constructor: (level, block, xml_block) ->
@@ -209,8 +207,4 @@ class Edges
     x_positions = polygon.vertices.map((v) -> v.x)
     y_positions = polygon.vertices.map((v) -> v.y)
 
-    aabb = new AABB()
-    aabb.lowerBound.set(Math.min.apply(null, x_positions), Math.min.apply(null, y_positions))
-    aabb.upperBound.set(Math.max.apply(null, x_positions), Math.max.apply(null, y_positions))
-
-    return aabb
+    new AABB(Math.min.apply(null, x_positions), Math.min.apply(null, y_positions), Math.max.apply(null, x_positions), Math.max.apply(null, y_positions))

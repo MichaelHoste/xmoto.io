@@ -33,8 +33,11 @@ or deploy.
 - Only the wheels touch the level (lines, solid on their left side: blocks are
   clockwise). The rider doesn't push the bike: he is pulled by springs and
   his head kills him. The world runs at 60% of the real time.
-- Planck.js only holds the static level now (debug drawing). The bike isn't
-  in it.
+- No Planck.js anymore: `?debug=true&debug_physics=true`
+  (`PhysicsDrawingService`) draws the lines of the `CollisionSystem` (the
+  dynamic blocks where they are), the entities touched by the bike and the
+  bikes; `AABB` (src/utils/aabb.coffee) is the box of the camera and of what
+  is drawn.
 - Replays: only X-Moto's `.rpl` (see below): the positions of the bike, not
   the keys, so a change of the physics never breaks them.
 

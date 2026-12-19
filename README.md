@@ -2,7 +2,7 @@ XMoto.js
 ========
 
 This project is a HTML5 Port of [XMoto](http://xmoto.tuxfamily.org/) using
-[CoffeeScript](http://coffeescript.org), [PixiJS 8.18.1](https://pixijs.com) and [Planck.js 1.5](https://piqnt.com/planck.js/).
+[CoffeeScript](http://coffeescript.org) and [PixiJS 8.18.1](https://pixijs.com).
 
 ▶ [Click here to play](https://js.xmoto.io/planck/?level=943)
 
@@ -238,9 +238,9 @@ The physics run at a fixed 100 steps per second, whatever the refresh rate of
 the screen (`src/physics.coffee`). The bike and the rider are a port of the
 original X-Moto (`src/moto/bike_physics.coffee`): the frame and the wheels are
 held by springs, only the wheels touch the lines of the blocks, and the rider
-is a ragdoll pulled by springs whose head kills him. Planck.js only keeps the
-static level, for `?debug=true&debug_physics=true`, which draws the level and
-the bike like the "ugly mode" of X-Moto. All the values (gravity, engine,
+is a ragdoll pulled by springs whose head kills him.
+`?debug=true&debug_physics=true` draws the lines touched by the wheels, the
+entities and the bike like the debug and "ugly" modes of X-Moto. All the values (gravity, engine,
 suspensions...) are in `Constants.physics` (`src/constants.coffee`, from
 `bin/Physics/original.xml` of X-Moto), and can be changed in the URL in debug
 mode (ex. `?debug=true&physics.world_gravity=5&physics.bike_wheel_radius=0.5`).
