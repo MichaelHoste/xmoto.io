@@ -126,7 +126,6 @@ class Physics
   # type should be in: static, kinematic, dynamic
   create_polygon: (vertices, position, angle = 0, type = 'static', user_data = {}, opts = {}) ->
     polygon = new Polygon(vertices)
-    polygon.optimize() # remove duplicate/collinear
 
     if polygon.length() < 3
       console.error("XMoto error: can't create polygons collision with less than 3 vertices.")
@@ -153,7 +152,6 @@ class Physics
   # Shape is hollow, collisions are possible from both ways
   create_polygon_with_rectangles: (vertices, position, angle = 0, type = 'static', user_data = {}, opts = {}) ->
     polygon = new Polygon(vertices)
-    polygon.optimize() # remove duplicate/collinear
 
     if polygon.length() < 3
       console.error("XMoto error: can't create rectangles collision with less than 3 vertices.")
@@ -203,7 +201,6 @@ class Physics
   # => https://piqnt.com/planck.js/docs/shape/edge.html
   create_polygon_with_edges: (vertices, position, angle = 0, type = 'static', user_data = {}, opts = {}) ->
     polygon = new Polygon(vertices)
-    polygon.optimize() # remove duplicate/collinear
 
     if polygon.length() < 3
       console.error("XMoto error: can't create edges collision with less than 3 vertices.")
@@ -235,7 +232,6 @@ class Physics
   # => https://piqnt.com/planck.js/docs/shape/edge.html
   create_polygon_with_chains: (vertices, position, angle = 0, type = 'static', user_data = {}, opts = {}) ->
     polygon = new Polygon(vertices)
-    polygon.optimize() # remove duplicate/collinear
 
     if polygon.length() < 3
       console.error("XMoto error: can't create chains collision with less than 3 vertices.")
