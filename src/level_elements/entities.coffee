@@ -167,15 +167,15 @@ class Entities
     if entity.frames_count
       textures = []
       for i in [0..entity.frames_count - 1]
-        textures.push(PIXI.Texture.from(@assets.get_url(@frame_name(entity, i))))
+        textures.push(AlphaTest.texture(@assets.get_url(@frame_name(entity, i)), entity.blendmode))
 
       sprite = new PIXI.AnimatedSprite({ textures: textures, autoUpdate: false }) # frames from level.time (see update_animation)
     else if entity.up_sprite # (a checkpoint: its frames change once activated, see update_checkpoint)
-      entity.down_textures = [PIXI.Texture.from(@assets.get_url(entity.file))]
-      entity.up_textures   = (PIXI.Texture.from(@assets.get_url(@frame_name(entity.up_sprite, i))) for i in [0...entity.up_sprite.frames_count])
+      entity.down_textures = [AlphaTest.texture(@assets.get_url(entity.file), entity.blendmode)]
+      entity.up_textures   = (AlphaTest.texture(@assets.get_url(@frame_name(entity.up_sprite, i)), entity.up_sprite.blendmode) for i in [0...entity.up_sprite.frames_count])
       sprite = new PIXI.AnimatedSprite({ textures: entity.down_textures, autoUpdate: false })
     else if entity.file
-      sprite = PIXI.Sprite.from(@assets.get_url(entity.file))
+      sprite = new PIXI.Sprite(AlphaTest.texture(@assets.get_url(entity.file), entity.blendmode))
 
     if sprite
       sprite.width     = entity.size.width

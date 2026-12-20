@@ -125,7 +125,7 @@ class TimePanel
     return null if !params
 
     files    = @sprite_files(params)
-    textures = (PIXI.Texture.from(@level.assets.get_url(file)) for file in files)
+    textures = (AlphaTest.texture(@level.assets.get_url(file), params.blendmode) for file in files) # (_RenderGameStatus: X-Moto's alpha test)
     return null if textures.length == 0
 
     sprite           = new PIXI.AnimatedSprite({ textures: textures, autoUpdate: false })

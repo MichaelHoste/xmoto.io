@@ -82,10 +82,15 @@ original X-Moto (sources: github.com/xmoto/xmoto).
 - `data/` is X-Moto's `bin/` (same names, `Textures/Sounds` too). The theme
   `data/Themes/modern.xml` is xmoto.org's current Modern theme (X-Moto
   downloads it, and its files from xmoto.org/sprites, before new levels:
-  `WebThemes::updateTheme`), not the one of the repository of X-Moto. Except
-  `checkball_235_*` (our frames: the transparency fixed). The bike and the
-  rider: the `BikerPart` sprites of the theme (`Constants.textures`,
-  `Theme#biker_file`).
+  `WebThemes::updateTheme`), not the one of the repository of X-Moto. The
+  bike and the rider: the `BikerPart` sprites of the theme
+  (`Constants.textures`, `Theme#biker_file`).
+- The sprites of the level and the strawberry of the time panel have X-Moto's
+  alpha test (`glAlphaFunc(GL_GEQUAL, 0.5f)`, except `blendmode="add"`): a
+  pixel under 50% of opacity isn't drawn. `AlphaTest.texture`: a copy of the
+  image without these pixels, made once at the load (the files stay
+  X-Moto's; the particles use the originals). It hides the faint square of
+  `checkball_235_01` to `04` and some sprites (Nenufart).
 - A checkpoint is drawn with `Checkpoint_0`, then `Checkpoint_1` (animated)
   once it's the checkpoint of the player (`Renderer::_GetSpriteDetails`); no
   theme replacement for them.

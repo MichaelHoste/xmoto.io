@@ -4,7 +4,7 @@
   // of the bike in its direction, swings faster when the bike changes direction,
   // zooms out at high speed ("active zoom"), and follows the knee of the rider
   // when he dies, while the screen gets darker.
-  var AABB, Assets, BikeController, BikePhysics, Blocks, CP_BIAS_COEF, CP_CIRCLE_SHAPE, CP_COLLISION_SLOP, CP_CONTACT_PERSISTENCE, CP_INFINITY, CP_JOINT_BIAS_COEF, CP_NUM_SHAPES, CP_POLY_SHAPE, CP_PRIMES, CP_SEGMENT_SHAPE, Camera, CollisionSystem, Constants, CpArbiter, CpBody, CpHashSet, CpPinJoint, CpPivotJoint, CpShape, CpSpace, CpSpaceHash, Edges, EngineSound, Entities, EntityGrid, F, F32, FinishPanel, GameMessages, GameScene, GameSettings, GhostLabels, Ghosts, Infos, Input, Layers, Level, Limits, Listeners, LocalRecords, LuaBox, LuaClosure, LuaCompiler, LuaError, LuaFrame, LuaFunction, LuaGameApi, LuaLexer, LuaNativeFunction, LuaParser, LuaProto, LuaRandom, LuaSite, LuaStdlib, LuaTable, LuaTableEntry, LuaUserdata, LuaVM, LuaValue, Math2D, Moto, NotSoRandom, OdeBody, OdeContact, OdeHinge, OdeJoint, OdeRow, OdeWorld, OfficialGhost, OfficialReplay, ParticleSources, Physics, PhysicsBlocks, PhysicsBlocksBSP, PhysicsDrawingService, Replacements, ReplayBikePhysics, ReplayPlayer, ReplayReader, ReplayRecorder, ReplayWriter, Rider, SDynamicObject, SDynamicRotation, SDynamicSelfRotation, SDynamicTranslation, SPhysicBlockMove, SPhysicBlockSelfRotation, SPhysicBlockTranslation, Script, ScriptArrow, Sky, SomersaultCounter, Sounds, SpriteAnimations, TexturedQuad, Theme, TimePanel, TouchControls, Zones, bind_delete_params_buttons, bind_normal_button, cpBBNew, cpBBintersects, cpCollideShapes, cpContactNew, cpMomentForCircle, cpMomentForPoly, cp_circle2circle, cp_circle2circle_query, cp_circle2poly, cp_circle2segment, cp_contact_hash, cp_find_msa, cp_find_points_behind_seg, cp_find_verts, cp_float_to_int, cp_next_prime, cp_poly2poly, cp_seg2poly, cp_seg_value_on_axis, cpfmax, cpfmin, cpv, cpvadd, cpvcross, cpvdot, cpvforangle, cpvlength, cpvlengthsq, cpvmult, cpvneg, cpvnormalize, cpvperp, cpvrotate, cpvsub, cpvunrotate, cpvzero, create_form_with_url_params, display_constants, override_constants_by_url_params,
+  var AABB, AlphaTest, Assets, BikeController, BikePhysics, Blocks, CP_BIAS_COEF, CP_CIRCLE_SHAPE, CP_COLLISION_SLOP, CP_CONTACT_PERSISTENCE, CP_INFINITY, CP_JOINT_BIAS_COEF, CP_NUM_SHAPES, CP_POLY_SHAPE, CP_PRIMES, CP_SEGMENT_SHAPE, Camera, CollisionSystem, Constants, CpArbiter, CpBody, CpHashSet, CpPinJoint, CpPivotJoint, CpShape, CpSpace, CpSpaceHash, Edges, EngineSound, Entities, EntityGrid, F, F32, FinishPanel, GameMessages, GameScene, GameSettings, GhostLabels, Ghosts, Infos, Input, Layers, Level, Limits, Listeners, LocalRecords, LuaBox, LuaClosure, LuaCompiler, LuaError, LuaFrame, LuaFunction, LuaGameApi, LuaLexer, LuaNativeFunction, LuaParser, LuaProto, LuaRandom, LuaSite, LuaStdlib, LuaTable, LuaTableEntry, LuaUserdata, LuaVM, LuaValue, Math2D, Moto, NotSoRandom, OdeBody, OdeContact, OdeHinge, OdeJoint, OdeRow, OdeWorld, OfficialGhost, OfficialReplay, ParticleSources, Physics, PhysicsBlocks, PhysicsBlocksBSP, PhysicsDrawingService, Replacements, ReplayBikePhysics, ReplayPlayer, ReplayReader, ReplayRecorder, ReplayWriter, Rider, SDynamicObject, SDynamicRotation, SDynamicSelfRotation, SDynamicTranslation, SPhysicBlockMove, SPhysicBlockSelfRotation, SPhysicBlockTranslation, Script, ScriptArrow, Sky, SomersaultCounter, Sounds, SpriteAnimations, TexturedQuad, Theme, TimePanel, TouchControls, Zones, bind_delete_params_buttons, bind_normal_button, cpBBNew, cpBBintersects, cpCollideShapes, cpContactNew, cpMomentForCircle, cpMomentForPoly, cp_circle2circle, cp_circle2circle_query, cp_circle2poly, cp_circle2segment, cp_contact_hash, cp_find_msa, cp_find_points_behind_seg, cp_find_verts, cp_float_to_int, cp_next_prime, cp_poly2poly, cp_seg2poly, cp_seg_value_on_axis, cpfmax, cpfmin, cpv, cpvadd, cpvcross, cpvdot, cpvforangle, cpvlength, cpvlengthsq, cpvmult, cpvneg, cpvnormalize, cpvperp, cpvrotate, cpvsub, cpvunrotate, cpvzero, create_form_with_url_params, display_constants, override_constants_by_url_params,
     hasProp = {}.hasOwnProperty,
     indexOf = [].indexOf;
 
@@ -5611,19 +5611,19 @@
       if (entity.frames_count) {
         textures = [];
         for (i = q = 0, ref1 = entity.frames_count - 1; (0 <= ref1 ? q <= ref1 : q >= ref1); i = 0 <= ref1 ? ++q : --q) {
-          textures.push(PIXI.Texture.from(this.assets.get_url(this.frame_name(entity, i))));
+          textures.push(AlphaTest.texture(this.assets.get_url(this.frame_name(entity, i)), entity.blendmode));
         }
         sprite = new PIXI.AnimatedSprite({
           textures: textures,
           autoUpdate: false // frames from level.time (see update_animation)
         });
       } else if (entity.up_sprite) { // (a checkpoint: its frames change once activated, see update_checkpoint)
-        entity.down_textures = [PIXI.Texture.from(this.assets.get_url(entity.file))];
+        entity.down_textures = [AlphaTest.texture(this.assets.get_url(entity.file), entity.blendmode)];
         entity.up_textures = (function() {
           var j1, ref2, results1;
           results1 = [];
           for (i = j1 = 0, ref2 = entity.up_sprite.frames_count; (0 <= ref2 ? j1 < ref2 : j1 > ref2); i = 0 <= ref2 ? ++j1 : --j1) {
-            results1.push(PIXI.Texture.from(this.assets.get_url(this.frame_name(entity.up_sprite, i))));
+            results1.push(AlphaTest.texture(this.assets.get_url(this.frame_name(entity.up_sprite, i)), entity.up_sprite.blendmode));
           }
           return results1;
         }).call(this);
@@ -5632,7 +5632,7 @@
           autoUpdate: false
         });
       } else if (entity.file) {
-        sprite = PIXI.Sprite.from(this.assets.get_url(entity.file));
+        sprite = new PIXI.Sprite(AlphaTest.texture(this.assets.get_url(entity.file), entity.blendmode));
       }
       if (sprite) {
         sprite.width = entity.size.width;
@@ -9272,10 +9272,11 @@
         files = this.sprite_files(params);
         textures = (function() {
           var len1, q, results1;
+// (_RenderGameStatus: X-Moto's alpha test)
           results1 = [];
           for (q = 0, len1 = files.length; q < len1; q++) {
             file = files[q];
-            results1.push(PIXI.Texture.from(this.level.assets.get_url(file)));
+            results1.push(AlphaTest.texture(this.level.assets.get_url(file), params.blendmode));
           }
           return results1;
         }).call(this);
@@ -23468,6 +23469,79 @@
     }
 
   };
+
+  AlphaTest = (function() {
+    // The alpha test of X-Moto. The sprites of the level (GameRenderer::_RenderSprite)
+    // and the strawberry of the game status (_RenderGameStatus) are drawn with
+    //   glEnable(GL_ALPHA_TEST); glAlphaFunc(GL_GEQUAL, 0.5f);
+    // unless their sprite has blendmode="add": a pixel under 50% of opacity is not
+    // drawn at all (the faint square of checkball_235_01 to 04, the lights,
+    // Nenufart: invisible in X-Moto).
+
+    // PixiJS has no alpha test (and its canvas renderer no shader): these sprites
+    // get a copy of their image without its pixels under 50%, made once. (X-Moto
+    // tests the pixels after the filtering of the texture: on the edges, the copy
+    // fades out over 1 pixel of the image, under 1 pixel of the screen for a
+    // sprite drawn smaller than its image.)
+    class AlphaTest {
+      
+        // The texture of an image (its url, loaded) for a sprite of this blend mode
+      static texture(url, blendmode) {
+        var base1;
+        if (blendmode === 'add') {
+          return PIXI.Texture.from(url);
+        }
+        return (base1 = this.textures)[url] != null ? base1[url] : base1[url] = this.without_transparent_pixels(PIXI.Texture.from(url));
+      }
+
+      // The image without its pixels under 50% of opacity (alpha < 128), the
+      // others unchanged: erased with a mask ("destination-out"). The texture
+      // itself if no pixel is erased.
+      static without_transparent_pixels(texture) {
+        var canvas, context, erased, height, i, mask, mask_canvas, pixels, q, ref1, width;
+        width = texture.source.pixelWidth;
+        height = texture.source.pixelHeight;
+        canvas = this.canvas(width, height);
+        context = canvas.getContext('2d', {
+          willReadFrequently: true
+        });
+        context.drawImage(texture.source.resource, 0, 0);
+        mask = context.getImageData(0, 0, width, height);
+        pixels = mask.data;
+        erased = false;
+        for (i = q = 3, ref1 = pixels.length; q < ref1; i = q += 4) {
+          if (pixels[i] > 0 && pixels[i] < 128) {
+            pixels[i] = 255; // (erased)
+            erased = true;
+          } else {
+            pixels[i] = 0; // (kept)
+          }
+        }
+        if (!erased) {
+          return texture;
+        }
+        mask_canvas = this.canvas(width, height);
+        mask_canvas.getContext('2d').putImageData(mask, 0, 0);
+        context.globalCompositeOperation = 'destination-out';
+        context.drawImage(mask_canvas, 0, 0);
+        return PIXI.Texture.from(canvas);
+      }
+
+      static canvas(width, height) {
+        var canvas;
+        canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        return canvas;
+      }
+
+    };
+
+    AlphaTest.textures = {}; // url => texture (kept from a level to the next, like the textures of PIXI.Assets)
+
+    return AlphaTest;
+
+  }).call(this);
 
   Assets = class Assets {
     constructor(level) {
