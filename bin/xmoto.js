@@ -4,7 +4,7 @@
   // of the bike in its direction, swings faster when the bike changes direction,
   // zooms out at high speed ("active zoom"), and follows the knee of the rider
   // when he dies, while the screen gets darker.
-  var AABB, AlphaTest, Assets, BikeController, BikePhysics, Blocks, CP_BIAS_COEF, CP_CIRCLE_SHAPE, CP_COLLISION_SLOP, CP_CONTACT_PERSISTENCE, CP_INFINITY, CP_JOINT_BIAS_COEF, CP_NUM_SHAPES, CP_POLY_SHAPE, CP_PRIMES, CP_SEGMENT_SHAPE, Camera, CollisionSystem, Constants, CpArbiter, CpBody, CpHashSet, CpPinJoint, CpPivotJoint, CpShape, CpSpace, CpSpaceHash, Edges, EngineSound, Entities, EntityGrid, F, F32, FinishPanel, GameMessages, GameScene, GameSettings, GhostLabels, Ghosts, Infos, Input, Layers, Level, Limits, Listeners, LocalRecords, LuaBox, LuaClosure, LuaCompiler, LuaError, LuaFrame, LuaFunction, LuaGameApi, LuaLexer, LuaNativeFunction, LuaParser, LuaProto, LuaRandom, LuaSite, LuaStdlib, LuaTable, LuaTableEntry, LuaUserdata, LuaVM, LuaValue, Math2D, Moto, NotSoRandom, OdeBody, OdeContact, OdeHinge, OdeJoint, OdeRow, OdeWorld, OfficialGhost, OfficialReplay, ParticleSources, Physics, PhysicsBlocks, PhysicsBlocksBSP, PhysicsDrawingService, Replacements, ReplayBikePhysics, ReplayPlayer, ReplayReader, ReplayRecorder, ReplayWriter, Rider, SDynamicObject, SDynamicRotation, SDynamicSelfRotation, SDynamicTranslation, SPhysicBlockMove, SPhysicBlockSelfRotation, SPhysicBlockTranslation, Script, ScriptArrow, Sky, SomersaultCounter, Sounds, SpriteAnimations, TexturedQuad, Theme, TimePanel, TouchControls, Zones, bind_delete_params_buttons, bind_normal_button, cpBBNew, cpBBintersects, cpCollideShapes, cpContactNew, cpMomentForCircle, cpMomentForPoly, cp_circle2circle, cp_circle2circle_query, cp_circle2poly, cp_circle2segment, cp_contact_hash, cp_find_msa, cp_find_points_behind_seg, cp_find_verts, cp_float_to_int, cp_next_prime, cp_poly2poly, cp_seg2poly, cp_seg_value_on_axis, cpfmax, cpfmin, cpv, cpvadd, cpvcross, cpvdot, cpvforangle, cpvlength, cpvlengthsq, cpvmult, cpvneg, cpvnormalize, cpvperp, cpvrotate, cpvsub, cpvunrotate, cpvzero, create_form_with_url_params, display_constants, override_constants_by_url_params,
+  var AABB, AlphaTest, Assets, BikeController, BikePhysics, Blocks, CP_BIAS_COEF, CP_CIRCLE_SHAPE, CP_COLLISION_SLOP, CP_CONTACT_PERSISTENCE, CP_INFINITY, CP_JOINT_BIAS_COEF, CP_NUM_SHAPES, CP_POLY_SHAPE, CP_PRIMES, CP_SEGMENT_SHAPE, Camera, CollisionSystem, Constants, CpArbiter, CpBody, CpHashSet, CpPinJoint, CpPivotJoint, CpShape, CpSpace, CpSpaceHash, Edges, EngineSound, Entities, EntityGrid, F, F32, FinishPanel, GameMessages, GameScene, GameSettings, GhostLabels, Ghosts, Infos, Input, Layers, Level, Limits, Listeners, LocalRecords, LuaBox, LuaClosure, LuaCompiler, LuaError, LuaFrame, LuaFunction, LuaGameApi, LuaLexer, LuaNativeFunction, LuaParser, LuaProto, LuaRandom, LuaSite, LuaStdlib, LuaTable, LuaTableEntry, LuaUserdata, LuaVM, LuaValue, Math2D, Moto, NotSoRandom, OdeBody, OdeContact, OdeHinge, OdeJoint, OdeRow, OdeWorld, OfficialGhost, OfficialReplay, ParticleSources, Physics, PhysicsBlocks, PhysicsBlocksBSP, PhysicsDrawingService, PngPixels, Replacements, ReplayBikePhysics, ReplayPlayer, ReplayReader, ReplayRecorder, ReplayWriter, Rider, SDynamicObject, SDynamicRotation, SDynamicSelfRotation, SDynamicTranslation, SPhysicBlockMove, SPhysicBlockSelfRotation, SPhysicBlockTranslation, Script, ScriptArrow, Sky, SomersaultCounter, Sounds, SpriteAnimations, TexturedQuad, Theme, TimePanel, TouchControls, Zones, bind_delete_params_buttons, bind_normal_button, cpBBNew, cpBBintersects, cpCollideShapes, cpContactNew, cpMomentForCircle, cpMomentForPoly, cp_circle2circle, cp_circle2circle_query, cp_circle2poly, cp_circle2segment, cp_contact_hash, cp_find_msa, cp_find_points_behind_seg, cp_find_verts, cp_float_to_int, cp_next_prime, cp_poly2poly, cp_seg2poly, cp_seg_value_on_axis, cpfmax, cpfmin, cpv, cpvadd, cpvcross, cpvdot, cpvforangle, cpvlength, cpvlengthsq, cpvmult, cpvneg, cpvnormalize, cpvperp, cpvrotate, cpvsub, cpvunrotate, cpvzero, create_form_with_url_params, display_constants, override_constants_by_url_params,
     hasProp = {}.hasOwnProperty,
     indexOf = [].indexOf;
 
@@ -8552,13 +8552,19 @@
       }
 
       load_assets() {
-        var len1, q, ref1, results1, sky_filename;
+        var j1, len1, len2, name, q, ref1, ref2, results1, sky_filename;
         ref1 = this.sky_filenames.concat(this.drifted_sky_filenames);
         // static/animated files for both skies
-        results1 = [];
         for (q = 0, len1 = ref1.length; q < len1; q++) {
           sky_filename = ref1[q];
-          results1.push(this.assets.textures.push(sky_filename));
+          this.assets.textures.push(sky_filename);
+        }
+        ref2 = this.sky_filenames;
+        // (see opaque_texture)
+        results1 = [];
+        for (j1 = 0, len2 = ref2.length; j1 < len2; j1++) {
+          name = ref2[j1];
+          results1.push(this.assets.png_pixels.push(name));
         }
         return results1;
       }
@@ -8582,7 +8588,7 @@
           results1 = [];
           for (q = 0, len1 = ref1.length; q < len1; q++) {
             name = ref1[q];
-            results1.push(PIXI.Texture.from(this.assets.get_url(name)));
+            results1.push(Sky.opaque_texture(this.assets.get_url(name), this.assets.file_pixels[name]));
           }
           return results1;
         }).call(this);
@@ -8606,8 +8612,41 @@
         return this.level.stage.addChildAt(this.sprite, 0); // Fixed on the root level of stage (not influenced by scale/translation)
       }
 
-      
-        // Second tiling texture drifting over the sky (moving clouds / atmosphere).
+      static opaque_texture(url, file_pixels) {
+        var base1;
+        return (base1 = Sky.opaque_textures)[url] != null ? base1[url] : base1[url] = (function() {
+          var canvas, context, i, image, opaque, pixels, q, ref1, texture;
+          texture = PIXI.Texture.from(url);
+          canvas = document.createElement('canvas');
+          canvas.width = texture.source.pixelWidth;
+          canvas.height = texture.source.pixelHeight;
+          context = canvas.getContext('2d', {
+            willReadFrequently: true
+          });
+          if (file_pixels && file_pixels.width === canvas.width && file_pixels.height === canvas.height) {
+            image = new ImageData(new Uint8ClampedArray(file_pixels.data), canvas.width, canvas.height);
+          } else {
+            context.drawImage(texture.source.resource, 0, 0);
+            image = context.getImageData(0, 0, canvas.width, canvas.height);
+          }
+          pixels = image.data;
+          opaque = true;
+          for (i = q = 3, ref1 = pixels.length; q < ref1; i = q += 4) {
+            if (!(pixels[i] !== 255)) {
+              continue;
+            }
+            pixels[i] = 255;
+            opaque = false;
+          }
+          if (opaque) {
+            return texture;
+          }
+          context.putImageData(image, 0, 0); // (opaque: the colors are kept as they are)
+          return PIXI.Texture.from(canvas);
+        })();
+      }
+
+      // Second tiling texture drifting over the sky (moving clouds / atmosphere).
       init_drifting_sky() {
         var name, textures;
         textures = (function() {
@@ -8764,6 +8803,16 @@
     
     // Should we remove this? To compensate camera zoom but we don't use it anymore
     Sky.FOV_COMPENSATION = 0.5;
+
+    
+    // X-Moto draws the sky without blending (BLEND_MODE_NONE, _RenderSky): the
+    // alpha of its image is ignored (blue_shadow: 31% opaque), the colors under
+    // the transparent pixels are shown (the white paper of Notebook). The image
+    // itself if it is opaque, else an opaque copy (made once) with the colors of
+    // the file (PngPixels), else with the ones the browser reads (premultiplied:
+    // black under an alpha of 0). A semi-transparent sky would pile up on the
+    // previous frames (the canvas is not cleared)
+    Sky.opaque_textures = {}; // url => texture
 
     return Sky;
 
@@ -23556,6 +23605,8 @@
       this.moto = []; // moto list
       this.misc = []; // other textures (arrow of the scripts)
       this.fonts = []; // fonts (time panel)
+      this.png_pixels = []; // textures whose pixels are read from the file too (the sky, PngPixels)
+      this.file_pixels = {}; // name => { width, height, data } or null
       this.resources = {};
     }
 
@@ -23564,7 +23615,7 @@
     }
 
     load(callback) {
-      var item, items, j1, l1, len1, len2, len3, len4, len5, len6, len7, n1, o1, q, q1, ref1, ref2, ref3, ref4, ref5, ref6, ref7, seen, u1, urls;
+      var item, items, j1, l1, len1, len2, len3, len4, len5, len6, len7, n1, name, o1, png_names, png_pixels, q, q1, ref1, ref2, ref3, ref4, ref5, ref6, ref7, seen, u1, urls;
       items = [];
       ref1 = this.textures;
       for (q = 0, len1 = ref1.length; q < len1; q++) {
@@ -23644,13 +23695,38 @@
         }
         return results1;
       })();
-      return PIXI.Assets.load(urls).then(() => {
-        var len8, z1;
+      png_names = (function() {
+        var len8, ref8, results1, z1;
+        ref8 = this.png_pixels;
+        results1 = [];
+        for (z1 = 0, len8 = ref8.length; z1 < len8; z1++) {
+          name = ref8[z1];
+          if (/\.png$/i.test(name)) {
+            results1.push(name);
+          }
+        }
+        return results1;
+      }).call(this);
+      png_pixels = (function() {
+        var len8, results1, z1;
+        results1 = [];
+        for (z1 = 0, len8 = png_names.length; z1 < len8; z1++) {
+          name = png_names[z1];
+          results1.push(PngPixels.load(`${this.data_path}/Textures/Textures/${name}`));
+        }
+        return results1;
+      }).call(this);
+      return Promise.all([PIXI.Assets.load(urls), Promise.all(png_pixels)]).then(([textures, pixels]) => {
+        var i, j2, len8, len9, z1;
         for (z1 = 0, len8 = items.length; z1 < len8; z1++) {
           item = items[z1];
           this.resources[item.id] = {
             url: item.src
           };
+        }
+        for (i = j2 = 0, len9 = png_names.length; j2 < len9; i = ++j2) {
+          name = png_names[i];
+          this.file_pixels[name] = pixels[i];
         }
         return callback();
       });
@@ -23975,6 +24051,122 @@
       return new_point = {
         x: rotation_axe.x + point.x * Math.cos(angle) - point.y * Math.sin(angle),
         y: rotation_axe.y + point.x * Math.sin(angle) + point.y * Math.cos(angle)
+      };
+    }
+
+  };
+
+  // The pixels of a PNG image as written in the file, the colors under the
+  // transparent pixels too: a browser multiplies the colors by their alpha when
+  // it reads an image (the color under an alpha of 0 is lost). X-Moto draws the
+  // sky without blending (BLEND_MODE_NONE): it shows these colors (the white
+  // paper of Notebook_534.png is transparent). See Sky.opaque_texture.
+
+  // 8-bit RGB or RGBA, not interlaced (the transparent skies of the theme), else
+  // null: the image is then read by the browser.
+  PngPixels = class PngPixels {
+    // A promise of { width, height, data } (data: RGBA, 4 bytes a pixel), or of null
+    static load(url) {
+      return fetch(url).then(function(response) {
+        return response.arrayBuffer();
+      }).then((buffer) => {
+        return this.decode(new Uint8Array(buffer));
+      }).catch(function() {
+        return null; // (no DecompressionStream in the browser...)
+      });
+    }
+
+    static decode(bytes) {
+      var channels, chunks, color_type, data, depth, height, interlace, length, offset, type, view, width;
+      view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      if (bytes.length < 8 || view.getUint32(0) !== 0x89504E47) { // (signature)
+        return null;
+      }
+      chunks = [];
+      offset = 8;
+      while (offset + 8 <= bytes.length) {
+        length = view.getUint32(offset);
+        type = String.fromCharCode(bytes[offset + 4], bytes[offset + 5], bytes[offset + 6], bytes[offset + 7]);
+        data = bytes.subarray(offset + 8, offset + 8 + length);
+        if (type === 'IHDR') {
+          width = view.getUint32(offset + 8);
+          height = view.getUint32(offset + 12);
+          depth = data[8];
+          color_type = data[9];
+          interlace = data[12];
+        } else if (type === 'IDAT') {
+          chunks.push(data);
+        } else if (type === 'IEND') {
+          break;
+        }
+        offset += 12 + length;
+      }
+      if (depth !== 8 || interlace !== 0 || (color_type !== 2 && color_type !== 6)) { // (2: RGB, 6: RGBA)
+        return null;
+      }
+      channels = color_type === 6 ? 4 : 3;
+      return this.inflate(chunks).then((raw) => {
+        return this.unfilter(raw, width, height, channels);
+      });
+    }
+
+    // The image data (zlib)
+    static inflate(chunks) {
+      var stream;
+      stream = new Blob(chunks).stream().pipeThrough(new DecompressionStream('deflate'));
+      return new Response(stream).arrayBuffer().then(function(buffer) {
+        return new Uint8Array(buffer);
+      });
+    }
+
+    // Each line starts with its filter (none, sub, up, average, Paeth): RGBA pixels
+    static unfilter(raw, width, height, channels) {
+      var a, b, c, data, filter, i, j, j1, l1, line, p, pa, pb, pc, previous, q, ref1, ref2, ref3, start, stride, value, x, y;
+      stride = width * channels;
+      line = new Uint8Array(stride);
+      previous = new Uint8Array(stride); // (the line above, 0 for the first one)
+      data = new Uint8ClampedArray(width * height * 4);
+      for (y = q = 0, ref1 = height; (0 <= ref1 ? q < ref1 : q > ref1); y = 0 <= ref1 ? ++q : --q) {
+        start = y * (stride + 1);
+        filter = raw[start];
+        for (x = j1 = 0, ref2 = stride; (0 <= ref2 ? j1 < ref2 : j1 > ref2); x = 0 <= ref2 ? ++j1 : --j1) {
+          a = x >= channels ? line[x - channels] : 0; // left
+          b = previous[x];
+          c = x >= channels ? previous[x - channels] : 0; // up left
+          value = raw[start + 1 + x];
+          switch (filter) {
+            case 1:
+              value += a;
+              break;
+            case 2:
+              value += b;
+              break;
+            case 3:
+              value += (a + b) >> 1;
+              break;
+            case 4:
+              p = a + b - c;
+              pa = Math.abs(p - a);
+              pb = Math.abs(p - b);
+              pc = Math.abs(p - c);
+              value += pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+          }
+          line[x] = value & 255;
+        }
+        for (x = l1 = 0, ref3 = width; (0 <= ref3 ? l1 < ref3 : l1 > ref3); x = 0 <= ref3 ? ++l1 : --l1) {
+          i = (y * width + x) * 4;
+          j = x * channels;
+          data[i] = line[j];
+          data[i + 1] = line[j + 1];
+          data[i + 2] = line[j + 2];
+          data[i + 3] = channels === 4 ? line[j + 3] : 255;
+        }
+        [line, previous] = [previous, line];
+      }
+      return {
+        width: width,
+        height: height,
+        data: data
       };
     }
 

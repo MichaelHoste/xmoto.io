@@ -15,6 +15,9 @@ class Assets
     @misc     = [] # other textures (arrow of the scripts)
     @fonts    = [] # fonts (time panel)
 
+    @png_pixels  = [] # textures whose pixels are read from the file too (the sky, PngPixels)
+    @file_pixels = {} # name => { width, height, data } or null
+
     @resources = {}
 
   parse_theme: (callback) ->
@@ -62,9 +65,14 @@ class Assets
     items = (item for item in items when !seen[item.id] && (seen[item.id] = true)) # (the first of each id)
     urls  = (item.src for item in items)
 
-    PIXI.Assets.load(urls).then( =>
+    png_names  = (name for name in @png_pixels when /\.png$/i.test(name))
+    png_pixels = (PngPixels.load("#{@data_path}/Textures/Textures/#{name}") for name in png_names)
+
+    Promise.all([PIXI.Assets.load(urls), Promise.all(png_pixels)]).then(([textures, pixels]) =>
       for item in items
         @resources[item.id] = { url: item.src }
+      for name, i in png_names
+        @file_pixels[name] = pixels[i]
 
       callback()
     )

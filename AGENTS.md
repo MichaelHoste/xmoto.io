@@ -91,6 +91,11 @@ original X-Moto (sources: github.com/xmoto/xmoto).
   image without these pixels, made once at the load (the files stay
   X-Moto's; the particles use the originals). It hides the faint square of
   `checkball_235_01` to `04` and some sprites (Nenufart).
+- The sky is opaque, like X-Moto draws it (`BLEND_MODE_NONE`): an opaque
+  copy of a semi-transparent sky image (`Sky.opaque_texture`), with the
+  colors of the file under the transparent pixels (`PngPixels`: the browser
+  loses them; the white paper of Notebook). Else it would pile up on the
+  previous frames (the canvas isn't cleared). Checked with X-Moto 0.6.3.
 - A checkpoint is drawn with `Checkpoint_0`, then `Checkpoint_1` (animated)
   once it's the checkpoint of the player (`Renderer::_GetSpriteDetails`); no
   theme replacement for them.
