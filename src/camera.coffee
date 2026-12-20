@@ -285,51 +285,40 @@ class Camera
       @level.layers.translate_layer.x = -t.x
       @level.layers.translate_layer.y = t.y
 
-      # Containers for parallax scale/translate transforms
-      delta_x     = 5 # Special delta so that x parallax is exactly the same as original XMOTO
-      level_left  = @level.limits.player.left + delta_x
-      level_top   = @level.limits.player.top
+      # Parallax layers (GameRenderer::_RenderLayer): the top left corner of
+      # the screen, seen from the top left corner of the level, moved by the
+      # offsets of the layer. A layer close to the main one (offsets between 0.3
+      # and 1.7) has the zoom of the camera, the others the default zoom.
+      left        = @level.limits.player.left # (Level::LeftLimit, TopLimit)
+      top         = @level.limits.player.top
       aabb_factor = if Constants.debug_culling then 0.6 else 1.0
 
       for parallax, i in @level.layers.list
         scale_layer     = @level.layers.parallax_scale_layers[i]
         translate_layer = @level.layers.parallax_translate_layers[i]
 
-        scale_layer.x = @options.width  / 2
-        scale_layer.y = @options.height / 2
+        near  = 0.3 < parallax.x < 1.7 && 0.3 < parallax.y < 1.7
+        scale = if near then @scale else Constants.default_scale
+        half  = @screen_half_size(scale)
 
-        # Blend between the camera's current scale and the default scale based on
-        # parallax depth (z). z=1 (parallax=1,1) follows the camera zoom like the
-        # main level; z=0 (distant parallax) keeps a constant default scale.
-        z = (parallax.x + parallax.y) / 2.0
-        effective_scale_x = z * @scale.x + (1.0 - z) * Constants.default_scale.x
-        effective_scale_y = z * @scale.y + (1.0 - z) * Constants.default_scale.y
+        # Camera of the layer: the screen at the top left corner of the level
+        # (offset 0), or where it is (offset 1)
+        x = left + half.x + parallax.x * (t.x - half.x - left)
+        y = top  - half.y + parallax.y * (t.y + half.y - top)
 
-        scale_layer.scale.x =  effective_scale_x
-        scale_layer.scale.y = -effective_scale_y
+        scale_layer.x        = @options.width  / 2
+        scale_layer.y        = @options.height / 2
+        scale_layer.scale.x  =  scale.x
+        scale_layer.scale.y  = -scale.y
         scale_layer.rotation = -@rotation * Math.PI / 180
+        translate_layer.x    = -x
+        translate_layer.y    =  y
 
-        # Half-viewport in this parallax layer's world coords, derived from its
-        # effective scale (NOT the default scale — each layer has its own zoom).
-        half_w = @options.width  / (2.0 * effective_scale_x)
-        half_h = @options.height / (2.0 * Math.abs(effective_scale_y))
-
-        # Anchored to the level's top-left corner so that parallax=1 matches the
-        # main level (translate=(-t.x, t.y)) and parallax=0 stays frozen there.
-        # The Y has an extra (1-parallax.y) * half_h correction because parallax
-        # layers anchor at the viewport TOP edge, not its centre.
-        translate_layer.x = -(level_left + parallax.x * (t.x - level_left))
-        translate_layer.y =   level_top  + parallax.y * (t.y - level_top) - half_h * (1.0 - parallax.y)
-
-        # Per-layer AABB in world coords, used by blocks/edges for visibility culling.
-        # Centre matches the parallax viewport centre; size matches its effective scale.
-        cx = -translate_layer.x
-        cy =  translate_layer.y
-        hw = half_w * aabb_factor
-        hh = half_h * aabb_factor
-
+        # What the layer shows (for the blocks drawn)
+        hw = half.x * aabb_factor
+        hh = half.y * aabb_factor
         parallax.camera_aabb ?= new AABB()
-        parallax.camera_aabb.set(cx - hw, cy - hh, cx + hw, cy + hh)
+        parallax.camera_aabb.set(x - hw, y - hh, x + hw, y + hh)
 
       # Opaque culling to see where sprites are "filtered out"
       if Constants.debug_culling
@@ -352,6 +341,24 @@ class Camera
       @shade.alpha = SHADE_ALPHA * Math.min(1, (@level.time - @death_time) / 1000 / SHADE_TIME)
     else
       @shade.alpha = 0
+
+  # Half the size of the screen in meters at a scale (pixels per meter), like
+  # X-Moto's box of the screen (GameRenderer::calculateCameraScaleAndScreenAABB):
+  # 2 opposite corners turned by the rotation of the camera
+  screen_half_size: (scale) ->
+    x = @options.width  / (2 * Math.abs(scale.x))
+    y = @options.height / (2 * Math.abs(scale.y))
+    return { x: x, y: y } if @rotation == 0
+
+    a      = Math.abs(@rotation) * Math.PI / 180
+    r      = Math.sqrt(x * x + y * y)
+    alpha  = Math.asin( y / r)
+    alpha2 = Math.asin(-y / r)
+
+    if a < Math.PI / 2 || (a > Math.PI && a < 1.5 * Math.PI)
+      { x: Math.abs(Math.cos(alpha2 + a) * r), y: Math.abs(Math.sin(alpha + a) * r) }
+    else
+      { x: Math.abs(Math.cos(alpha + a) * r), y: Math.abs(Math.sin(alpha2 + a) * r) }
 
   # The screen of X-Moto at 4:3 (where the levels were made), at our scale and
   # centered on the camera like ours, in pixels of our screen: 2 / ZOOM_DEFAULT
