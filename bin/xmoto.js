@@ -1745,7 +1745,7 @@
           return;
         }
         canvas = renderer.canvas;
-        element.textContent = `${Math.round(frames * 1000 / (now - since))} fps | ` + `update ${(update / frames).toFixed(1)}ms | render ${(render / frames).toFixed(1)}ms | ` + `${canvas.width}×${canvas.height}px (${canvas.clientWidth}×${canvas.clientHeight} ×${renderer.resolution})`;
+        element.textContent = `${Math.round(frames * 1000 / (now - since))} fps | ` + `update ${(update / frames).toFixed(1)}ms | render ${(render / frames).toFixed(1)}ms | ${renderer.name} | ` + `${canvas.width}×${canvas.height}`;
         frames = update = render = 0;
         return since = now;
       };

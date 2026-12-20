@@ -52,8 +52,8 @@ the URL keeps them. `debug_physics=true` draws the lines touched by the wheels,
 the entities and the bike, like the debug mode of X-Moto.
 
 Other parameters: `fps=true` (frames per second, time of an update and of a
-render), `resolution=1.5` (pixels drawn per pixel of the page, 0.5 to 3),
-`antialiasing=false` and `renderer=canvas` (PixiJS on the CPU).
+render, the renderer), `resolution=1.5` (pixels drawn per pixel of the page,
+0.5 to 3), `antialiasing=false` and `renderer=canvas` (PixiJS on the CPU).
 
 **Examples:**
 
