@@ -20,8 +20,6 @@ class Camera
   SPEED_ZOOM_IN      = 15.0
   ZOOM_DELAY         = 1000 # ms above/below these speeds before zooming
   SHADE_ALPHA        = 150 / 255 # dark screen after death
-
-  @ZOOM_DEFAULT = ZOOM_DEFAULT # (Sky#xmoto_screen)
   SHADE_TIME         = 0.3       # seconds
 
   constructor: (level) ->
@@ -354,6 +352,15 @@ class Camera
       @shade.alpha = SHADE_ALPHA * Math.min(1, (@level.time - @death_time) / 1000 / SHADE_TIME)
     else
       @shade.alpha = 0
+
+  # The screen of X-Moto at 4:3 (where the levels were made), at our scale and
+  # centered on the camera like ours, in pixels of our screen: 2 / ZOOM_DEFAULT
+  # meters high (800x600 at 72 pixels per meter, bigger in fullscreen). The
+  # sky is drawn on it (Sky#draw_layer)
+  xmoto_screen: ->
+    height = 2 / ZOOM_DEFAULT * Constants.default_scale.x
+    width  = height * 4 / 3
+    { x: (@options.width - width) / 2, y: (@options.height - height) / 2, width: width, height: height }
 
   # Position of the camera (Camera::getCameraPositionX/Y): the bike (or the
   # knee of its dead rider), between the last 2 steps, plus the look ahead

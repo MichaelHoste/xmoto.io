@@ -396,6 +396,22 @@
         }
       }
 
+      // The screen of X-Moto at 4:3 (where the levels were made), at our scale and
+      // centered on the camera like ours, in pixels of our screen: 2 / ZOOM_DEFAULT
+      // meters high (800x600 at 72 pixels per meter, bigger in fullscreen). The
+      // sky is drawn on it (Sky#draw_layer)
+      xmoto_screen() {
+        var height, width;
+        height = 2 / ZOOM_DEFAULT * Constants.default_scale.x;
+        width = height * 4 / 3;
+        return {
+          x: (this.options.width - width) / 2,
+          y: (this.options.height - height) / 2,
+          width: width,
+          height: height
+        };
+      }
+
       // Position of the camera (Camera::getCameraPositionX/Y): the bike (or the
       // knee of its dead rider), between the last 2 steps, plus the look ahead
       target() {
@@ -493,8 +509,6 @@
     ZOOM_DELAY = 1000; // ms above/below these speeds before zooming
 
     SHADE_ALPHA = 150 / 255; // dark screen after death
-
-    Camera.ZOOM_DEFAULT = ZOOM_DEFAULT; // (Sky#xmoto_screen)
 
     SHADE_TIME = 0.3; // seconds
 
@@ -8643,7 +8657,6 @@
         this.sprite.label = "sky";
         this.sprite.position.x = 0;
         this.sprite.position.y = 0;
-        this.fit(this.sprite, this.zoom);
         // Add tint to sprite (alpha is ignored in original code)
         this.sprite.tint = (this.color.r << 16) + (this.color.g << 8) + this.color.b;
         return this.level.stage.addChildAt(this.sprite, 0); // Fixed on the root level of stage (not influenced by scale/translation)
@@ -8677,7 +8690,6 @@
         this.drift_sprite.label = "sky drift";
         this.drift_sprite.position.x = 0;
         this.drift_sprite.position.y = 0;
-        this.fit(this.drift_sprite, this.drift_zoom);
         // Add tint to sprite (alpha is ignored in original code)
         this.drift_sprite.tint = (this.drift_color.r << 16) + (this.drift_color.g << 8) + this.drift_color.b;
         // Additive so the drift combines with the sky instead of hiding it
@@ -8705,67 +8717,36 @@
         }
       }
 
-      // GameRenderer::_RenderSky stretches the texture on the screen: 1/zoom tiles
-      // across its width and down its height, the tiles take the proportions of
-      // the screen (a tall window stretches the sky). Here, whatever the size of
-      // our screen, the sky of X-Moto on its default screen, 4:3 (800x600, where
-      // the levels were made): a screen of X-Moto with our scale (its scale is
-      // ZOOM_DEFAULT x height / 2 pixels per meter: 600px high at 72), centered
-      // like ours on the camera, and its sky around it
-      xmoto_screen() {
-        var height, width;
-        height = Constants.default_scale.x * 2 / Camera.ZOOM_DEFAULT; // (fullscreen: bigger)
-        width = height * 4 / 3;
-        return {
-          x: (this.options.width - width) / 2,
-          y: (this.options.height - height) / 2,
-          width: width,
-          height: height
-        };
-      }
-
-      // Its tiles: zoom x the size of that screen
-      fit(sprite, zoom) {
-        var scale, screen;
-        scale = Constants.default_scale.x;
-        if (sprite.fitted_width === this.options.width && sprite.fitted_height === this.options.height && sprite.fitted_scale === scale) {
-          return;
-        }
-        sprite.width = this.options.width;
-        sprite.height = this.options.height;
-        sprite.fitted_width = this.options.width;
-        sprite.fitted_height = this.options.height;
-        sprite.fitted_scale = scale;
-        screen = this.xmoto_screen();
-        sprite.tileScale.x = zoom * screen.width / sprite.texture.width;
-        return sprite.tileScale.y = zoom * screen.height / sprite.texture.height;
-      }
-
-      // The texture coordinates at the top left corner of that screen, in tiles
-      // (_RenderSky: camX * offset + drift, -camY * offset; the drift: a tile
-      // every wind_seconds), in pixels of our screen
-      place(sprite, wind_seconds) {
-        var drift, screen, target;
-        screen = this.xmoto_screen();
-        target = this.level.camera.target();
-        drift = wind_seconds ? this.level.time / 1000.0 / wind_seconds : 0;
-        sprite.tilePosition.x = screen.x - (target.x * this.offset + drift) * sprite.tileScale.x * sprite.texture.width;
-        return sprite.tilePosition.y = screen.y + (target.y * this.offset) * sprite.tileScale.y * sprite.texture.height;
-      }
-
       update_sky() {
-        this.fit(this.sprite, this.zoom);
-        this.place(this.sprite, this.drifted ? Sky.SKY_WIND : 0); // (only the drifted skies have the wind)
-        if (this.sprite.frames_count) {
-          return this.update_animation(this.sprite);
-        }
+        return this.draw_layer(this.sprite, this.zoom, this.drifted ? Sky.SKY_WIND : 0); // (only a drifted sky has the wind)
       }
 
       update_drifting_sky() {
-        this.fit(this.drift_sprite, this.drift_zoom);
-        this.place(this.drift_sprite, Sky.DRIFT_WIND);
-        if (this.drift_sprite.frames_count) {
-          return this.update_animation(this.drift_sprite);
+        return this.draw_layer(this.drift_sprite, this.drift_zoom, Sky.DRIFT_WIND);
+      }
+
+      // A layer of the sky, like GameRenderer::_RenderSky draws it on the screen
+      // of X-Moto: the texture stretched on it, 1/zoom tiles across and down,
+      // moved by the camera (offset) and the wind. On the screen of X-Moto at 4:3
+      // (Camera#xmoto_screen), whatever the size of ours: X-Moto would stretch the
+      // tiles on a screen of other proportions (a tall window, a tall sky).
+      draw_layer(sprite, zoom, wind_seconds) {
+        var screen, target, tile_height, tile_width, wind;
+        if (sprite.width !== this.options.width || sprite.height !== this.options.height) { // (fullscreen)
+          sprite.width = this.options.width;
+          sprite.height = this.options.height;
+        }
+        screen = this.level.camera.xmoto_screen();
+        tile_width = zoom * screen.width;
+        tile_height = zoom * screen.height;
+        sprite.tileScale.set(tile_width / sprite.texture.width, tile_height / sprite.texture.height);
+        // The texture coordinates at the top left corner of that screen, in tiles:
+        // camX * offset + wind, -camY * offset
+        target = this.level.camera.target();
+        wind = wind_seconds ? this.level.time / 1000 / wind_seconds : 0;
+        sprite.tilePosition.set(screen.x - (target.x * this.offset + wind) * tile_width, screen.y + target.y * this.offset * tile_height);
+        if (sprite.frames_count) {
+          return this.update_animation(sprite);
         }
       }
 
@@ -8809,11 +8790,11 @@
 
     };
 
-    // XMoto scrolls each sky layer by one texture every N seconds
-    // Keep the 25:15 base:drift ratio to match the original
-    Sky.SKY_WIND = 25; // seconds — base sky
+    // The wind of a drifted sky (_RenderSky): a tile every 25s, every 15s for its
+    // drift layer
+    Sky.SKY_WIND = 25; // seconds
 
-    Sky.DRIFT_WIND = 15; // seconds — drift layer
+    Sky.DRIFT_WIND = 15; // seconds
 
     return Sky;
 

@@ -1,9 +1,9 @@
 class Sky
 
-  # XMoto scrolls each sky layer by one texture every N seconds
-  # Keep the 25:15 base:drift ratio to match the original
-  @SKY_WIND   = 25 # seconds — base sky
-  @DRIFT_WIND = 15 # seconds — drift layer
+  # The wind of a drifted sky (_RenderSky): a tile every 25s, every 15s for its
+  # drift layer
+  @SKY_WIND   = 25 # seconds
+  @DRIFT_WIND = 15 # seconds
 
   constructor: (level) ->
     @level   = level
@@ -119,8 +119,6 @@ class Sky
     @sprite.position.x = 0
     @sprite.position.y = 0
 
-    @fit(@sprite, @zoom)
-
     # Add tint to sprite (alpha is ignored in original code)
     @sprite.tint = (@color.r << 16) + (@color.g << 8) + @color.b
 
@@ -141,8 +139,6 @@ class Sky
 
     @drift_sprite.position.x = 0
     @drift_sprite.position.y = 0
-
-    @fit(@drift_sprite, @drift_zoom)
 
     # Add tint to sprite (alpha is ignored in original code)
     @drift_sprite.tint = (@drift_color.r << 16) + (@drift_color.g << 8) + @drift_color.b
@@ -169,50 +165,35 @@ class Sky
       @update_sky()
       @update_drifting_sky() if @drifted
 
-  # GameRenderer::_RenderSky stretches the texture on the screen: 1/zoom tiles
-  # across its width and down its height, the tiles take the proportions of
-  # the screen (a tall window stretches the sky). Here, whatever the size of
-  # our screen, the sky of X-Moto on its default screen, 4:3 (800x600, where
-  # the levels were made): a screen of X-Moto with our scale (its scale is
-  # ZOOM_DEFAULT x height / 2 pixels per meter: 600px high at 72), centered
-  # like ours on the camera, and its sky around it
-  xmoto_screen: ->
-    height = Constants.default_scale.x * 2 / Camera.ZOOM_DEFAULT # (fullscreen: bigger)
-    width  = height * 4 / 3
-    { x: (@options.width - width) / 2, y: (@options.height - height) / 2, width: width, height: height }
-
-  # Its tiles: zoom x the size of that screen
-  fit: (sprite, zoom) ->
-    scale = Constants.default_scale.x
-    return if sprite.fitted_width == @options.width && sprite.fitted_height == @options.height && sprite.fitted_scale == scale
-    sprite.width         = @options.width
-    sprite.height        = @options.height
-    sprite.fitted_width  = @options.width
-    sprite.fitted_height = @options.height
-    sprite.fitted_scale  = scale
-    screen               = @xmoto_screen()
-    sprite.tileScale.x   = zoom * screen.width  / sprite.texture.width
-    sprite.tileScale.y   = zoom * screen.height / sprite.texture.height
-
-  # The texture coordinates at the top left corner of that screen, in tiles
-  # (_RenderSky: camX * offset + drift, -camY * offset; the drift: a tile
-  # every wind_seconds), in pixels of our screen
-  place: (sprite, wind_seconds) ->
-    screen = @xmoto_screen()
-    target = @level.camera.target()
-    drift  = if wind_seconds then @level.time / 1000.0 / wind_seconds else 0
-    sprite.tilePosition.x = screen.x - (target.x * @offset + drift) * sprite.tileScale.x * sprite.texture.width
-    sprite.tilePosition.y = screen.y + (target.y * @offset)         * sprite.tileScale.y * sprite.texture.height
-
   update_sky: ->
-    @fit(@sprite, @zoom)
-    @place(@sprite, if @drifted then Sky.SKY_WIND else 0) # (only the drifted skies have the wind)
-    @update_animation(@sprite) if @sprite.frames_count
+    @draw_layer(@sprite, @zoom, if @drifted then Sky.SKY_WIND else 0) # (only a drifted sky has the wind)
 
   update_drifting_sky: ->
-    @fit(@drift_sprite, @drift_zoom)
-    @place(@drift_sprite, Sky.DRIFT_WIND)
-    @update_animation(@drift_sprite) if @drift_sprite.frames_count
+    @draw_layer(@drift_sprite, @drift_zoom, Sky.DRIFT_WIND)
+
+  # A layer of the sky, like GameRenderer::_RenderSky draws it on the screen
+  # of X-Moto: the texture stretched on it, 1/zoom tiles across and down,
+  # moved by the camera (offset) and the wind. On the screen of X-Moto at 4:3
+  # (Camera#xmoto_screen), whatever the size of ours: X-Moto would stretch the
+  # tiles on a screen of other proportions (a tall window, a tall sky).
+  draw_layer: (sprite, zoom, wind_seconds) ->
+    if sprite.width != @options.width || sprite.height != @options.height # (fullscreen)
+      sprite.width  = @options.width
+      sprite.height = @options.height
+
+    screen      = @level.camera.xmoto_screen()
+    tile_width  = zoom * screen.width
+    tile_height = zoom * screen.height
+    sprite.tileScale.set(tile_width / sprite.texture.width, tile_height / sprite.texture.height)
+
+    # The texture coordinates at the top left corner of that screen, in tiles:
+    # camX * offset + wind, -camY * offset
+    target = @level.camera.target()
+    wind   = if wind_seconds then @level.time / 1000 / wind_seconds else 0
+    sprite.tilePosition.set(screen.x - (target.x * @offset + wind) * tile_width,
+                            screen.y +  target.y * @offset         * tile_height)
+
+    @update_animation(sprite) if sprite.frames_count
 
   # Swap an animated sky layer to its current frame (@level.animations)
   # The animation state lives on custom attributes of sprite, like Blocks (not perfect! Refactor?)

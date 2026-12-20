@@ -98,7 +98,7 @@ original X-Moto (sources: github.com/xmoto/xmoto).
   previous frames (the canvas isn't cleared). X-Moto stretches the sky on the
   screen (`_RenderSky`: a tall window stretches it); ours, at any size, is
   X-Moto's sky on a 4:3 screen (800x600 at our scale) centered on the camera
-  (`Sky#xmoto_screen`). Checked with X-Moto 0.6.3.
+  (`Camera#xmoto_screen`, `Sky#draw_layer`). Checked with X-Moto 0.6.3.
 - Without WebGL nor WebGPU, PixiJS draws on the CPU (`?renderer=canvas`):
   `src/utils/canvas_renderer.coffee` gives its canvas renderer a pipe for the
   meshes (blocks, edges, limits, bike), the tints and blend modes of WebGL.
