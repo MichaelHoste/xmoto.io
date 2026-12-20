@@ -218,8 +218,8 @@
   };
   window.LevelFavorites = LevelFavorites;
 
-  var ROW_HEIGHT   = 30;  // (style.css: .lp-row)
-  var FILTER_DELAY = 100; // ms without typing before the list is filtered
+  var ROW_HEIGHT   = 32;  // (style.css: .lp-row; measured once shown)
+  var FILTER_DELAY = 50; // ms without typing before the list is filtered
 
   var escape_html = function(text) {
     return String(text).replace(/[&<>"']/g, function(c) {
@@ -263,9 +263,10 @@
     this.options = options;
     this.records = options.records || {};
     this.bests   = options.bests   || {};
-    this.levels  = options.levels.map(function(l) {
+    this.levels  = options.levels.map(function(l, i) {
       var name = l[1] || '';
-      return { number: l[0], file: 'l' + l[0] + '.lvl', name: name, folded: fold(name), number_text: String(l[0]) };
+      return { index: i, number: l[0], file: 'l' + l[0] + '.lvl', name: name, folded: fold(name), number_text: String(l[0]),
+               name_html: name ? escape_html(name) : NO_NAME, number_html: String(l[0]), shown: true };
     });
     this.by_file  = {};
     this.levels.forEach(function(level) { this.by_file[level.file] = level; }, this);
@@ -273,7 +274,8 @@
     this.sort_dir = 1;
     this.query    = null;
     this.terms    = [];
-    this.visible  = [];  // levels shown, in their order
+    this.order    = this.levels; // all the levels, sorted
+    this.visible  = [];  // levels shown (that match the filter), in their order
     this.selected = null;
     this.current  = null;
   }
@@ -325,38 +327,11 @@
     this.count  = el.querySelector('.lp-count');
     this.empty  = el.querySelector('.lp-empty');
 
-    // the rows, built once
-    var html = '';
-    this.levels.forEach(function(level, i) {
-      var record = self.records[level.file];
-      html +=
-        '<div class="lp-row" id="lp-row-' + level.number + '" role="option" aria-selected="false" data-index="' + i + '">' +
-          '<span class="lp-first">' +
-            '<button class="lp-heart" type="button" tabindex="-1" title="Add to your favorite levels" aria-label="Favorite" aria-pressed="false">' + ICONS.heart + '</button>' +
-            '<span class="lp-number">' + level.number + '</span>' +
-          '</span>' +
-          '<span class="lp-name"><span class="lp-name-text">' + (level.name ? escape_html(level.name) : NO_NAME) + '</span></span>' +
-          '<span class="lp-best"></span>' +
-          '<span class="lp-record">' +
-            (record
-              ? '<button class="lp-watch" type="button" tabindex="-1" title="' + escape_html('Watch the world record (' + record.player + ')') + '" aria-label="Watch the world record">' + ICONS.watch + '</button>' +
-                '<span class="lp-time" title="' + escape_html('World record by ' + record.player) + '">' + escape_html(self.options.format_time(record.time)) + '</span>'
-              : '<span class="lp-time lp-none">&mdash;</span>') +
-          '</span>' +
-        '</div>';
-    });
-    this.list.innerHTML = html;
-    var rows = this.list.children;
-    this.levels.forEach(function(level, i) {
-      level.row       = rows[i];
-      level.heart_el  = rows[i].children[0].firstChild;
-      level.number_el = rows[i].children[0].lastChild;
-      self.show_favorite(level);
-      level.name_el   = rows[i].children[1].firstChild;
-      level.best_el   = rows[i].children[2];
-      self.show_best(level);
-    });
-    if (this.current) this.current.row.classList.add('lp-current');
+    // (only the rows near the view are in the list, after a spacer: render)
+    this.rows = document.createElement('div');
+    this.rows.style.boxSizing = 'border-box';
+    this.list.appendChild(this.rows);
+    this.list.addEventListener('scroll', function() { self.render(); }, { passive: true });
 
     // The keys stay in the list while it's open, wherever the focus is (the
     // game listens to the keys of the page: arrows, Enter, F...)
@@ -368,7 +343,7 @@
     // (a double-click just after a choice: not on the game, under the list,
     // where it toggles the fullscreen)
     window.addEventListener('resize', function() {
-      if (self.is_open) { if (!self.options.mobile) self.place(); self.align_columns(); }
+      if (self.is_open) { if (!self.options.mobile) self.place(); self.align_columns(); self.render(); }
     });
     window.addEventListener('dblclick', function(event) {
       if (Date.now() < (self.ignore_dblclick_until || 0)) { event.stopPropagation(); event.preventDefault(); }
@@ -376,7 +351,8 @@
 
     el.addEventListener('mousedown', function(event) { if (event.target === el) self.close(); });
     el.addEventListener('dblclick', function(event) { event.stopPropagation(); });
-    // (filtering the thousands of rows is heavy: after a short pause in the typing)
+    // (a filter takes a few ms, up to ~100 ms on a phone for the first letters,
+    // when most levels match: after a short pause in the typing)
     this.input.addEventListener('input', function() {
       clearTimeout(self.filter_timer);
       self.filter_timer = setTimeout(function() { self.filter_now(); }, FILTER_DELAY);
@@ -447,6 +423,57 @@
     this.sort(null);
   };
 
+  // The row of a level, made the first time it's near the view (then kept)
+  LevelPicker.prototype.row = function(level) {
+    if (level.row) return level.row;
+    var record = this.records[level.file], template = document.createElement('template');
+    template.innerHTML =
+      '<div class="lp-row" id="lp-row-' + level.number + '" role="option" aria-selected="false" data-index="' + level.index + '">' +
+        '<span class="lp-first">' +
+          '<button class="lp-heart" type="button" tabindex="-1" title="Add to your favorite levels" aria-label="Favorite" aria-pressed="false">' + ICONS.heart + '</button>' +
+          '<span class="lp-number">' + level.number_html + '</span>' +
+        '</span>' +
+        '<span class="lp-name"><span class="lp-name-text">' + level.name_html + '</span></span>' +
+        '<span class="lp-best"></span>' +
+        '<span class="lp-record">' +
+          (record
+            ? '<button class="lp-watch" type="button" tabindex="-1" title="' + escape_html('Watch the world record (' + record.player + ')') + '" aria-label="Watch the world record">' + ICONS.watch + '</button>' +
+              '<span class="lp-time" title="' + escape_html('World record by ' + record.player) + '">' + escape_html(this.options.format_time(record.time)) + '</span>'
+            : '<span class="lp-time lp-none">&mdash;</span>') +
+        '</span>' +
+      '</div>';
+    var row = level.row = template.content.firstChild;
+    level.heart_el  = row.children[0].firstChild;
+    level.number_el = row.children[0].lastChild;
+    level.name_el   = row.children[1].firstChild;
+    level.best_el   = row.children[2];
+    level.row_html  = [level.name_html, level.number_html];
+    this.show_favorite(level);
+    this.show_best(level);
+    row.classList.toggle('lp-current', level === this.current);
+    return row;
+  };
+
+  // Puts in the list the rows of the view, and a page above and below (the
+  // others: the height of the spacer). The rows that stay aren't touched
+  LevelPicker.prototype.render = function() {
+    if (!this.is_open) return;
+    var height = this.row_height || ROW_HEIGHT, list = this.list, rows = this.rows;
+    var page  = Math.ceil(list.clientHeight / height) + 1;
+    var first = Math.max(0, Math.floor(list.scrollTop / height) - page);
+    var shown = this.visible.slice(first, first + 3 * page).map(this.row, this);
+    rows.style.height     = this.visible.length * height + 'px';
+    rows.style.paddingTop = first * height + 'px';
+    shown.forEach(function(row) { row.lp_shown = true; });
+    Array.prototype.slice.call(rows.children).forEach(function(row) { if (!row.lp_shown) row.remove(); });
+    shown.forEach(function(row, i) {
+      row.lp_shown = false;
+      if (rows.children[i] !== row) rows.insertBefore(row, rows.children[i] || null);
+    });
+    // (the height of a row, from style.css: 32px, 34px on a phone)
+    if (!this.row_height && shown.length) { this.row_height = shown[0].offsetHeight || ROW_HEIGHT; if (this.row_height !== height) this.render(); }
+  };
+
   LevelPicker.prototype.show_favorite = function(level) {
     var favorite = LevelFavorites.has(level.file);
     level.heart_el.classList.toggle('lp-favorite', favorite);
@@ -463,9 +490,9 @@
     document.documentElement.classList.add('lp-no-scroll');
     if (this.options.opened) this.options.opened();
     if (!this.options.mobile) this.place();
-    this.align_columns();
     this.filter();
-    this.select(this.current && !this.current.row.hidden ? this.current : this.visible[0], 'center');
+    this.select(this.current && this.current.shown ? this.current : this.visible[0], 'center');
+    this.align_columns(); // (once the rows are in the list)
     if (!this.options.mobile) { this.input.focus(); this.input.select(); }
   };
 
@@ -543,13 +570,14 @@
         return found;
       });
       if (match && self.favorites_only) match = LevelFavorites.has(level.file);
-      level.row.hidden = !match;
+      level.shown = match;
       if (!match) return;
       count++;
-      var name_html = level.name ? highlight(level.name, ranges) : NO_NAME;
-      if (name_html !== level.name_html) { level.name_el.innerHTML = name_html; level.name_html = name_html; }
-      var number_html = number_match ? '<mark>' + level.number_text.slice(0, number_match) + '</mark>' + level.number_text.slice(number_match) : level.number_text;
-      if (number_html !== level.number_html) { level.number_el.innerHTML = number_html; level.number_html = number_html; }
+      level.name_html   = level.name ? highlight(level.name, ranges) : NO_NAME;
+      level.number_html = number_match ? '<mark>' + level.number_text.slice(0, number_match) + '</mark>' + level.number_text.slice(number_match) : level.number_text;
+      // (a row already made: its text, if it changed)
+      if (level.row && level.name_html !== level.row_html[0]) level.name_el.innerHTML = level.row_html[0] = level.name_html;
+      if (level.row && level.number_html !== level.row_html[1]) level.number_el.innerHTML = level.row_html[1] = level.number_html;
     });
 
     var filtered = terms.length || this.favorites_only;
@@ -561,7 +589,7 @@
     this.list.hidden = count === 0;
     this.update_visible();
     if (filtered) this.select(this.visible[0], 'start');
-    else this.select(this.current && !this.current.row.hidden ? this.current : this.visible[0], 'center');
+    else this.select(this.current && this.current.shown ? this.current : this.visible[0], 'center');
   };
 
   // The best time of the player on a level (a new one: LocalRecords)
@@ -590,7 +618,7 @@
       else { this.sort_key = key; this.sort_dir = 1; }
     }
     var dir = this.sort_dir, records = this.records, bests = this.bests, by = this.sort_key;
-    var sorted = this.levels.slice().sort(function(a, b) {
+    this.order = this.levels.slice().sort(function(a, b) {
       var c;
       if (by === 'name') {
         if (!a.name !== !b.name) return a.name ? -1 : 1; // (no name: at the end)
@@ -605,10 +633,6 @@
       }
       return (c || a.number - b.number) * (by === 'number' || c ? dir : 1);
     });
-    var fragment = document.createDocumentFragment();
-    sorted.forEach(function(level) { fragment.appendChild(level.row); });
-    this.list.appendChild(fragment);
-
     this.el.querySelectorAll('.lp-col').forEach(function(button) {
       var active = button.getAttribute('data-sort') === by;
       button.classList.toggle('lp-sorted', active);
@@ -619,10 +643,8 @@
   };
 
   LevelPicker.prototype.update_visible = function() {
-    var visible = [];
-    var rows = this.list.children;
-    for (var i = 0; i < rows.length; i++) if (!rows[i].hidden) visible.push(this.levels[rows[i].getAttribute('data-index')]);
-    this.visible = visible;
+    this.visible = this.order.filter(function(level) { return level.shown; });
+    this.render();
   };
 
   LevelPicker.prototype.select = function(level, scroll) {
@@ -636,21 +658,24 @@
       this.input.removeAttribute('aria-activedescendant');
       return;
     }
-    level.row.classList.add('lp-selected');
-    level.row.setAttribute('aria-selected', 'true');
-    this.input.setAttribute('aria-activedescendant', level.row.id);
-    if (scroll !== false) this.scroll_to(level, scroll);
+    if (scroll !== false) this.scroll_to(level, scroll); // (its row: in the list)
+    var row = this.row(level);
+    row.classList.add('lp-selected');
+    row.setAttribute('aria-selected', 'true');
+    this.input.setAttribute('aria-activedescendant', row.id);
   };
 
-  // (the rows are positioned in the list: .lp-list is position: relative)
+  // (the rows are one after the other, from the top of the list)
   LevelPicker.prototype.scroll_to = function(level, where) {
     // (the bottom of the list is under the see-through footer)
-    var list = this.list, row = level.row, height = list.clientHeight - this.footer.offsetHeight;
-    var top = row.offsetTop, bottom = top + row.offsetHeight;
-    if (where === 'center') list.scrollTop = top - (height - row.offsetHeight) / 2;
+    var list = this.list, row_height = this.row_height || ROW_HEIGHT, height = list.clientHeight - this.footer.offsetHeight;
+    var top = this.visible.indexOf(level) * row_height, bottom = top + row_height;
+    if (top < 0) return;
+    if (where === 'center') list.scrollTop = top - (height - row_height) / 2;
     else if (where === 'start') list.scrollTop = top;
     else if (top < list.scrollTop) list.scrollTop = top;
     else if (bottom > list.scrollTop + height) list.scrollTop = bottom - height;
+    this.render(); // (now: the scroll event comes later)
   };
 
   LevelPicker.prototype.move = function(delta) {
@@ -664,9 +689,7 @@
   // list (even closed), only the favorites if it shows them (not the text of
   // its filter). null: none (the end of the list). No favorite: all the levels
   LevelPicker.prototype.neighbour = function(file, delta) {
-    var self = this;
-    var order = this.el ? Array.prototype.map.call(this.list.children, function(row) { return self.levels[row.getAttribute('data-index')]; })
-                        : this.levels;
+    var order = this.order;
     var favorites = !!this.favorites_only && LevelFavorites.count() > 0;
     var shown = function(level) { return !favorites || LevelFavorites.has(level.file); };
     var i = order.indexOf(this.by_file[file]);
@@ -700,7 +723,7 @@
     if (this.filter_timer && /^(Enter|ArrowDown|ArrowUp|PageDown|PageUp)$/.test(event.key)) this.filter_now();
     // the keys of the list, unless a button has the focus (Enter: its own action)
     var on_button = !!(event.target.closest && event.target.closest('button'));
-    var page = Math.max(1, Math.floor((this.list.clientHeight - this.footer.offsetHeight) / ROW_HEIGHT) - 1);
+    var page = Math.max(1, Math.floor((this.list.clientHeight - this.footer.offsetHeight) / (this.row_height || ROW_HEIGHT)) - 1);
     switch (event.key) {
       case 'Escape': // (first the filter, then the list)
         if (this.input.value) { this.input.value = ''; this.filter(); this.input.focus(); }
