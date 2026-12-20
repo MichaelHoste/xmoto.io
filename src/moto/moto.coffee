@@ -16,8 +16,8 @@ class Moto
     @touching = [] # entities touched (Biker::m_EntitiesTouching)
 
   load_assets: ->
-    for part, textures of Constants.textures
-      @assets.moto.push(if @ghost then textures.ghost else textures.player)
+    for part, names of Constants.textures
+      @assets.moto.push(@assets.theme.biker_file(if @ghost then names.ghost else names.player))
 
   # position, direction: where the bike starts (the start of the level by default)
   init: (position = @level.entities.player_start, direction = 1) ->
@@ -264,7 +264,7 @@ class Moto
     container = @level.layers.static_level
     textures  = {}
     for part, names of Constants.textures
-      textures[part] = PIXI.Texture.from(@assets.get_url(if @ghost then names.ghost else names.player))
+      textures[part] = PIXI.Texture.from(@assets.get_url(@assets.theme.biker_file(if @ghost then names.ghost else names.player)))
 
     # from back to front, like GameRenderer::_RenderBike
     @front_wheel_quad = new TexturedQuad(textures.wheel, container, 'front_wheel')

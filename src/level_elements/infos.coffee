@@ -7,9 +7,6 @@ class Infos
   parse: (xml) ->
     xml_level   = $(xml).find('level')
     @identifier = xml_level.attr('id')
-    @pack_name  = xml_level.attr('levelpack')
-    @pack_id    = xml_level.attr('levelpackNum')
-    @r_version  = xml_level.attr('rversion')
 
     xml_infos    = $(xml).find('level').find('info')
     @name        = xml_infos.find('name').text()

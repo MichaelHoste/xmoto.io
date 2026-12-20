@@ -52,35 +52,12 @@ class CpSpace
     @joints.push(joint)
     joint
 
-  remove_shape: (shape) ->
-    @activeShapes.remove(shape, shape.id)
-
-  remove_static_shape: (shape) ->
-    @staticShapes.remove(shape, shape.id)
-
-  # cpArrayDeleteObj: the last element takes the place of the deleted one
-  @array_delete_obj: (array, obj) ->
-    index = array.indexOf(obj)
-    return if index == -1
-    last = array.pop()
-    array[index] = last if index < array.length
-
-  remove_body: (body) ->
-    CpSpace.array_delete_obj(@bodies, body)
-
-  remove_joint: (joint) ->
-    CpSpace.array_delete_obj(@joints, joint)
-
   resize_static_hash: (dim, count) ->
     @staticShapes.resize(dim, count)
     @staticShapes.rehash()
 
   resize_active_hash: (dim, count) ->
     @activeShapes.resize(dim, count)
-
-  rehash_static: ->
-    @staticShapes.each((shape) -> shape.cache_bb())
-    @staticShapes.rehash()
 
   # Key of a pair of shapes in contactSet (either order, like contactSetEql)
   pair_key: (a, b) ->

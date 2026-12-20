@@ -299,9 +299,6 @@ class Level
     selector[0].offsetWidth
     selector.addClass('fade-out')
 
-  got_strawberries: ->
-    @scene.remaining_strawberries() == 0
-
   # The level as it was at the start (blocks and entities moved by the
   # script, strawberries...)
   reset_level_state: ->

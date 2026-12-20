@@ -79,7 +79,6 @@ class ParticleSources
 
   # Steps of the colors (ints of floats, like X-Moto)
   SMOKE_ALPHA_STEP   = Math.trunc(F(120 * F(0.025)))           # 3
-  FIRE_BLUE_STEP     = Math.trunc(F(400 * F(0.04)))            # 16
   FIRE_ALPHA_STEP    = Math.trunc(F(250 * F(0.04)))            # 10
   SPARKLE_ALPHA_STEP = Math.trunc(F(250) * (F(0.04) / 1.5))    # 6
   DEBRIS_ALPHA_STEP  = Math.trunc(F(120 * F(0.025)))           # 3
@@ -494,7 +493,3 @@ class ParticleSources
   near: (position, aabb, margin) ->
     position.x >= aabb.lowerBound.x - margin && position.x <= aabb.upperBound.x + margin &&
     position.y >= aabb.lowerBound.y - margin && position.y <= aabb.upperBound.y + margin
-
-  # Number of particles (for debugging)
-  particles_count: ->
-    @count

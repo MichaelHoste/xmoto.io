@@ -64,22 +64,6 @@ class CpHashSet
 
     bin.elt
 
-  remove: (hash, ptr) ->
-    index = hash % @size
-    prev  = null
-    bin   = @table[index]
-
-    while bin && !@eql(ptr, bin.elt)
-      prev = bin
-      bin  = bin.next
-
-    if bin
-      if prev then prev.next = bin.next else @table[index] = bin.next
-      @entries--
-      return bin.elt
-
-    null
-
   find: (hash, ptr) ->
     index = hash % @size
     bin   = @table[index]
@@ -149,15 +133,6 @@ class CpSpaceHash
     @celldim = F32(celldim)
     @alloc_table(cp_next_prime(numcells))
 
-  # hash_func(i, j, n) of C: (x*2185031351ul ^ y*4232417593ul) % n, with the
-  # 64 bits unsigned long of Linux/macOS (x, y: unsigned int)
-  hash_func: (i, j) ->
-    x  = i >>> 0
-    y  = j >>> 0
-    hi = (CpSpaceHash.mul_hi(x, 2185031351) ^ CpSpaceHash.mul_hi(y, 4232417593)) >>> 0
-    lo = (Math.imul(x, 2185031351) ^ Math.imul(y, 4232417593)) >>> 0
-    @mod64(hi, lo)
-
   # (hi * 2^32 + lo) % numcells
   mod64: (hi, lo) ->
     n = @numcells
@@ -206,7 +181,9 @@ class CpSpaceHash
     seen    = @seen
     met     = 0
 
-    # y * 4232417593 of each row
+    # hash_func(i, j, n) of C: (x*2185031351ul ^ y*4232417593ul) % n, with the
+    # 64 bits unsigned long of Linux/macOS (x, y: unsigned int); y * 4232417593
+    # of each row once
     rows = t - b + 1
     if !@row_hi || @row_hi.length < rows
       @row_hi = new Float64Array(rows * 2)
@@ -240,17 +217,9 @@ class CpSpaceHash
     hand = @handle_set.insert(id, obj, null)
     @hash_handle(hand, bb)
 
-  rehash_object: (obj, id) ->
-    hand = @handle_set.find(id, obj)
-    @hash_handle(hand, @bbfunc(obj))
-
   rehash: ->
     @clear_hash()
     @handle_set.each((hand) => @hash_handle(hand, @bbfunc(hand.obj)))
-
-  remove: (obj, id) ->
-    hand = @handle_set.remove(id, obj)
-    hand.obj = null if hand
 
   each: (func) ->
     @handle_set.each((hand) -> func(hand.obj))

@@ -5,6 +5,7 @@ class Theme
     @callback = callback
 
     @sprites  = {} # in /Anims/    folder
+    @biker    = {} # in /Riders/   folder (the parts of the bike and the rider)
     @edges    = {} # in /Effects/  folder
     @textures = {} # in /Textures/ folder
     @sounds   = {} # in /Sounds/   folder
@@ -40,6 +41,10 @@ class Theme
           frames_count: $(xml_sprite).find('frame').length
           delay: parseFloat($(xml_sprite).attr('delay'))
           blendmode: $(xml_sprite).attr('blendmode') || 'normal' # YellowFlare has 'add' in theme
+
+      else if $(xml_sprite).attr('type') == 'BikerPart'
+        @biker[name] =
+          file: $(xml_sprite).attr('file')
 
       else if $(xml_sprite).attr('type') == 'EdgeEffect'
         @edges[name] =
@@ -88,6 +93,10 @@ class Theme
 
   sprite_params: (name) ->
     @sprites[name.toLowerCase()]
+
+  # A part of the bike or of the rider (Constants.textures): its file
+  biker_file: (name) ->
+    @biker[name.toLowerCase()].file
 
   edge_params: (name) ->
     @edges[name.toLowerCase()]

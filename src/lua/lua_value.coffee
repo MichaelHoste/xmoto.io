@@ -300,21 +300,6 @@ class LuaTable
       fn(e.k, e.v)
     return
 
-  # ---------- helpers for JS ----------
-
-  @from_object: (object) ->
-    table = new LuaTable()
-    table.set(k, v) for own k, v of object
-    table
-
-  @from_array: (array) ->
-    table = new LuaTable(array.length, 0)
-    table.arr[i] = v for v, i in array
-    table
-
-  to_array: ->
-    (@get(i) for i in [1..@length()] by 1)
-
 # Conversions and helpers shared by the VM and the libraries
 class LuaValue
   @next_id: 1

@@ -1103,68 +1103,42 @@ html.lp-no-scroll {
   backdrop-filter: blur(6px);
 }
 
-/* outlined (.lp-button: its rules come after) */
-.lp-button.lp-open-button {
+/* outlined, in the blue of the game (the play buttons, the selected row) */
+.lp-open-button {
   min-width: 96px;
   height: 28px;
   padding: 0 18px;
-  border: 1px solid rgba(79, 192, 255, 0.7); /* (the blue of the game: the play buttons, the selected row) */
+  border: 1px solid rgba(79, 192, 255, 0.7);
   border-radius: 14px;
   background: transparent;
   color: #7FD3FF;
+  font-family: inherit;
   font-size: 13px;
   font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 
-.lp-button.lp-open-button:hover:not(:disabled) {
+.lp-open-button:hover:not(:disabled) {
   border-color: #4FC0FF;
   background: rgba(79, 192, 255, 0.14);
   color: #A6E1FF;
 }
 
 /* (pressed: filled; the footer isn't shown on a phone, where :active can stay after the tap) */
-.lp-button.lp-open-button:active:not(:disabled) {
+.lp-open-button:active:not(:disabled) {
   border-color: #4FC0FF;
   background: #4FC0FF;
   color: #10141A;
 }
 
-.lp-button {
-  height: 30px;
-  padding: 0 14px;
-  border: 1px solid rgba(0, 136, 204, 0.55);
-  border-radius: 15px;
-  background: #ffffff;
-  color: #08c;
-  font-family: inherit;
-  font-size: 13px;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-}
-
-.lp-button:hover:not(:disabled) {
-  border-color: #08c;
-  background: rgba(0, 136, 204, 0.08);
-}
-
-.lp-button-primary {
-  border-color: #08c;
-  background: #08c;
-  color: #ffffff;
-}
-
-.lp-button-primary:hover:not(:disabled) {
-  background: #0077b3;
-}
-
-.lp-button:disabled, .lp-button.lp-open-button:disabled {
+.lp-open-button:disabled {
   border-color: rgba(255, 255, 255, 0.15);
-  background: transparent;
   color: rgba(255, 255, 255, 0.3);
   cursor: default;
 }
 
-.lp-close:focus-visible, .lp-col:focus-visible, .lp-button:focus-visible, .lp-watch:focus-visible {
+.lp-close:focus-visible, .lp-col:focus-visible, .lp-open-button:focus-visible, .lp-watch:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px rgba(79, 192, 255, 0.35);
 }

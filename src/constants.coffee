@@ -77,15 +77,16 @@ class Constants
     rider_anchors_erp:               0.3
     rider_anchors_cfm:               0.03
 
-  # TEXTURES OF THE BIKE AND THE RIDER (theme)
+  # TEXTURES OF THE BIKE AND THE RIDER: the BikerPart sprites of the theme
+  # (THEME_PLAYER_BODY... and THEME_GHOST_BODY... of X-Moto, Theme.h)
 
   @textures =
-    body:      { player: 'playerbikerbody.png',  ghost: 'ghostbikerbody.png'  }
-    wheel:     { player: 'playerbikerwheel.png', ghost: 'ghostbikerwheel.png' }
-    rear:      { player: 'rear1.png',            ghost: 'rear_ghost.png'      }
-    front:     { player: 'front1.png',           ghost: 'front_ghost.png'     }
-    torso:     { player: 'playertorso.png',      ghost: 'ghosttorso.png'      }
-    upper_leg: { player: 'playerupperleg.png',   ghost: 'ghostupperleg.png'   }
-    lower_leg: { player: 'playerlowerleg.png',   ghost: 'ghostlowerleg.png'   }
-    upper_arm: { player: 'playerupperarm.png',   ghost: 'ghostupperarm.png'   }
-    lower_arm: { player: 'playerlowerarm.png',   ghost: 'ghostlowerarm.png'   }
+    body:      { player: 'PlayerBikerBody',  ghost: 'GhostBikerBody'  }
+    wheel:     { player: 'PlayerBikerWheel', ghost: 'GhostBikerWheel' }
+    rear:      { player: 'PlayerBikerRear',  ghost: 'GhostBikerRear'  }
+    front:     { player: 'PlayerBikerFront', ghost: 'GhostBikerFront' }
+    torso:     { player: 'PlayerTorso',      ghost: 'GhostTorso'      }
+    upper_leg: { player: 'PlayerUpperLeg',   ghost: 'GhostUpperLeg'   }
+    lower_leg: { player: 'PlayerLowerLeg',   ghost: 'GhostLowerLeg'   }
+    upper_arm: { player: 'PlayerUpperArm',   ghost: 'GhostUpperArm'   }
+    lower_arm: { player: 'PlayerLowerArm',   ghost: 'GhostLowerArm'   }

@@ -223,7 +223,6 @@ cpCollideShapes = (a, b) ->
 class CpArbiter
 
   constructor: (a, b, stamp) ->
-    @numContacts = 0
     @contacts    = []
     @a           = a
     @b           = b
@@ -240,7 +239,6 @@ class CpArbiter
           new_contact.jtAcc = old.jtAcc
 
     @contacts    = contacts
-    @numContacts = contacts.length
 
   pre_step: (dt_inv) ->
     shapea = @a

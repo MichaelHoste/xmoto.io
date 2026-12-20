@@ -96,7 +96,7 @@ lists the options).
    see is hidden (`?debug=true&debug_culling=true` shows it).
  * **Sounds**: the engine is synthesized with Web Audio
    (`src/services/engine_sound.coffee`), the other sounds are the samples of
-   X-Moto (`data/Sounds`), in stereo.
+   X-Moto (`data/Textures/Sounds`), in stereo.
 
 ### Tests
 

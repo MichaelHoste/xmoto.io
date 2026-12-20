@@ -68,7 +68,6 @@ class CpShape
     @u         = 0
     @surface_v = cpvzero()
 
-    @collision_type = 0
     @group          = 0
     @layers         = 0xFFFF
 

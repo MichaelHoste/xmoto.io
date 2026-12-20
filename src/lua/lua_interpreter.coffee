@@ -313,9 +313,6 @@ class LuaVM
   opt_int: (args, i, def) ->
     if args[i] == undefined then def else @check_int(args, i)
 
-  opt_number: (args, i, def) ->
-    if args[i] == undefined then def else @check_number(args, i)
-
   check_string: (args, i) ->
     v = args[i]
     return v if typeof v == 'string'

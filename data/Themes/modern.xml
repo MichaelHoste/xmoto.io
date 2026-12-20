@@ -41,6 +41,7 @@
 <sprite type="EdgeEffect" name="PlasticEdge" file="PlasticEdge_837.png" scale="1" depth="1" sum="f9c644904dd874006ab77b54da13e299" />
 <sprite type="EdgeEffect" name="RedBricks" file="EdgeRedBricks1.jpg" scale="0.8" depth="0.3" sum="0bea858d4c239db061286dfaa46984eb" />
 <sprite type="EdgeEffect" name="bluen" file="bluen_365.png" scale="0.7" depth="0.2" sum="284d5b85851546445880bc9edaf355f8" />
+<sprite type="EdgeEffect" name="crappy_grass" file="crappy_grass_1102.png" sum="654301b6e470500386635d2b108d1e9b" />
 <sprite type="EdgeEffect" name="darken" file="darken_288.png" scale="0.7" depth="0.2" sum="e04d284221d557621cb3c9e8fb299f11" />
 <sprite type="EdgeEffect" name="dirt_fx" file="dirt_fx_471.png" scale="1" depth="1" sum="6c2d432ea35ee91f08fb7ef9fd830dbd" />
 <sprite type="EdgeEffect" name="lighten" file="lighten_369.png" scale="0.7" depth="0.2" sum="28df55e6e9fe856ace5b3d3ba117ad1c" />
@@ -55,6 +56,7 @@
 <sprite type="Effect" name="Fire1" file="Fire1.png" sum="39c8eca4d84725a5d0593920a64e38f1" />
 <sprite type="Effect" name="Smoke1" file="Smoke1.png" sum="8cebbf1ad3449412be8167483901adaa" />
 <sprite type="Effect" name="Smoke2" file="Smoke2.png" sum="65d0aa0e8fee0c245c7e820906f1302e" />
+<sprite type="Entity" name="AwesomeStyle_Pedobear" file="AwesomeStyle_Pedobear_1084.png" sum="968e1c134fb59145c25f1e8fe3be02ca" />
 <sprite type="Entity" name="Biker" file="Biker_697.png" width="2.2" height="2.4" centerX="1.1" centerY="1.2" sum="944d199447005931cc6eb9e59c6a27b4" />
 <sprite type="Entity" name="BlankSignLeft1" file="BlankSignLeft1.png" width="1.5" height="1.5" centerX="0.75" centerY="0.1" sum="8dfac21ce03ef27c9b15ce14156e0a10" />
 <sprite type="Entity" name="BlankSignRight1" file="BlankSignRight1.png" width="1.5" height="1.5" centerX="0.75" centerY="0.1" sum="19eaafac2084cdbfc313a716f0388289" />
@@ -103,6 +105,7 @@
 <sprite type="Entity" name="KeyDrive" file="KeyDrive_499.png" width="1" height="1" centerX="0.5" centerY="0.5" sum="5ddeedc525089619489435ec73c494d2" />
 <sprite type="Entity" name="KeyLeft" file="KeyLeft_501.png" width="1" height="1" centerX="0.5" centerY="0.5" sum="a1fc070e3ec6e6d0fd42442b18b602a3" />
 <sprite type="Entity" name="KeyRight" file="KeyRight_502.png" width="1" height="1" centerX="0.5" centerY="0.5" sum="a62e680a2b742a4aa1c00ce2874ed1fa" />
+<sprite type="Entity" name="Ladybugtux" file="Ladybugtux_965.png" sum="0ca7d0dd70a80bb0f997edeff7f7318c" />
 <sprite type="Entity" name="MetallicaWrecker" fileBase="MetallicaWrecker_273_" fileExtension="png">
 <frame sum="6c7528a12f02efd245315753c8bd7cb1" />
 <frame sum="6b17d91c695df4387c2c1606881112ef" />
@@ -114,6 +117,7 @@
 <frame sum="4130c87e0264d5efdaf4b363c8e8eaaf" />
 <frame sum="a6d4fdb5803873688aa0d8b38bcb630d" />
 </sprite>
+<sprite type="Entity" name="Msg_Sign" file="Msg_Sign_1057.png" sum="1acc7321323239b602641d0da4c2da63" />
 <sprite type="Entity" name="MultiBaloons" file="MultiBaloons_163.png" width="3" height="3" centerX="1.5" centerY="0.2" sum="45bc5a824be46ac7b3d6e4cbd2bb5849" />
 <sprite type="Entity" name="Nenufart" file="Nenufart_165.png" width="3" height="3" centerX="1.5" centerY="0.2" sum="d4445a99209b52f244dca749ee3ff47e" />
 <sprite type="Entity" name="Pig" file="Pig_653.png" sum="ce38ce73f67bdf0f5d1114e3442c1850" />
@@ -451,6 +455,8 @@
 <sprite type="Texture" name="Bricks2" file="Bricks2_271.jpg" sum="53c60a8dbf6415bf9a36066b36aa48b5" />
 <sprite type="Texture" name="BubbleDark" file="BubbleDark_371.jpg" sum="27ec780498f01a8777fdb2cfb60870cb" />
 <sprite type="Texture" name="BubbleLight" file="BubbleLight_370.jpg" sum="32021edc68ff739b1e98ea1c6c6c5157" />
+<sprite type="Texture" name="Bulkhead" file="Bulkhead_967.jpg" sum="25e7e9741126842ec96fa3a5483f3f44" />
+<sprite type="Texture" name="Cheese" file="Cheese_1072.png" sum="911fb62d3e6d8a31014e8063f2577b65" />
 <sprite type="Texture" name="Cherrywood" file="Cherrywood_882.png" sum="d9e756f45f132005155eb8fd5e203255" />
 <sprite type="Texture" name="ComicClouds" file="ComicClouds_213.jpg" sum="b25fded03999edf712ac457ce5b5389f" />
 <sprite type="Texture" name="DarkDirt" file="DarkDirt.jpg" sum="a2331d062481e115e6b85566249d9b55" />
@@ -519,6 +525,7 @@
 <sprite type="Texture" name="Snow_tex" file="Snow_tex_692.jpg" sum="c54935d9911a073e67fe4e56476d4808" />
 <sprite type="Texture" name="SolidOrange" file="SolidOrange_170.jpg" sum="8ac2104ef31061508d43129fdb68d3eb" />
 <sprite type="Texture" name="Space" file="Space_194.jpg" sum="a9e3fd35bc32c77e43e764c835537c61" />
+<sprite type="Texture" name="Space2" file="Space2_1055.jpg" sum="a50be0d37b3cbec17d32543f0107ffed" />
 <sprite type="Texture" name="Steam" file="Steam_724.png" sum="a33a54dd2ebed9db17ce97ffda51d7b2" />
 <sprite type="Texture" name="T_Dirt" file="T_Dirt_920.jpg" sum="44b2c5a6a5ddfd7e81ea78ea7f7983a9" />
 <sprite type="Texture" name="T_Grass1" file="T_Grass1_924.jpg" sum="84f147fe71a7686410d75f8dc44162fa" />
@@ -596,9 +603,11 @@
 <frame sum="b6ec1e1943fee7505d7d25c663b0750d" />
 </sprite>
 <sprite type="Texture" name="Water3" file="Water3_770.png" sum="3acd2cfb1df5d34b9240721502c0c6cc" />
+<sprite type="Texture" name="Water5" file="Water5_1081.jpg" sum="3a8493c93c50a81b3a2c63f41658fb38" />
 <sprite type="Texture" name="WavyLines" file="WavyLines_723.jpg" sum="ebf54f955809fdf745a0b416ac56bd0e" />
 <sprite type="Texture" name="Wood2" file="Wood2_158.jpg" sum="3ae557fec46cf7122daa74e0baf827e7" />
 <sprite type="Texture" name="Wood3" file="Wood3_296.png" sum="2b75197a1084996ce74df59d7d430e27" />
+<sprite type="Texture" name="WoodChips" file="WoodChips_966.jpg" sum="e99e7d5dc23d0515077a432a3dc1440f" />
 <sprite type="Texture" name="WuTz_coolGrate" file="WuTz_coolGrate_778.png" sum="45133aef6aed9c6b0b5a5bcf53f5059f" />
 <sprite type="Texture" name="WuTz_wood" file="WuTz_wood_780.png" sum="b1b5cb1c2567e576284670a500d90a48" />
 <sprite type="Texture" name="Wutz_AlienStuff" file="Wutz_AlienStuff_781.png" sum="4fb064d37475299b850812af5868880c" />
@@ -669,7 +678,9 @@
 <sprite type="Texture" name="water4" file="water4_810.png" sum="df45191345127b8f4aaadc9a63f76d42" />
 <sprite type="Texture" name="white" file="white_472.jpg" sum="c853c340303558c638f4da685accdd25" />
 <sprite type="Texture" name="wood" file="wood.jpg" sum="33e73ea23343a879b078c1dd6bf25213" />
+<sprite type="Texture" name="wood_planks" file="wood_planks_1058.png" sum="ddda1aeb3118e265ba649d8125133e6f" />
 <sprite type="Texture" name="wutz_BallGrate" file="wutz_BallGrate_776.png" sum="3bd331c9ef7ae90294bda6cea4478d42" />
+<sprite type="Texture" name="wutz_SimpleDrySand" file="wutz_SimpleDrySand_954.jpg" sum="4c3df35e8115c71d114f2ecc6b8b034c" />
 <sprite type="Texture" name="wutz_Tiles" file="wutz_Tiles_777.png" sum="74891495f81028477a9f180c2c23915b" />
 <sprite type="Texture" name="yellow_shadow" file="yellow_shadow_701.png" sum="761852abcf406d71ef17db3ba15b09b6" />
 <sprite type="UI" name="Cursor" file="Cursor.png" sum="8842003530ccd4a7b9b0312c783bbee0" />

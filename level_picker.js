@@ -140,7 +140,7 @@
     var context = sound_context();
     if (!context) return;
     try {
-      button_sound = button_sound || fetch('data/Sounds/Button1.ogg')
+      button_sound = button_sound || fetch('data/Textures/Sounds/Button1.ogg')
         .then(function(response) { return response.arrayBuffer(); })
         .then(function(data) { return new Promise(function(resolve, reject) { context.decodeAudioData(data, resolve, reject); }); })
         .catch(function() { return null; });
@@ -314,7 +314,7 @@
         '<div class="lp-list" id="lp-list" role="listbox" aria-label="Levels"></div>' +
         '<div class="lp-empty"></div>' +
         '<div class="lp-footer">' +
-          '<button class="lp-button lp-open-button" type="button" title="Play the selected level (Enter or double-click)">Open</button>' +
+          '<button class="lp-open-button" type="button" title="Play the selected level (Enter or double-click)">Open</button>' +
         '</div>' +
       '</div>';
 

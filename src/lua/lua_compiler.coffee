@@ -40,8 +40,7 @@ class LuaProto
 
 class LuaCompiler
 
-  @BREAK:  1
-  @RETURN: 2
+  @RETURN: 2 # (the signal of a return statement; 1: break)
 
   # chunkid: name of the chunk in the runtime errors
   constructor: (vm, chunkid) ->
@@ -352,15 +351,6 @@ class LuaCompiler
       (fr) ->
         f = fn(fr)
         vm.call_at(f, list(fr), site)
-
-  arith_fn: (op) ->
-    switch op
-      when '+' then '__add'
-      when '-' then '__sub'
-      when '*' then '__mul'
-      when '/' then '__div'
-      when '%' then '__mod'
-      when '^' then '__pow'
 
   binary: (n) ->
     vm  = @vm

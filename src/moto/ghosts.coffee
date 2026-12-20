@@ -43,8 +43,8 @@ class Ghosts
     @load_replays()
 
   load_assets: ->
-    for part, textures of Constants.textures
-      @assets.moto.push(textures.ghost)
+    for part, names of Constants.textures
+      @assets.moto.push(@assets.theme.biker_file(names.ghost))
 
   all_ghosts: ->
     ghosts = []

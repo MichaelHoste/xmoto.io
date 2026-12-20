@@ -34,8 +34,6 @@ cpvcross = (v1, v2) -> F32(F32(v1.x * v2.y) - F32(v1.y * v2.x))
 
 cpvperp = (v) -> { x: -v.y, y: v.x }
 
-cpvrperp = (v) -> { x: v.y, y: -v.x }
-
 cpvrotate = (v1, v2) -> { x: F32(F32(v1.x * v2.x) - F32(v1.y * v2.y)), y: F32(F32(v1.x * v2.y) + F32(v1.y * v2.x)) }
 
 cpvunrotate = (v1, v2) -> { x: F32(F32(v1.x * v2.x) + F32(v1.y * v2.y)), y: F32(F32(v1.y * v2.x) - F32(v1.x * v2.y)) }
@@ -50,8 +48,6 @@ cpvnormalize = (v) -> cpvmult(v, F32(1 / cpvlength(v)))
 # cos() and sin() of the double library, rounded to float
 cpvforangle = (a) -> { x: F32(Math.cos(a)), y: F32(Math.sin(a)) }
 
-cpvtoangle = (v) -> F32(Math.atan2(v.x, v.y))
-
 cpfmax = (a, b) -> if a > b then a else b
 
 cpfmin = (a, b) -> if a < b then a else b
@@ -60,15 +56,6 @@ cpfmin = (a, b) -> if a < b then a else b
 cpBBNew = (l, b, r, t) -> { l: l, b: b, r: r, t: t }
 
 cpBBintersects = (a, b) -> a.l <= b.r && b.l <= a.r && a.b <= b.t && b.b <= a.t
-
-cpBBcontainsBB = (bb, other) -> bb.l < other.l && bb.r > other.r && bb.b < other.b && bb.t > other.t
-
-cpBBcontainsVect = (bb, v) -> bb.l < v.x && bb.r > v.x && bb.b < v.y && bb.t > v.y
-
-cpBBClampVect = (bb, v) ->
-  x = cpfmin(cpfmax(bb.l, v.x), bb.r)
-  y = cpfmin(cpfmax(bb.b, v.y), bb.t)
-  cpv(x, y)
 
 # (1.0f/2.0f)*m*(r1*r1 + r2*r2) + m*cpvdot(offset, offset)
 cpMomentForCircle = (m, r1, r2, offset) ->

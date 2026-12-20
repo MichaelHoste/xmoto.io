@@ -79,6 +79,13 @@ original X-Moto (sources: github.com/xmoto/xmoto).
   is X-Moto's `m_EntitiesTouching`: an entity stays touched until the bike is
   around it again (a flower touched before a teleportation: the last
   strawberry wins).
+- `data/` is X-Moto's `bin/` (same names, `Textures/Sounds` too). The theme
+  `data/Themes/modern.xml` is xmoto.org's current Modern theme (X-Moto
+  downloads it, and its files from xmoto.org/sprites, before new levels:
+  `WebThemes::updateTheme`), not the one of the repository of X-Moto. Except
+  `checkball_235_*` (our frames: the transparency fixed). The bike and the
+  rider: the `BikerPart` sprites of the theme (`Constants.textures`,
+  `Theme#biker_file`).
 - A checkpoint is drawn with `Checkpoint_0`, then `Checkpoint_1` (animated)
   once it's the checkpoint of the player (`Renderer::_GetSpriteDetails`); no
   theme replacement for them.

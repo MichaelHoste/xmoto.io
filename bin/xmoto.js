@@ -4,7 +4,7 @@
   // of the bike in its direction, swings faster when the bike changes direction,
   // zooms out at high speed ("active zoom"), and follows the knee of the rider
   // when he dies, while the screen gets darker.
-  var AABB, Assets, BikeController, BikePhysics, Blocks, CP_BIAS_COEF, CP_CIRCLE_SHAPE, CP_COLLISION_SLOP, CP_CONTACT_PERSISTENCE, CP_INFINITY, CP_JOINT_BIAS_COEF, CP_NUM_SHAPES, CP_POLY_SHAPE, CP_PRIMES, CP_SEGMENT_SHAPE, Camera, CollisionSystem, Constants, CpArbiter, CpBody, CpHashSet, CpPinJoint, CpPivotJoint, CpShape, CpSpace, CpSpaceHash, Edges, EngineSound, Entities, EntityGrid, F, F32, FinishPanel, GameMessages, GameScene, GameSettings, GhostLabels, Ghosts, Infos, Input, Layers, Level, Limits, Listeners, LocalRecords, LuaBox, LuaClosure, LuaCompiler, LuaError, LuaFrame, LuaFunction, LuaGameApi, LuaLexer, LuaNativeFunction, LuaParser, LuaProto, LuaRandom, LuaSite, LuaStdlib, LuaTable, LuaTableEntry, LuaUserdata, LuaVM, LuaValue, Math2D, Moto, NotSoRandom, OdeBody, OdeContact, OdeHinge, OdeJoint, OdeRow, OdeWorld, OfficialGhost, OfficialReplay, ParticleSources, Physics, PhysicsBlocks, PhysicsBlocksBSP, PhysicsDrawingService, Replacements, ReplayBikePhysics, ReplayPlayer, ReplayReader, ReplayRecorder, ReplayWriter, Rider, SDynamicObject, SDynamicRotation, SDynamicSelfRotation, SDynamicTranslation, SPhysicBlockMove, SPhysicBlockSelfRotation, SPhysicBlockTranslation, Script, ScriptArrow, Sky, SomersaultCounter, Sounds, SpriteAnimations, TexturedQuad, Theme, TimePanel, TouchControls, Zones, bind_delete_params_buttons, bind_normal_button, cpBBClampVect, cpBBNew, cpBBcontainsBB, cpBBcontainsVect, cpBBintersects, cpCollideShapes, cpContactNew, cpMomentForCircle, cpMomentForPoly, cp_circle2circle, cp_circle2circle_query, cp_circle2poly, cp_circle2segment, cp_contact_hash, cp_find_msa, cp_find_points_behind_seg, cp_find_verts, cp_float_to_int, cp_next_prime, cp_poly2poly, cp_seg2poly, cp_seg_value_on_axis, cpfmax, cpfmin, cpv, cpvadd, cpvcross, cpvdot, cpvforangle, cpvlength, cpvlengthsq, cpvmult, cpvneg, cpvnormalize, cpvperp, cpvrotate, cpvrperp, cpvsub, cpvtoangle, cpvunrotate, cpvzero, create_form_with_url_params, display_constants, override_constants_by_url_params,
+  var AABB, Assets, BikeController, BikePhysics, Blocks, CP_BIAS_COEF, CP_CIRCLE_SHAPE, CP_COLLISION_SLOP, CP_CONTACT_PERSISTENCE, CP_INFINITY, CP_JOINT_BIAS_COEF, CP_NUM_SHAPES, CP_POLY_SHAPE, CP_PRIMES, CP_SEGMENT_SHAPE, Camera, CollisionSystem, Constants, CpArbiter, CpBody, CpHashSet, CpPinJoint, CpPivotJoint, CpShape, CpSpace, CpSpaceHash, Edges, EngineSound, Entities, EntityGrid, F, F32, FinishPanel, GameMessages, GameScene, GameSettings, GhostLabels, Ghosts, Infos, Input, Layers, Level, Limits, Listeners, LocalRecords, LuaBox, LuaClosure, LuaCompiler, LuaError, LuaFrame, LuaFunction, LuaGameApi, LuaLexer, LuaNativeFunction, LuaParser, LuaProto, LuaRandom, LuaSite, LuaStdlib, LuaTable, LuaTableEntry, LuaUserdata, LuaVM, LuaValue, Math2D, Moto, NotSoRandom, OdeBody, OdeContact, OdeHinge, OdeJoint, OdeRow, OdeWorld, OfficialGhost, OfficialReplay, ParticleSources, Physics, PhysicsBlocks, PhysicsBlocksBSP, PhysicsDrawingService, Replacements, ReplayBikePhysics, ReplayPlayer, ReplayReader, ReplayRecorder, ReplayWriter, Rider, SDynamicObject, SDynamicRotation, SDynamicSelfRotation, SDynamicTranslation, SPhysicBlockMove, SPhysicBlockSelfRotation, SPhysicBlockTranslation, Script, ScriptArrow, Sky, SomersaultCounter, Sounds, SpriteAnimations, TexturedQuad, Theme, TimePanel, TouchControls, Zones, bind_delete_params_buttons, bind_normal_button, cpBBNew, cpBBintersects, cpCollideShapes, cpContactNew, cpMomentForCircle, cpMomentForPoly, cp_circle2circle, cp_circle2circle_query, cp_circle2poly, cp_circle2segment, cp_contact_hash, cp_find_msa, cp_find_points_behind_seg, cp_find_verts, cp_float_to_int, cp_next_prime, cp_poly2poly, cp_seg2poly, cp_seg_value_on_axis, cpfmax, cpfmin, cpv, cpvadd, cpvcross, cpvdot, cpvforangle, cpvlength, cpvlengthsq, cpvmult, cpvneg, cpvnormalize, cpvperp, cpvrotate, cpvsub, cpvunrotate, cpvzero, create_form_with_url_params, display_constants, override_constants_by_url_params,
     hasProp = {}.hasOwnProperty,
     indexOf = [].indexOf;
 
@@ -584,43 +584,44 @@
       rider_anchors_cfm: 0.03
     };
 
-    // TEXTURES OF THE BIKE AND THE RIDER (theme)
+    // TEXTURES OF THE BIKE AND THE RIDER: the BikerPart sprites of the theme
+    // (THEME_PLAYER_BODY... and THEME_GHOST_BODY... of X-Moto, Theme.h)
     Constants.textures = {
       body: {
-        player: 'playerbikerbody.png',
-        ghost: 'ghostbikerbody.png'
+        player: 'PlayerBikerBody',
+        ghost: 'GhostBikerBody'
       },
       wheel: {
-        player: 'playerbikerwheel.png',
-        ghost: 'ghostbikerwheel.png'
+        player: 'PlayerBikerWheel',
+        ghost: 'GhostBikerWheel'
       },
       rear: {
-        player: 'rear1.png',
-        ghost: 'rear_ghost.png'
+        player: 'PlayerBikerRear',
+        ghost: 'GhostBikerRear'
       },
       front: {
-        player: 'front1.png',
-        ghost: 'front_ghost.png'
+        player: 'PlayerBikerFront',
+        ghost: 'GhostBikerFront'
       },
       torso: {
-        player: 'playertorso.png',
-        ghost: 'ghosttorso.png'
+        player: 'PlayerTorso',
+        ghost: 'GhostTorso'
       },
       upper_leg: {
-        player: 'playerupperleg.png',
-        ghost: 'ghostupperleg.png'
+        player: 'PlayerUpperLeg',
+        ghost: 'GhostUpperLeg'
       },
       lower_leg: {
-        player: 'playerlowerleg.png',
-        ghost: 'ghostlowerleg.png'
+        player: 'PlayerLowerLeg',
+        ghost: 'GhostLowerLeg'
       },
       upper_arm: {
-        player: 'playerupperarm.png',
-        ghost: 'ghostupperarm.png'
+        player: 'PlayerUpperArm',
+        ghost: 'GhostUpperArm'
       },
       lower_arm: {
-        player: 'playerlowerarm.png',
-        ghost: 'ghostlowerarm.png'
+        player: 'PlayerLowerArm',
+        ghost: 'GhostLowerArm'
       }
     };
 
@@ -1374,10 +1375,6 @@
       return selector.addClass('fade-out');
     }
 
-    got_strawberries() {
-      return this.scene.remaining_strawberries() === 0;
-    }
-
     // The level as it was at the start (blocks and entities moved by the
     // script, strawberries...)
     reset_level_state() {
@@ -1696,7 +1693,7 @@
         zoom: Constants.default_scale.x, // Zoom of camera
         
         // Paths
-        data_path: 'data' // Path of the data folder. Expected subdirectories: Levels, Textures, Themes, Sounds
+        data_path: 'data' // Path of the data folder (like bin/ of X-Moto): Levels, Textures (and its Sounds), Themes
       };
       options = $.extend(defaults, options);
       Constants.default_scale = {
@@ -2994,12 +2991,6 @@
         return this.rot = cpvforangle(a);
       }
 
-      slew(pos, dt) {
-        var delta;
-        delta = cpvsub(this.p, pos);
-        return this.v = cpvmult(delta, F32(1.0 / dt));
-      }
-
       update_velocity(gravity, damping, dt) {
         this.v = cpvadd(cpvmult(this.v, damping), cpvmult(cpvadd(gravity, cpvmult(this.f, this.m_inv)), dt));
         return this.w = F32(F32(this.w * damping) + F32(F32(this.t * this.i_inv) * dt));
@@ -3010,14 +3001,6 @@
         this.set_angle(F32(this.a + F32(F32(this.w + this.w_bias) * dt)));
         this.v_bias = cpvzero();
         return this.w_bias = 0;
-      }
-
-      local2world(v) {
-        return cpvadd(this.p, cpvrotate(v, this.rot));
-      }
-
-      world2local(v) {
-        return cpvunrotate(cpvsub(v, this.p), this.rot);
       }
 
       apply_impulse(j, r) {
@@ -3323,7 +3306,6 @@
   // Persistent contact information between 2 shapes
   CpArbiter = class CpArbiter {
     constructor(a, b, stamp) {
-      this.numContacts = 0;
       this.contacts = [];
       this.a = a;
       this.b = b;
@@ -3346,8 +3328,7 @@
           }
         }
       }
-      this.contacts = contacts;
-      return this.numContacts = contacts.length;
+      return this.contacts = contacts;
     }
 
     pre_step(dt_inv) {
@@ -3706,7 +3687,6 @@
         this.e = 0;
         this.u = 0;
         this.surface_v = cpvzero();
-        this.collision_type = 0;
         this.group = 0;
         this.layers = 0xFFFF;
         this.data = null;
@@ -3872,35 +3852,6 @@
         return joint;
       }
 
-      remove_shape(shape) {
-        return this.activeShapes.remove(shape, shape.id);
-      }
-
-      remove_static_shape(shape) {
-        return this.staticShapes.remove(shape, shape.id);
-      }
-
-      // cpArrayDeleteObj: the last element takes the place of the deleted one
-      static array_delete_obj(array, obj) {
-        var index, last;
-        index = array.indexOf(obj);
-        if (index === -1) {
-          return;
-        }
-        last = array.pop();
-        if (index < array.length) {
-          return array[index] = last;
-        }
-      }
-
-      remove_body(body) {
-        return CpSpace.array_delete_obj(this.bodies, body);
-      }
-
-      remove_joint(joint) {
-        return CpSpace.array_delete_obj(this.joints, joint);
-      }
-
       resize_static_hash(dim, count) {
         this.staticShapes.resize(dim, count);
         return this.staticShapes.rehash();
@@ -3908,13 +3859,6 @@
 
       resize_active_hash(dim, count) {
         return this.activeShapes.resize(dim, count);
-      }
-
-      rehash_static() {
-        this.staticShapes.each(function(shape) {
-          return shape.cache_bb();
-        });
-        return this.staticShapes.rehash();
       }
 
       // Key of a pair of shapes in contactSet (either order, like contactSetEql)
@@ -4129,27 +4073,6 @@
       return bin.elt;
     }
 
-    remove(hash, ptr) {
-      var bin, index, prev;
-      index = hash % this.size;
-      prev = null;
-      bin = this.table[index];
-      while (bin && !this.eql(ptr, bin.elt)) {
-        prev = bin;
-        bin = bin.next;
-      }
-      if (bin) {
-        if (prev) {
-          prev.next = bin.next;
-        } else {
-          this.table[index] = bin.next;
-        }
-        this.entries--;
-        return bin.elt;
-      }
-      return null;
-    }
-
     find(hash, ptr) {
       var bin, index;
       index = hash % this.size;
@@ -4248,17 +4171,6 @@
         return this.alloc_table(cp_next_prime(numcells));
       }
 
-      // hash_func(i, j, n) of C: (x*2185031351ul ^ y*4232417593ul) % n, with the
-      // 64 bits unsigned long of Linux/macOS (x, y: unsigned int)
-      hash_func(i, j) {
-        var hi, lo, x, y;
-        x = i >>> 0;
-        y = j >>> 0;
-        hi = (CpSpaceHash.mul_hi(x, 2185031351) ^ CpSpaceHash.mul_hi(y, 4232417593)) >>> 0;
-        lo = (Math.imul(x, 2185031351) ^ Math.imul(y, 4232417593)) >>> 0;
-        return this.mod64(hi, lo);
-      }
-
       // (hi * 2^32 + lo) % numcells
       mod64(hi, lo) {
         var n;
@@ -4321,7 +4233,9 @@
         seen_id = this.seen_id;
         seen = this.seen;
         met = 0;
-        // y * 4232417593 of each row
+        // hash_func(i, j, n) of C: (x*2185031351ul ^ y*4232417593ul) % n, with the
+        // 64 bits unsigned long of Linux/macOS (x, y: unsigned int); y * 4232417593
+        // of each row once
         rows = t - b + 1;
         if (!this.row_hi || this.row_hi.length < rows) {
           this.row_hi = new Float64Array(rows * 2);
@@ -4369,25 +4283,11 @@
         return this.hash_handle(hand, bb);
       }
 
-      rehash_object(obj, id) {
-        var hand;
-        hand = this.handle_set.find(id, obj);
-        return this.hash_handle(hand, this.bbfunc(obj));
-      }
-
       rehash() {
         this.clear_hash();
         return this.handle_set.each((hand) => {
           return this.hash_handle(hand, this.bbfunc(hand.obj));
         });
-      }
-
-      remove(obj, id) {
-        var hand;
-        hand = this.handle_set.remove(id, obj);
-        if (hand) {
-          return hand.obj = null;
-        }
       }
 
       each(func) {
@@ -4518,13 +4418,6 @@
     };
   };
 
-  cpvrperp = function(v) {
-    return {
-      x: v.y,
-      y: -v.x
-    };
-  };
-
   cpvrotate = function(v1, v2) {
     return {
       x: F32(F32(v1.x * v2.x) - F32(v1.y * v2.y)),
@@ -4560,10 +4453,6 @@
     };
   };
 
-  cpvtoangle = function(v) {
-    return F32(Math.atan2(v.x, v.y));
-  };
-
   cpfmax = function(a, b) {
     if (a > b) {
       return a;
@@ -4592,21 +4481,6 @@
 
   cpBBintersects = function(a, b) {
     return a.l <= b.r && b.l <= a.r && a.b <= b.t && b.b <= a.t;
-  };
-
-  cpBBcontainsBB = function(bb, other) {
-    return bb.l < other.l && bb.r > other.r && bb.b < other.b && bb.t > other.t;
-  };
-
-  cpBBcontainsVect = function(bb, v) {
-    return bb.l < v.x && bb.r > v.x && bb.b < v.y && bb.t > v.y;
-  };
-
-  cpBBClampVect = function(bb, v) {
-    var x, y;
-    x = cpfmin(cpfmax(bb.l, v.x), bb.r);
-    y = cpfmin(cpfmax(bb.b, v.y), bb.t);
-    return cpv(x, y);
   };
 
   // (1.0f/2.0f)*m*(r1*r1 + r2*r2) + m*cpvdot(offset, offset)
@@ -6117,9 +5991,6 @@
       var xml_border, xml_infos, xml_level, xml_music;
       xml_level = $(xml).find('level');
       this.identifier = xml_level.attr('id');
-      this.pack_name = xml_level.attr('levelpack');
-      this.pack_id = xml_level.attr('levelpackNum');
-      this.r_version = xml_level.attr('rversion');
       xml_infos = $(xml).find('level').find('info');
       this.name = xml_infos.find('name').text();
       this.description = xml_infos.find('description').text();
@@ -6568,7 +6439,7 @@
   }).call(this);
 
   ParticleSources = (function() {
-    var DEBRIS_ALPHA_STEP, DEFAULT_Z, EFFECT_FILES, F, FIRE_ALPHA_STEP, FIRE_BLUE_STEP, GROUPS, INCREMENTS, MAX_PARTICLES, RENDER_MARGIN, SMOKE_ALPHA_STEP, SPARKLE_ALPHA_STEP, SPARKLE_DELAY_MAX, SPARKLE_DELAY_MIN, SQRT2, TIME_STEP, UPDATE_MARGIN;
+    var DEBRIS_ALPHA_STEP, DEFAULT_Z, EFFECT_FILES, F, FIRE_ALPHA_STEP, GROUPS, INCREMENTS, MAX_PARTICLES, RENDER_MARGIN, SMOKE_ALPHA_STEP, SPARKLE_ALPHA_STEP, SPARKLE_DELAY_MAX, SPARKLE_DELAY_MIN, SQRT2, TIME_STEP, UPDATE_MARGIN;
 
     class ParticleSources {
       constructor(level) {
@@ -7133,11 +7004,6 @@
         return position.x >= aabb.lowerBound.x - margin && position.x <= aabb.upperBound.x + margin && position.y >= aabb.lowerBound.y - margin && position.y <= aabb.upperBound.y + margin;
       }
 
-      // Number of particles (for debugging)
-      particles_count() {
-        return this.count;
-      }
-
     };
 
     F = Math.fround;
@@ -7180,8 +7046,6 @@
 
     // Steps of the colors (ints of floats, like X-Moto)
     SMOKE_ALPHA_STEP = Math.trunc(F(120 * F(0.025))); // 3
-
-    FIRE_BLUE_STEP = Math.trunc(F(400 * F(0.04))); // 16
 
     FIRE_ALPHA_STEP = Math.trunc(F(250 * F(0.04))); // 10
 
@@ -9651,7 +9515,8 @@
 
   LuaCompiler = (function() {
     class LuaCompiler {
-      // chunkid: name of the chunk in the runtime errors
+      
+        // chunkid: name of the chunk in the runtime errors
       constructor(vm, chunkid) {
         this.vm = vm;
         this.chunkid = chunkid;
@@ -10224,23 +10089,6 @@
             f = fn(fr);
             return vm.call_at(f, list(fr), site);
           };
-        }
-      }
-
-      arith_fn(op) {
-        switch (op) {
-          case '+':
-            return '__add';
-          case '-':
-            return '__sub';
-          case '*':
-            return '__mul';
-          case '/':
-            return '__div';
-          case '%':
-            return '__mod';
-          case '^':
-            return '__pow';
         }
       }
 
@@ -11159,9 +11007,7 @@
 
     };
 
-    LuaCompiler.BREAK = 1;
-
-    LuaCompiler.RETURN = 2;
+    LuaCompiler.RETURN = 2; // (the signal of a return statement; 1: break)
 
     return LuaCompiler;
 
@@ -11628,14 +11474,6 @@
           return def;
         } else {
           return this.check_int(args, i);
-        }
-      }
-
-      opt_number(args, i, def) {
-        if (args[i] === void 0) {
-          return def;
-        } else {
-          return this.check_number(args, i);
         }
       }
 
@@ -14946,37 +14784,6 @@
         }
       }
 
-      // ---------- helpers for JS ----------
-      static from_object(object) {
-        var k, table, v;
-        table = new LuaTable();
-        for (k in object) {
-          if (!hasProp.call(object, k)) continue;
-          v = object[k];
-          table.set(k, v);
-        }
-        return table;
-      }
-
-      static from_array(array) {
-        var i, len1, q, table, v;
-        table = new LuaTable(array.length, 0);
-        for (i = q = 0, len1 = array.length; q < len1; i = ++q) {
-          v = array[i];
-          table.arr[i] = v;
-        }
-        return table;
-      }
-
-      to_array() {
-        var i, q, ref1, results1;
-        results1 = [];
-        for (i = q = 1, ref1 = this.length(); q <= ref1; i = q += 1) {
-          results1.push(this.get(i));
-        }
-        return results1;
-      }
-
     };
 
     LuaTable.MAXBITS = 26;
@@ -16808,12 +16615,12 @@
       }
 
       load_assets() {
-        var part, ref1, results1, textures;
+        var names, part, ref1, results1;
         ref1 = Constants.textures;
         results1 = [];
         for (part in ref1) {
-          textures = ref1[part];
-          results1.push(this.assets.moto.push(textures.ghost));
+          names = ref1[part];
+          results1.push(this.assets.moto.push(this.assets.theme.biker_file(names.ghost)));
         }
         return results1;
       }
@@ -17230,12 +17037,12 @@
     }
 
     load_assets() {
-      var part, ref1, results1, textures;
+      var names, part, ref1, results1;
       ref1 = Constants.textures;
       results1 = [];
       for (part in ref1) {
-        textures = ref1[part];
-        results1.push(this.assets.moto.push(this.ghost ? textures.ghost : textures.player));
+        names = ref1[part];
+        results1.push(this.assets.moto.push(this.assets.theme.biker_file(this.ghost ? names.ghost : names.player)));
       }
       return results1;
     }
@@ -17604,7 +17411,7 @@
       ref1 = Constants.textures;
       for (part in ref1) {
         names = ref1[part];
-        textures[part] = PIXI.Texture.from(this.assets.get_url(this.ghost ? names.ghost : names.player));
+        textures[part] = PIXI.Texture.from(this.assets.get_url(this.assets.theme.biker_file(this.ghost ? names.ghost : names.player)));
       }
       // from back to front, like GameRenderer::_RenderBike
       this.front_wheel_quad = new TexturedQuad(textures.wheel, container, 'front_wheel');
@@ -23706,7 +23513,7 @@
         item = ref4[n1];
         items.push({
           id: item,
-          src: `${this.data_path}/Sounds/${item}`
+          src: `${this.data_path}/Textures/Sounds/${item}`
         });
       }
       ref5 = this.moto;
@@ -24080,29 +23887,6 @@
   }
 
   Math2D = class Math2D {
-    static distance_between_points(point1, point2) {
-      var a, b;
-      a = Math.pow(point1.x - point2.x, 2);
-      b = Math.pow(point1.y - point2.y, 2);
-      return Math.sqrt(a + b);
-    }
-
-    static angle_between_points(point1, point2) {
-      if (point1.y - point2.y === 0) {
-        if (point1.y > point2.y) {
-          return Math.PI / 2;
-        } else {
-          return -Math.PI / 2;
-        }
-      } else {
-        if (point1.y > point2.y) {
-          return -Math.atan((point1.x - point2.x) / (point1.y - point2.y));
-        } else {
-          return -Math.atan((point2.x - point1.x) / (point2.y - point1.y)) + Math.PI;
-        }
-      }
-    }
-
     // Rotate point from angle around axe
     static rotate_point(point, angle, rotation_axe) {
       var new_point;
@@ -24178,6 +23962,7 @@
       this.path = path;
       this.callback = callback;
       this.sprites = {}; // in /Anims/    folder
+      this.biker = {}; // in /Riders/   folder (the parts of the bike and the rider)
       this.edges = {}; // in /Effects/  folder
       this.textures = {}; // in /Textures/ folder
       this.sounds = {}; // in /Sounds/   folder
@@ -24215,6 +24000,10 @@
             frames_count: $(xml_sprite).find('frame').length,
             delay: parseFloat($(xml_sprite).attr('delay')),
             blendmode: $(xml_sprite).attr('blendmode') || 'normal' // YellowFlare has 'add' in theme
+          };
+        } else if ($(xml_sprite).attr('type') === 'BikerPart') {
+          this.biker[name] = {
+            file: $(xml_sprite).attr('file')
           };
         } else if ($(xml_sprite).attr('type') === 'EdgeEffect') {
           this.edges[name] = {
@@ -24270,6 +24059,11 @@
 
     sprite_params(name) {
       return this.sprites[name.toLowerCase()];
+    }
+
+    // A part of the bike or of the rider (Constants.textures): its file
+    biker_file(name) {
+      return this.biker[name.toLowerCase()].file;
     }
 
     edge_params(name) {

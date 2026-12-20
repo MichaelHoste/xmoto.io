@@ -40,7 +40,7 @@ class Assets
     for item in @sounds
       items.push(
         id: item,
-        src: "#{@data_path}/Sounds/#{item}"
+        src: "#{@data_path}/Textures/Sounds/#{item}"
       )
     for item in @moto
       items.push(

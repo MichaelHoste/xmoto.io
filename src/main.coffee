@@ -59,7 +59,7 @@ $.xmoto = (level_filename, options = {}) ->
       zoom: Constants.default_scale.x # Zoom of camera
 
       # Paths
-      data_path: 'data' # Path of the data folder. Expected subdirectories: Levels, Textures, Themes, Sounds
+      data_path: 'data' # Path of the data folder (like bin/ of X-Moto): Levels, Textures (and its Sounds), Themes
 
     options = $.extend(defaults, options)
 

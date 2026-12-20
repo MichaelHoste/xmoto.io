@@ -36,10 +36,6 @@ class CpBody
     @a   = F32(a % CpBody.TWO_PI)
     @rot = cpvforangle(a)
 
-  slew: (pos, dt) ->
-    delta = cpvsub(@p, pos)
-    @v = cpvmult(delta, F32(1.0 / dt))
-
   update_velocity: (gravity, damping, dt) ->
     @v = cpvadd(cpvmult(@v, damping), cpvmult(cpvadd(gravity, cpvmult(@f, @m_inv)), dt))
     @w = F32(F32(@w * damping) + F32(F32(@t * @i_inv) * dt))
@@ -50,10 +46,6 @@ class CpBody
 
     @v_bias = cpvzero()
     @w_bias = 0
-
-  local2world: (v) -> cpvadd(@p, cpvrotate(v, @rot))
-
-  world2local: (v) -> cpvunrotate(cpvsub(v, @p), @rot)
 
   apply_impulse: (j, r) ->
     @apply_impulse_xy(j.x, j.y, r.x, r.y)
