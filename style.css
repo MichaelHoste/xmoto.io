@@ -578,9 +578,9 @@ html.lp-no-scroll {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(30, 30, 30, 0.35);
+  background: rgba(10, 12, 16, 0.4);
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  color: #333333;
+  color: #EDEDEE;
 }
 
 /* (the list exactly over the game: see LevelPicker#place) */
@@ -609,9 +609,11 @@ html.lp-no-scroll {
   height: 640px;
   max-height: 100%;
   overflow: hidden;
-  border-radius: 10px;
-  background: #ffffff;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+  border-radius: 18px;
+  background: rgba(20, 22, 27, 0.9); /* (the dark glass of the pill of the level and of the finish panel) */
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
 .lp-header {
@@ -619,7 +621,7 @@ html.lp-no-scroll {
   align-items: center;
   gap: 14px;
   padding: 16px 16px 14px 18px;
-  border-bottom: 1px solid #ececec;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .lp-search {
@@ -634,19 +636,19 @@ html.lp-no-scroll {
   left: 11px;
   width: 17px;
   height: 17px;
-  color: #999999;
+  color: rgba(255, 255, 255, 0.45);
   pointer-events: none;
 }
 
 .lp-filter {
   box-sizing: border-box;
   width: 100%;
-  height: 38px;
+  height: 40px;
   padding: 0 72px 0 36px; /* (the search icon, the × that clears it, the heart of the favorites) */
-  border: 1px solid #d5d5d5;
-  border-radius: 7px;
-  background: #fafafa;
-  color: #333333;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
   font-family: inherit;
   font-size: 16px;
   transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
@@ -654,18 +656,18 @@ html.lp-no-scroll {
 
 .lp-filter:focus {
   outline: none;
-  border-color: #08c;
-  background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(0, 136, 204, 0.15);
+  border-color: rgba(79, 192, 255, 0.6);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 0 3px rgba(79, 192, 255, 0.16);
 }
 
 .lp-filter::placeholder {
-  color: #aaaaaa;
+  color: rgba(255, 255, 255, 0.4);
 }
 
 .lp-count {
   flex: none;
-  color: #999999;
+  color: rgba(255, 255, 255, 0.4);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -677,15 +679,15 @@ html.lp-no-scroll {
   height: 32px;
   padding: 7px;
   border: none;
-  border-radius: 6px;
+  border-radius: 50%;
   background: transparent;
-  color: #999999;
+  color: rgba(255, 255, 255, 0.55);
   cursor: pointer;
 }
 
 .lp-close:hover {
-  background: #f2f2f2;
-  color: #333333;
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
 }
 
 .lp-close svg {
@@ -699,15 +701,13 @@ html.lp-no-scroll {
   grid-template-columns: 70px minmax(0, 1fr) 92px 160px;
   align-items: center;
   column-gap: 14px;
-  padding: 0 18px 0 12px;
+  margin: 0 8px;
+  padding: 0 12px 0 8px;
 }
 
 .lp-columns {
-  padding-top: 11px;
-  padding-bottom: 9px;
-  border-left: 3px solid transparent; /* (like the rows: the border of the selected row) */
-  border-bottom: 1px solid #efefef;
-  background: #ffffff;
+  padding-top: 12px;
+  padding-bottom: 8px;
 }
 
 /* the titles: small capitals, light; the sort arrow of the right-aligned
@@ -718,7 +718,7 @@ html.lp-no-scroll {
   padding: 0;
   border: none;
   background: transparent;
-  color: #a3a3a3;
+  color: rgba(255, 255, 255, 0.4);
   font-family: inherit;
   font-size: 11px;
   font-weight: 600;
@@ -730,11 +730,11 @@ html.lp-no-scroll {
 }
 
 .lp-col:hover {
-  color: #666666;
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .lp-col.lp-sorted {
-  color: #333333;
+  color: #ffffff;
 }
 
 .lp-col-number, .lp-col-best, .lp-col-record {
@@ -767,7 +767,7 @@ html.lp-no-scroll {
 
 .lp-col.lp-sorted .lp-sort {
   opacity: 1;
-  color: #08c;
+  color: #4FC0FF;
 }
 
 .lp-col.lp-desc .lp-sort {
@@ -797,11 +797,11 @@ html.lp-no-scroll {
 .lp-list::-webkit-scrollbar-thumb {
   border: 3px solid transparent;
   border-radius: 6px;
-  background: rgba(0, 0, 0, 0.22) padding-box;
+  background: rgba(255, 255, 255, 0.16) padding-box;
 }
 
 .lp-list::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(0, 0, 0, 0.38);
+  background-color: rgba(255, 255, 255, 0.3);
 }
 
 @supports not selector(::-webkit-scrollbar) {
@@ -811,8 +811,8 @@ html.lp-no-scroll {
 }
 
 .lp-row {
-  height: 30px;
-  border-left: 3px solid transparent;
+  height: 32px;
+  border-radius: 8px;
   font-size: 15px;
   cursor: default;
   user-select: none;
@@ -823,16 +823,15 @@ html.lp-no-scroll {
 }
 
 .lp-row:hover {
-  background: #f6f6f6;
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .lp-row.lp-selected {
-  border-left-color: #08c;
-  background: rgba(0, 136, 204, 0.09);
+  background: rgba(79, 192, 255, 0.16);
 }
 
 .lp-number {
-  color: #999999;
+  color: rgba(255, 255, 255, 0.4);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -862,6 +861,7 @@ html.lp-no-scroll {
 .lp-heart {
   width: 20px;
   height: 20px;
+  color: rgba(255, 255, 255, 0.22);
 }
 
 /* (under the game, next to the button of the level) */
@@ -891,6 +891,10 @@ html.lp-no-scroll {
   color: #e5344a;
 }
 
+.lp-heart.lp-favorite {
+  color: #FF5A6E; /* (a little lighter on the dark list) */
+}
+
 .lp-heart.lp-favorite svg, .level-favorite-button.lp-favorite svg {
   fill: currentColor;
 }
@@ -913,7 +917,7 @@ html.lp-no-scroll {
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: #9a9a9a;
+  color: rgba(255, 255, 255, 0.45);
   cursor: pointer;
 }
 
@@ -922,7 +926,7 @@ html.lp-no-scroll {
 }
 
 .lp-clear:hover {
-  color: #555555;
+  color: #ffffff;
 }
 
 .lp-clear svg {
@@ -936,7 +940,7 @@ html.lp-no-scroll {
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  color: #b8b8b8;
+  color: rgba(255, 255, 255, 0.45);
 }
 
 .lp-favorites-only svg {
@@ -946,7 +950,7 @@ html.lp-no-scroll {
 
 .lp-favorites-only:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(0, 136, 204, 0.25);
+  box-shadow: 0 0 0 3px rgba(79, 192, 255, 0.35);
 }
 
 .lp-name {
@@ -963,7 +967,7 @@ html.lp-no-scroll {
 }
 
 .lp-name em {
-  color: #bbbbbb;
+  color: rgba(255, 255, 255, 0.35);
 }
 
 /* the level being played (or watched): in bold */
@@ -973,9 +977,9 @@ html.lp-no-scroll {
 
 .lp-row mark {
   padding: 0 1px;
-  border-radius: 2px;
-  background: #ffe58a;
-  color: inherit;
+  border-radius: 3px;
+  background: rgba(255, 211, 107, 0.26);
+  color: #FFE29A;
 }
 
 .lp-record {
@@ -988,13 +992,13 @@ html.lp-no-scroll {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  color: #08c;
+  color: #7FD3FF;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 
 .lp-best.lp-none {
-  color: #cccccc;
+  color: rgba(255, 255, 255, 0.2);
 }
 
 .lp-best.lp-beaten {
@@ -1002,13 +1006,13 @@ html.lp-no-scroll {
 }
 
 .lp-time {
-  color: #555555;
+  color: rgba(255, 255, 255, 0.78);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 
 .lp-time.lp-none {
-  color: #cccccc;
+  color: rgba(255, 255, 255, 0.2);
 }
 
 /* hidden: it slides in from the right when the cursor is on the row */
@@ -1021,10 +1025,10 @@ html.lp-no-scroll {
   width: 15px;
   height: 15px;
   padding: 0;
-  border: 1px solid rgba(0, 136, 204, 0.45);
+  border: 1px solid rgba(127, 211, 255, 0.5);
   border-radius: 50%;
   background: transparent;
-  color: #08c;
+  color: #7FD3FF;
   cursor: pointer;
   max-width: 0;
   margin-right: 0;
@@ -1062,15 +1066,15 @@ html.lp-no-scroll {
 }
 
 .lp-watch:hover {
-  border-color: #08c;
-  background: #08c;
-  color: #ffffff;
+  border-color: #4FC0FF;
+  background: #4FC0FF;
+  color: #10141A;
 }
 
 .lp-empty {
   display: none;
   padding: 40px 0;
-  color: #999999;
+  color: rgba(255, 255, 255, 0.45);
   font-size: 15px;
   text-align: center;
 }
@@ -1093,28 +1097,36 @@ html.lp-no-scroll {
   align-items: center;
   justify-content: center;
   height: 42px;
-  border-top: 1px solid rgba(0, 0, 0, 0.05);
-  background: rgba(255, 255, 255, 0.45);
-  -webkit-backdrop-filter: blur(3px) saturate(160%);
-  backdrop-filter: blur(3px) saturate(160%);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(20, 22, 27, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 
 /* outlined (.lp-button: its rules come after) */
 .lp-button.lp-open-button {
   min-width: 96px;
-  height: 26px;
-  padding: 0 16px;
-  border: 1px solid #08c;
-  border-radius: 13px;
-  background: rgba(255, 255, 255, 0.6);
-  color: #08c;
+  height: 28px;
+  padding: 0 18px;
+  border: 1px solid rgba(79, 192, 255, 0.7); /* (the blue of the game: the play buttons, the selected row) */
+  border-radius: 14px;
+  background: transparent;
+  color: #7FD3FF;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .lp-button.lp-open-button:hover:not(:disabled) {
-  background: #08c;
-  color: #ffffff;
+  border-color: #4FC0FF;
+  background: rgba(79, 192, 255, 0.14);
+  color: #A6E1FF;
+}
+
+/* (pressed: filled; the footer isn't shown on a phone, where :active can stay after the tap) */
+.lp-button.lp-open-button:active:not(:disabled) {
+  border-color: #4FC0FF;
+  background: #4FC0FF;
+  color: #10141A;
 }
 
 .lp-button {
@@ -1145,16 +1157,16 @@ html.lp-no-scroll {
   background: #0077b3;
 }
 
-.lp-button:disabled {
-  border-color: #dddddd;
-  background: #ffffff;
-  color: #bbbbbb;
+.lp-button:disabled, .lp-button.lp-open-button:disabled {
+  border-color: rgba(255, 255, 255, 0.15);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.3);
   cursor: default;
 }
 
 .lp-close:focus-visible, .lp-col:focus-visible, .lp-button:focus-visible, .lp-watch:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(0, 136, 204, 0.25);
+  box-shadow: 0 0 0 3px rgba(79, 192, 255, 0.35);
 }
 
 /* The bar at the bottom of the game (src/replay_player.coffee): restart,
@@ -2373,7 +2385,7 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
 .lp-mobile .lp-dialog {
   width: 100%;
   height: 100%;
-  border-radius: 12px;
+  border-radius: 16px;
 }
 
 .lp-overlay.lp-mobile.lp-open .lp-dialog {
@@ -2386,40 +2398,70 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
 }
 
 .lp-mobile .lp-header {
-  padding: 8px 10px 8px 12px;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+}
+
+.lp-mobile .lp-filter {
+  height: 36px;
+  font-size: 16px; /* (16px: iOS doesn't zoom on the field) */
 }
 
 .lp-mobile .lp-footer, .lp-mobile .lp-count {
   display: none;
 }
 
+.lp-mobile .lp-list::-webkit-scrollbar-track {
+  margin-bottom: 8px; /* (no footer: down to the rounded corner) */
+}
+
 .lp-mobile .lp-list {
+  padding-bottom: 6px; /* (no footer) */
   touch-action: pan-x pan-y; /* (turned with the game: the browser maps the swipe) */
   -webkit-overflow-scrolling: touch;
 }
 
-.lp-mobile .lp-row {
-  height: 42px;
+/* denser: more levels on the small height of a phone held sideways */
+.lp-mobile .lp-columns {
+  padding-top: 6px;
+  padding-bottom: 4px;
 }
 
+.lp-mobile .lp-row {
+  height: 34px;
+  font-size: 14px;
+}
+
+.lp-mobile .lp-number, .lp-mobile .lp-best, .lp-mobile .lp-time {
+  font-size: 13px;
+}
+
+/* the play buttons: softly filled, in a column (the times are as wide) */
 .lp-mobile .lp-watch, .lp-mobile .lp-row:hover .lp-watch {
-  width: 26px;
-  height: 26px;
-  max-width: 26px;
+  width: 24px;
+  height: 24px;
+  max-width: 24px;
   margin-right: 8px;
+  border-width: 0;
+  background: rgba(127, 211, 255, 0.14);
 }
 
 .lp-mobile .lp-watch svg {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
+}
+
+.lp-mobile .lp-time, .lp-mobile .lp-best-time {
+  min-width: 52px;
+  text-align: right;
 }
 
 .lp-mobile .lp-row .lp-heart {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
 }
 
 .lp-mobile .lp-close {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
 }
