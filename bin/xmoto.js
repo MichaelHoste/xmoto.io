@@ -23769,8 +23769,29 @@
 
   }).call(this);
 
-  // The canvas renderer of PixiJS 8.18 (CPU: chosen when there is no WebGL nor
-  // WebGPU, ?renderer=canvas) draws like WebGL with these 4 fixes:
+  // Fixes to the canvas renderer of PixiJS 8.18, so that it draws like WebGL.
+
+  // Nothing calls this file: like every file, it runs when bin/xmoto.js is
+  // loaded, and it changes PixiJS (its tint function, a method of its canvas
+  // context, its registry of "pipes": the objects that draw each kind of display
+  // object for a renderer). Only the canvas renderer uses them: with WebGL or
+  // WebGPU, nothing changes.
+
+  // The canvas renderer draws with the Canvas 2D API, on the CPU. PixiJS picks it
+  // when the browser has neither WebGL nor WebGPU (an old phone, a GPU blocked by
+  // the browser), or with ?renderer=canvas (main.coffee).
+
+  // Why it doesn't draw like WebGL: PixiJS 8 came without a canvas renderer, and
+  // 8.16 brought it back as "experimental", for the main cases only (sprites,
+  // graphics, text). Canvas 2D has no shaders and can't draw a texture on a
+  // triangle: PixiJS imitates the GPU with images, patterns and composite
+  // operations, and some of it is missing (the meshes: our blocks, edges, limits
+  // and bike) or inexact (the tints, the blend modes).
+
+  // Checked: `yarn test:levels` ends with level 943 in the canvas renderer, and
+  // its frames were compared with WebGL's on 95 levels (at most 1.1% of the
+  // pixels differ: the antialiasing of the edges). After an update of PixiJS,
+  // check whether each fix below is still needed.
 
   // 1. The tints multiply each pixel like the GPU (tintWithPerPixel): PixiJS
   //    composes with "multiply" when the browser can, which turns the
