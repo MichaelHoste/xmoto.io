@@ -4,7 +4,7 @@
   // of the bike in its direction, swings faster when the bike changes direction,
   // zooms out at high speed ("active zoom"), and follows the knee of the rider
   // when he dies, while the screen gets darker.
-  var AABB, AlphaTest, Assets, BikeController, BikePhysics, Blocks, CP_BIAS_COEF, CP_CIRCLE_SHAPE, CP_COLLISION_SLOP, CP_CONTACT_PERSISTENCE, CP_INFINITY, CP_JOINT_BIAS_COEF, CP_NUM_SHAPES, CP_POLY_SHAPE, CP_PRIMES, CP_SEGMENT_SHAPE, Camera, CanvasMeshPipe, CanvasTilingPipe, CollisionSystem, Constants, CpArbiter, CpBody, CpHashSet, CpPinJoint, CpPivotJoint, CpShape, CpSpace, CpSpaceHash, Edges, EngineSound, Entities, EntityGrid, F, F32, FinishPanel, GameMessages, GameScene, GameSettings, GhostLabels, Ghosts, Infos, Input, Layers, Level, Limits, Listeners, LocalRecords, LuaBox, LuaClosure, LuaCompiler, LuaError, LuaFrame, LuaFunction, LuaGameApi, LuaLexer, LuaNativeFunction, LuaParser, LuaProto, LuaRandom, LuaSite, LuaStdlib, LuaTable, LuaTableEntry, LuaUserdata, LuaVM, LuaValue, Math2D, Moto, NotSoRandom, OdeBody, OdeContact, OdeHinge, OdeJoint, OdeRow, OdeWorld, OfficialGhost, OfficialReplay, ParticleSources, Physics, PhysicsBlocks, PhysicsBlocksBSP, PhysicsDrawingService, PngPixels, Replacements, ReplayBikePhysics, ReplayPlayer, ReplayReader, ReplayRecorder, ReplayWriter, Rider, SDynamicObject, SDynamicRotation, SDynamicSelfRotation, SDynamicTranslation, SPhysicBlockMove, SPhysicBlockSelfRotation, SPhysicBlockTranslation, Script, ScriptArrow, Sky, SomersaultCounter, Sounds, SpriteAnimations, TexturedQuad, Theme, TimePanel, TouchControls, Zones, bind_delete_params_buttons, bind_normal_button, cpBBNew, cpBBintersects, cpCollideShapes, cpContactNew, cpMomentForCircle, cpMomentForPoly, cp_circle2circle, cp_circle2circle_query, cp_circle2poly, cp_circle2segment, cp_contact_hash, cp_find_msa, cp_find_points_behind_seg, cp_find_verts, cp_float_to_int, cp_next_prime, cp_poly2poly, cp_seg2poly, cp_seg_value_on_axis, cpfmax, cpfmin, cpv, cpvadd, cpvcross, cpvdot, cpvforangle, cpvlength, cpvlengthsq, cpvmult, cpvneg, cpvnormalize, cpvperp, cpvrotate, cpvsub, cpvunrotate, cpvzero, create_form_with_url_params, display_constants, override_constants_by_url_params,
+  var AABB, Assets, BikeController, BikePhysics, Blocks, CP_BIAS_COEF, CP_CIRCLE_SHAPE, CP_COLLISION_SLOP, CP_CONTACT_PERSISTENCE, CP_INFINITY, CP_JOINT_BIAS_COEF, CP_NUM_SHAPES, CP_POLY_SHAPE, CP_PRIMES, CP_SEGMENT_SHAPE, Camera, CanvasMeshPipe, CanvasTilingPipe, CollisionSystem, Constants, CpArbiter, CpBody, CpHashSet, CpPinJoint, CpPivotJoint, CpShape, CpSpace, CpSpaceHash, Edges, EngineSound, Entities, EntityGrid, F, F32, FinishPanel, GameMessages, GameScene, GameSettings, GhostLabels, Ghosts, Infos, Input, Layers, Level, Limits, Listeners, LocalRecords, LuaBox, LuaClosure, LuaCompiler, LuaError, LuaFrame, LuaFunction, LuaGameApi, LuaLexer, LuaNativeFunction, LuaParser, LuaProto, LuaRandom, LuaSite, LuaStdlib, LuaTable, LuaTableEntry, LuaUserdata, LuaVM, LuaValue, Math2D, Moto, NotSoRandom, OdeBody, OdeContact, OdeHinge, OdeJoint, OdeRow, OdeWorld, OfficialGhost, OfficialReplay, ParticleSources, Physics, PhysicsBlocks, PhysicsBlocksBSP, PhysicsDrawingService, PngPixels, Replacements, ReplayBikePhysics, ReplayPlayer, ReplayReader, ReplayRecorder, ReplayWriter, Rider, SDynamicObject, SDynamicRotation, SDynamicSelfRotation, SDynamicTranslation, SPhysicBlockMove, SPhysicBlockSelfRotation, SPhysicBlockTranslation, Script, ScriptArrow, Sky, SomersaultCounter, Sounds, SpriteAnimations, TexturedQuad, Theme, TimePanel, TouchControls, Zones, bind_delete_params_buttons, bind_normal_button, cpBBNew, cpBBintersects, cpCollideShapes, cpContactNew, cpMomentForCircle, cpMomentForPoly, cp_circle2circle, cp_circle2circle_query, cp_circle2poly, cp_circle2segment, cp_contact_hash, cp_find_msa, cp_find_points_behind_seg, cp_find_verts, cp_float_to_int, cp_next_prime, cp_poly2poly, cp_seg2poly, cp_seg_value_on_axis, cpfmax, cpfmin, cpv, cpvadd, cpvcross, cpvdot, cpvforangle, cpvlength, cpvlengthsq, cpvmult, cpvneg, cpvnormalize, cpvperp, cpvrotate, cpvsub, cpvunrotate, cpvzero, create_form_with_url_params, display_constants, override_constants_by_url_params,
     indexOf = [].indexOf,
     hasProp = {}.hasOwnProperty;
 
@@ -5639,19 +5639,19 @@
         if (entity.frames_count) {
           textures = [];
           for (i = q = 0, ref1 = entity.frames_count - 1; (0 <= ref1 ? q <= ref1 : q >= ref1); i = 0 <= ref1 ? ++q : --q) {
-            textures.push(AlphaTest.texture(this.assets.get_url(this.frame_name(entity, i)), entity.blendmode));
+            textures.push(this.assets.sprite_texture(this.frame_name(entity, i), entity.blendmode));
           }
           sprite = new PIXI.AnimatedSprite({
             textures: textures,
             autoUpdate: false // frames from level.time (see update_animation)
           });
         } else if (entity.up_sprite) { // (a checkpoint: its frames change once activated, see update_checkpoint)
-          entity.down_textures = [AlphaTest.texture(this.assets.get_url(entity.file), entity.blendmode)];
+          entity.down_textures = [this.assets.sprite_texture(entity.file, entity.blendmode)];
           entity.up_textures = (function() {
             var j1, ref2, results1;
             results1 = [];
             for (i = j1 = 0, ref2 = entity.up_sprite.frames_count; (0 <= ref2 ? j1 < ref2 : j1 > ref2); i = 0 <= ref2 ? ++j1 : --j1) {
-              results1.push(AlphaTest.texture(this.assets.get_url(this.frame_name(entity.up_sprite, i)), entity.up_sprite.blendmode));
+              results1.push(this.assets.sprite_texture(this.frame_name(entity.up_sprite, i), entity.up_sprite.blendmode));
             }
             return results1;
           }).call(this);
@@ -5660,7 +5660,7 @@
             autoUpdate: false
           });
         } else if (entity.file) {
-          sprite = new PIXI.Sprite(AlphaTest.texture(this.assets.get_url(entity.file), entity.blendmode));
+          sprite = new PIXI.Sprite(this.assets.sprite_texture(entity.file, entity.blendmode));
         }
         if (sprite) {
           sprite.width = entity.size.width;
@@ -9369,7 +9369,7 @@
           results1 = [];
           for (q = 0, len1 = files.length; q < len1; q++) {
             file = files[q];
-            results1.push(AlphaTest.texture(this.level.assets.get_url(file), params.blendmode));
+            results1.push(this.level.assets.sprite_texture(file, params.blendmode));
           }
           return results1;
         }).call(this);
@@ -23563,38 +23563,174 @@
 
   };
 
-  AlphaTest = (function() {
-    // The alpha test of X-Moto. The sprites of the level (GameRenderer::_RenderSprite)
-    // and the strawberry of the game status (_RenderGameStatus) are drawn with
-    //   glEnable(GL_ALPHA_TEST); glAlphaFunc(GL_GEQUAL, 0.5f);
-    // unless their sprite has blendmode="add": a pixel under 50% of opacity is not
-    // drawn at all (the faint square of checkball_235_01 to 04, the lights,
-    // Nenufart: invisible in X-Moto).
+  Assets = (function() {
+    class Assets {
+      constructor(level) {
+        this.level = level;
+        this.options = level.options;
+        this.data_path = this.options.data_path;
+        this.theme = void 0;
+        this.textures = []; // texture list
+        this.anims = []; // anim list
+        this.effects = []; // effect list (edge etc.)
+        this.sounds = []; // Sound effects needed on every level
+        this.moto = []; // moto list
+        this.misc = []; // other textures (arrow of the scripts)
+        this.fonts = []; // fonts (time panel)
+        this.png_pixels = []; // textures whose pixels are read from the file too (the sky, PngPixels)
+        this.file_pixels = {}; // name => { width, height, data } or null
+        this.resources = {};
+      }
 
-    // PixiJS has no alpha test (and its canvas renderer no shader): these sprites
-    // get a copy of their image without its pixels under 50%, made once. (X-Moto
-    // tests the pixels after the filtering of the texture: on the edges, the copy
-    // fades out over 1 pixel of the image, under 1 pixel of the screen for a
-    // sprite drawn smaller than its image.)
-    class AlphaTest {
-      
-        // The texture of an image (its url, loaded) for a sprite of this blend mode
-      static texture(url, blendmode) {
-        var base1;
+      parse_theme(callback) {
+        return this.theme = new Theme(`${this.data_path}/Themes/modern.xml`, callback);
+      }
+
+      load(callback) {
+        var item, items, j1, l1, len1, len2, len3, len4, len5, len6, len7, n1, name, o1, png_names, png_pixels, q, q1, ref1, ref2, ref3, ref4, ref5, ref6, ref7, seen, u1, urls;
+        items = [];
+        ref1 = this.textures;
+        for (q = 0, len1 = ref1.length; q < len1; q++) {
+          item = ref1[q];
+          items.push({
+            id: item,
+            src: `${this.data_path}/Textures/Textures/${item}`
+          });
+        }
+        ref2 = this.anims;
+        for (j1 = 0, len2 = ref2.length; j1 < len2; j1++) {
+          item = ref2[j1];
+          items.push({
+            id: item,
+            src: `${this.data_path}/Textures/Anims/${item}`
+          });
+        }
+        ref3 = this.effects;
+        for (l1 = 0, len3 = ref3.length; l1 < len3; l1++) {
+          item = ref3[l1];
+          items.push({
+            id: item,
+            src: `${this.data_path}/Textures/Effects/${item}`
+          });
+        }
+        ref4 = this.sounds;
+        for (n1 = 0, len4 = ref4.length; n1 < len4; n1++) {
+          item = ref4[n1];
+          items.push({
+            id: item,
+            src: `${this.data_path}/Textures/Sounds/${item}`
+          });
+        }
+        ref5 = this.moto;
+        for (o1 = 0, len5 = ref5.length; o1 < len5; o1++) {
+          item = ref5[o1];
+          items.push({
+            id: item,
+            src: `${this.data_path}/Textures/Riders/${item}`
+          });
+        }
+        ref6 = this.misc;
+        for (q1 = 0, len6 = ref6.length; q1 < len6; q1++) {
+          item = ref6[q1];
+          items.push({
+            id: item,
+            src: `${this.data_path}/Textures/Misc/${item}`
+          });
+        }
+        ref7 = this.fonts;
+        for (u1 = 0, len7 = ref7.length; u1 < len7; u1++) {
+          item = ref7[u1];
+          items.push({
+            id: item,
+            src: `${this.data_path}/Textures/Fonts/${item}`
+          });
+        }
+        seen = {};
+        items = (function() {
+          var len8, results1, z1;
+// (the first of each id)
+          results1 = [];
+          for (z1 = 0, len8 = items.length; z1 < len8; z1++) {
+            item = items[z1];
+            if (!seen[item.id] && (seen[item.id] = true)) {
+              results1.push(item);
+            }
+          }
+          return results1;
+        })();
+        urls = (function() {
+          var len8, results1, z1;
+          results1 = [];
+          for (z1 = 0, len8 = items.length; z1 < len8; z1++) {
+            item = items[z1];
+            results1.push(item.src);
+          }
+          return results1;
+        })();
+        png_names = (function() {
+          var len8, ref8, results1, z1;
+          ref8 = this.png_pixels;
+          results1 = [];
+          for (z1 = 0, len8 = ref8.length; z1 < len8; z1++) {
+            name = ref8[z1];
+            if (/\.png$/i.test(name)) {
+              results1.push(name);
+            }
+          }
+          return results1;
+        }).call(this);
+        png_pixels = (function() {
+          var len8, results1, z1;
+          results1 = [];
+          for (z1 = 0, len8 = png_names.length; z1 < len8; z1++) {
+            name = png_names[z1];
+            results1.push(PngPixels.load(`${this.data_path}/Textures/Textures/${name}`));
+          }
+          return results1;
+        }).call(this);
+        return Promise.all([PIXI.Assets.load(urls), Promise.all(png_pixels)]).then(([textures, pixels]) => {
+          var i, j2, len8, len9, z1;
+          for (z1 = 0, len8 = items.length; z1 < len8; z1++) {
+            item = items[z1];
+            this.resources[item.id] = {
+              url: item.src
+            };
+          }
+          for (i = j2 = 0, len9 = png_names.length; j2 < len9; i = ++j2) {
+            name = png_names[i];
+            this.file_pixels[name] = pixels[i];
+          }
+          return callback();
+        });
+      }
+
+      // Get an asset by its name ("id")
+      get(name) {
+        return this.resources[name].data;
+      }
+
+      get_url(name) {
+        return this.resources[name].url;
+      }
+
+      sprite_texture(name, blendmode) {
+        var base1, url;
+        url = this.get_url(name);
         if (blendmode === 'add') {
           return PIXI.Texture.from(url);
         }
-        return (base1 = this.textures)[url] != null ? base1[url] : base1[url] = this.without_transparent_pixels(PIXI.Texture.from(url));
+        return (base1 = Assets.sprite_textures)[url] != null ? base1[url] : base1[url] = Assets.without_transparent_pixels(PIXI.Texture.from(url));
       }
 
       // The image without its pixels under 50% of opacity (alpha < 128), the
       // others unchanged: erased with a mask ("destination-out"). The texture
-      // itself if no pixel is erased.
+      // itself if no pixel is erased. (X-Moto tests the pixels after the filtering
+      // of the texture: the edges differ by less than a pixel of the image.)
       static without_transparent_pixels(texture) {
         var canvas, context, erased, height, i, mask, mask_canvas, pixels, q, ref1, width;
         width = texture.source.pixelWidth;
         height = texture.source.pixelHeight;
-        canvas = this.canvas(width, height);
+        canvas = Assets.canvas(width, height);
         context = canvas.getContext('2d', {
           willReadFrequently: true
         });
@@ -23613,7 +23749,7 @@
         if (!erased) {
           return texture;
         }
-        mask_canvas = this.canvas(width, height);
+        mask_canvas = Assets.canvas(width, height);
         mask_canvas.getContext('2d').putImageData(mask, 0, 0);
         context.globalCompositeOperation = 'destination-out';
         context.drawImage(mask_canvas, 0, 0);
@@ -23630,162 +23766,16 @@
 
     };
 
-    AlphaTest.textures = {}; // url => texture (kept from a level to the next, like the textures of PIXI.Assets)
+    // The texture of a sprite of the level, as X-Moto draws it: with an alpha
+    // test (_RenderSprite: glAlphaFunc(GL_GEQUAL, 0.5f)), the pixels under 50% of
+    // opacity aren't drawn (the faint square of the checkball), except for the
+    // additive sprites. PixiJS has no alpha test: a copy of the image without
+    // these pixels, made once.
+    Assets.sprite_textures = {}; // url => texture (kept from a level to the next)
 
-    return AlphaTest;
+    return Assets;
 
   }).call(this);
-
-  Assets = class Assets {
-    constructor(level) {
-      this.level = level;
-      this.options = level.options;
-      this.data_path = this.options.data_path;
-      this.theme = void 0;
-      this.textures = []; // texture list
-      this.anims = []; // anim list
-      this.effects = []; // effect list (edge etc.)
-      this.sounds = []; // Sound effects needed on every level
-      this.moto = []; // moto list
-      this.misc = []; // other textures (arrow of the scripts)
-      this.fonts = []; // fonts (time panel)
-      this.png_pixels = []; // textures whose pixels are read from the file too (the sky, PngPixels)
-      this.file_pixels = {}; // name => { width, height, data } or null
-      this.resources = {};
-    }
-
-    parse_theme(callback) {
-      return this.theme = new Theme(`${this.data_path}/Themes/modern.xml`, callback);
-    }
-
-    load(callback) {
-      var item, items, j1, l1, len1, len2, len3, len4, len5, len6, len7, n1, name, o1, png_names, png_pixels, q, q1, ref1, ref2, ref3, ref4, ref5, ref6, ref7, seen, u1, urls;
-      items = [];
-      ref1 = this.textures;
-      for (q = 0, len1 = ref1.length; q < len1; q++) {
-        item = ref1[q];
-        items.push({
-          id: item,
-          src: `${this.data_path}/Textures/Textures/${item}`
-        });
-      }
-      ref2 = this.anims;
-      for (j1 = 0, len2 = ref2.length; j1 < len2; j1++) {
-        item = ref2[j1];
-        items.push({
-          id: item,
-          src: `${this.data_path}/Textures/Anims/${item}`
-        });
-      }
-      ref3 = this.effects;
-      for (l1 = 0, len3 = ref3.length; l1 < len3; l1++) {
-        item = ref3[l1];
-        items.push({
-          id: item,
-          src: `${this.data_path}/Textures/Effects/${item}`
-        });
-      }
-      ref4 = this.sounds;
-      for (n1 = 0, len4 = ref4.length; n1 < len4; n1++) {
-        item = ref4[n1];
-        items.push({
-          id: item,
-          src: `${this.data_path}/Textures/Sounds/${item}`
-        });
-      }
-      ref5 = this.moto;
-      for (o1 = 0, len5 = ref5.length; o1 < len5; o1++) {
-        item = ref5[o1];
-        items.push({
-          id: item,
-          src: `${this.data_path}/Textures/Riders/${item}`
-        });
-      }
-      ref6 = this.misc;
-      for (q1 = 0, len6 = ref6.length; q1 < len6; q1++) {
-        item = ref6[q1];
-        items.push({
-          id: item,
-          src: `${this.data_path}/Textures/Misc/${item}`
-        });
-      }
-      ref7 = this.fonts;
-      for (u1 = 0, len7 = ref7.length; u1 < len7; u1++) {
-        item = ref7[u1];
-        items.push({
-          id: item,
-          src: `${this.data_path}/Textures/Fonts/${item}`
-        });
-      }
-      seen = {};
-      items = (function() {
-        var len8, results1, z1;
-// (the first of each id)
-        results1 = [];
-        for (z1 = 0, len8 = items.length; z1 < len8; z1++) {
-          item = items[z1];
-          if (!seen[item.id] && (seen[item.id] = true)) {
-            results1.push(item);
-          }
-        }
-        return results1;
-      })();
-      urls = (function() {
-        var len8, results1, z1;
-        results1 = [];
-        for (z1 = 0, len8 = items.length; z1 < len8; z1++) {
-          item = items[z1];
-          results1.push(item.src);
-        }
-        return results1;
-      })();
-      png_names = (function() {
-        var len8, ref8, results1, z1;
-        ref8 = this.png_pixels;
-        results1 = [];
-        for (z1 = 0, len8 = ref8.length; z1 < len8; z1++) {
-          name = ref8[z1];
-          if (/\.png$/i.test(name)) {
-            results1.push(name);
-          }
-        }
-        return results1;
-      }).call(this);
-      png_pixels = (function() {
-        var len8, results1, z1;
-        results1 = [];
-        for (z1 = 0, len8 = png_names.length; z1 < len8; z1++) {
-          name = png_names[z1];
-          results1.push(PngPixels.load(`${this.data_path}/Textures/Textures/${name}`));
-        }
-        return results1;
-      }).call(this);
-      return Promise.all([PIXI.Assets.load(urls), Promise.all(png_pixels)]).then(([textures, pixels]) => {
-        var i, j2, len8, len9, z1;
-        for (z1 = 0, len8 = items.length; z1 < len8; z1++) {
-          item = items[z1];
-          this.resources[item.id] = {
-            url: item.src
-          };
-        }
-        for (i = j2 = 0, len9 = png_names.length; j2 < len9; i = ++j2) {
-          name = png_names[i];
-          this.file_pixels[name] = pixels[i];
-        }
-        return callback();
-      });
-    }
-
-    // Get an asset by its name ("id")
-    get(name) {
-      return this.resources[name].data;
-    }
-
-    get_url(name) {
-      return this.resources[name].url;
-    }
-
-  };
 
   // The canvas renderer of PixiJS 8.18 (CPU: chosen when there is no WebGL nor
   // WebGPU, ?renderer=canvas) draws like WebGL with these 4 fixes:

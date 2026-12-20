@@ -87,8 +87,8 @@ original X-Moto (sources: github.com/xmoto/xmoto).
   (`Constants.textures`, `Theme#biker_file`).
 - The sprites of the level and the strawberry of the time panel have X-Moto's
   alpha test (`glAlphaFunc(GL_GEQUAL, 0.5f)`, except `blendmode="add"`): a
-  pixel under 50% of opacity isn't drawn. `AlphaTest.texture`: a copy of the
-  image without these pixels, made once at the load (the files stay
+  pixel under 50% of opacity isn't drawn. `Assets#sprite_texture`: a copy of
+  the image without these pixels, made once at the load (the files stay
   X-Moto's; the particles use the originals). It hides the faint square of
   `checkball_235_01` to `04` and some sprites (Nenufart).
 - The sky is opaque, like X-Moto draws it (`BLEND_MODE_NONE`): an opaque
