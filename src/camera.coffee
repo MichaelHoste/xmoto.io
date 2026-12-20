@@ -11,6 +11,7 @@ class Camera
   SMOOTHNESS         = 0.5  # CAMERA_SMOOTHNESS
   MOVE_SPEED         = 0.01 # v_move_camera_max
   MOVE_SPEED_FAST    = 0.05 # after a direction change
+  START_GRAVITY      = { x: 0, y: -9.81 } # first position, whatever the script set (Camera::prepareForNewLevel)
   ZOOM_DEFAULT       = 0.24 # height of the screen = 2 / zoom (meters)
   ZOOM_NO_AUTOZOOM   = 0.195
   ROTATION_SPEED     = 1.0  # degrees per frame of X-Moto (50 frames per second)
@@ -50,7 +51,7 @@ class Camera
     @zoom_timer_out = 0
     @active_zoom    = 'none'
     @shade.alpha    = 0 if @shade
-    @snap           = true # the first position is not smoothed (setScroll(false))
+    @snap           = true # the first position is not smoothed, with START_GRAVITY (setScroll(false))
 
   init: ->
     if Constants.manual_scale && Constants.debug # (the zoom with the mouse wheel: debug mode only)
@@ -177,7 +178,7 @@ class Camera
     return if !moto || !moto.physics
 
     dir     = moto.physics.dir
-    gravity = moto.physics.gravity
+    gravity = if @snap then START_GRAVITY else moto.physics.gravity
 
     @update_rotation()
 

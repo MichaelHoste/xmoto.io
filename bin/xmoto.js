@@ -9,7 +9,7 @@
     hasProp = {}.hasOwnProperty;
 
   Camera = (function() {
-    var CAMERA_OFFSET_X, CAMERA_OFFSET_Y, HORIZONTAL_OFFSET, MOVE_SPEED, MOVE_SPEED_FAST, ROTATION_SPEED, SHADE_ALPHA, SHADE_TIME, SMOOTHNESS, SPEED_ZOOM_IN, SPEED_ZOOM_OUT, VERTICAL_OFFSET, ZOOM_DEFAULT, ZOOM_DELAY, ZOOM_FAR, ZOOM_NO_AUTOZOOM, ZOOM_SPEED;
+    var CAMERA_OFFSET_X, CAMERA_OFFSET_Y, HORIZONTAL_OFFSET, MOVE_SPEED, MOVE_SPEED_FAST, ROTATION_SPEED, SHADE_ALPHA, SHADE_TIME, SMOOTHNESS, SPEED_ZOOM_IN, SPEED_ZOOM_OUT, START_GRAVITY, VERTICAL_OFFSET, ZOOM_DEFAULT, ZOOM_DELAY, ZOOM_FAR, ZOOM_NO_AUTOZOOM, ZOOM_SPEED;
 
     class Camera {
       constructor(level) {
@@ -50,7 +50,7 @@
         if (this.shade) {
           this.shade.alpha = 0;
         }
-        return this.snap = true; // the first position is not smoothed (setScroll(false))
+        return this.snap = true; // the first position is not smoothed, with START_GRAVITY (setScroll(false))
       }
 
       init() {
@@ -202,7 +202,7 @@
           return;
         }
         dir = moto.physics.dir;
-        gravity = moto.physics.gravity;
+        gravity = this.snap ? START_GRAVITY : moto.physics.gravity;
         this.update_rotation();
         if ((this.previous_dir != null) && this.previous_dir !== dir) {
           this.recenter_fast = true;
@@ -513,6 +513,11 @@
     MOVE_SPEED = 0.01; // v_move_camera_max
 
     MOVE_SPEED_FAST = 0.05; // after a direction change
+
+    START_GRAVITY = {
+      x: 0,
+      y: -9.81 // first position, whatever the script set (Camera::prepareForNewLevel)
+    };
 
     ZOOM_DEFAULT = 0.24; // height of the screen = 2 / zoom (meters)
 
