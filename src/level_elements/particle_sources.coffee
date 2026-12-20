@@ -408,7 +408,7 @@ class ParticleSources
     @level.moto?.physics?.gravity || { x: 0, y: -@world_gravity() }
 
   world_gravity: ->
-    (Constants?.physics?.world_gravity) || 9.81
+    Constants?.physics?.world_gravity ? 9.81 # (0 is kept: ?debug=true)
 
   clear: (source) ->
     @remove_particle(particle) for particle in source.particles

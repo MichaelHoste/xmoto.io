@@ -1,5 +1,9 @@
 class Entities
 
+  # Entity::SpecialityFromStr: the other types are decorations (ET_NONE: Sprite, Dummy...)
+  SPECIAL_TYPES    = ['PlayerStart', 'EndOfLevel', 'Wrecker', 'Strawberry', 'ParticleSource', 'Joint', 'Checkpoint']
+  ENTITY_DEFAULT_Z = -1.0
+
   constructor: (level) ->
     @level        = level
     @assets       = level.assets
@@ -20,7 +24,6 @@ class Entities
         typeid: $(xml_entity).attr('typeid')
         size:
           r:      parseFloat($(xml_entity).find('size').attr('r') ? '0.2')
-          z:      parseInt($(xml_entity).find('size').attr('z')) || undefined
           width:  do ->
                     attr = $(xml_entity).find('size').attr('width')
                     if attr? then parseFloat(attr) else undefined # integer or undefined if no attribute (will come from theme)
@@ -44,8 +47,18 @@ class Entities
         value = $(xml_param).attr('value')
         entity.params[name] = value
 
-      # find correct z (z can be in <size z="?"> or in <param name="z" value="?">)
-      entity['z'] = entity.size.z || parseInt(entity.params.z) || 0
+      # z (Entity::readFromXml): only <param name="z"> (atof), else -1 (the
+      # z of <size> isn't read). _RenderSprites draws the decorations by their
+      # z: behind the blocks if < 0, in front of the bike if > 0; the others
+      # (strawberries, wreckers, flowers, checkpoints) in the middle, whatever
+      # their z
+      if entity.typeid in SPECIAL_TYPES
+        entity.z = 0
+      else if entity.params.z?
+        entity.z = parseFloat(entity.params.z)
+        entity.z = 0 if isNaN(entity.z) # (atof)
+      else
+        entity.z = ENTITY_DEFAULT_Z
 
       # Get default values for sprite from theme
       texture_name = @entity_texture_name(entity)

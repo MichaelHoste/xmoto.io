@@ -5,8 +5,8 @@
   // zooms out at high speed ("active zoom"), and follows the knee of the rider
   // when he dies, while the screen gets darker.
   var AABB, AlphaTest, Assets, BikeController, BikePhysics, Blocks, CP_BIAS_COEF, CP_CIRCLE_SHAPE, CP_COLLISION_SLOP, CP_CONTACT_PERSISTENCE, CP_INFINITY, CP_JOINT_BIAS_COEF, CP_NUM_SHAPES, CP_POLY_SHAPE, CP_PRIMES, CP_SEGMENT_SHAPE, Camera, CanvasMeshPipe, CanvasTilingPipe, CollisionSystem, Constants, CpArbiter, CpBody, CpHashSet, CpPinJoint, CpPivotJoint, CpShape, CpSpace, CpSpaceHash, Edges, EngineSound, Entities, EntityGrid, F, F32, FinishPanel, GameMessages, GameScene, GameSettings, GhostLabels, Ghosts, Infos, Input, Layers, Level, Limits, Listeners, LocalRecords, LuaBox, LuaClosure, LuaCompiler, LuaError, LuaFrame, LuaFunction, LuaGameApi, LuaLexer, LuaNativeFunction, LuaParser, LuaProto, LuaRandom, LuaSite, LuaStdlib, LuaTable, LuaTableEntry, LuaUserdata, LuaVM, LuaValue, Math2D, Moto, NotSoRandom, OdeBody, OdeContact, OdeHinge, OdeJoint, OdeRow, OdeWorld, OfficialGhost, OfficialReplay, ParticleSources, Physics, PhysicsBlocks, PhysicsBlocksBSP, PhysicsDrawingService, PngPixels, Replacements, ReplayBikePhysics, ReplayPlayer, ReplayReader, ReplayRecorder, ReplayWriter, Rider, SDynamicObject, SDynamicRotation, SDynamicSelfRotation, SDynamicTranslation, SPhysicBlockMove, SPhysicBlockSelfRotation, SPhysicBlockTranslation, Script, ScriptArrow, Sky, SomersaultCounter, Sounds, SpriteAnimations, TexturedQuad, Theme, TimePanel, TouchControls, Zones, bind_delete_params_buttons, bind_normal_button, cpBBNew, cpBBintersects, cpCollideShapes, cpContactNew, cpMomentForCircle, cpMomentForPoly, cp_circle2circle, cp_circle2circle_query, cp_circle2poly, cp_circle2segment, cp_contact_hash, cp_find_msa, cp_find_points_behind_seg, cp_find_verts, cp_float_to_int, cp_next_prime, cp_poly2poly, cp_seg2poly, cp_seg_value_on_axis, cpfmax, cpfmin, cpv, cpvadd, cpvcross, cpvdot, cpvforangle, cpvlength, cpvlengthsq, cpvmult, cpvneg, cpvnormalize, cpvperp, cpvrotate, cpvsub, cpvunrotate, cpvzero, create_form_with_url_params, display_constants, override_constants_by_url_params,
-    hasProp = {}.hasOwnProperty,
-    indexOf = [].indexOf;
+    indexOf = [].indexOf,
+    hasProp = {}.hasOwnProperty;
 
   Camera = (function() {
     var CAMERA_OFFSET_X, CAMERA_OFFSET_Y, HORIZONTAL_OFFSET, MOVE_SPEED, MOVE_SPEED_FAST, ROTATION_SPEED, SHADE_ALPHA, SHADE_TIME, SMOOTHNESS, SPEED_ZOOM_IN, SPEED_ZOOM_OUT, VERTICAL_OFFSET, ZOOM_DEFAULT, ZOOM_DELAY, ZOOM_FAR, ZOOM_NO_AUTOZOOM, ZOOM_SPEED;
@@ -4562,7 +4562,15 @@
           },
           usetexture: {
             id: $(xml_block).find('usetexture').attr('id'),
-            scale: parseFloat($(xml_block).find('usetexture').attr('scale')) || 1.0,
+            scale: (function() { // (Block::readFromXml: atof, "1" if the attribute is missing; 0 is kept)
+              var ref1, scale;
+              scale = parseFloat((ref1 = $(xml_block).find('usetexture').attr('scale')) != null ? ref1 : '1');
+              if (isNaN(scale)) {
+                return 0;
+              } else {
+                return scale;
+              }
+            })(),
             color: {
               r: this.parse_color(xml_block, 'r'),
               g: this.parse_color(xml_block, 'g'),
@@ -5374,517 +5382,541 @@
 
   };
 
-  Entities = class Entities {
-    constructor(level) {
-      this.level = level;
-      this.assets = level.assets;
-      this.list = [];
-      this.player_start = {
-        x: 0,
-        y: 0
-      };
-      this.strawberries = [];
-      this.interactive = []; // entities touched by the bikes (strawberries, wreckers, end of level, checkpoints)
-      this.by_id = {};
-      this.wreckers = [];
-    }
+  Entities = (function() {
+    var ENTITY_DEFAULT_Z, SPECIAL_TYPES;
 
-    parse(xml) {
-      var base1, entity, given, j1, len1, len2, name, name2, q, ref1, texture_name, theme_center_x, theme_center_y, theme_height, theme_sprite, theme_width, value, xml_entities, xml_entity, xml_param, xml_params;
-      xml_entities = $(xml).find('entity');
-// parse entity xml
-      for (q = 0, len1 = xml_entities.length; q < len1; q++) {
-        xml_entity = xml_entities[q];
-        entity = {
-          id: $(xml_entity).attr('id'),
-          typeid: $(xml_entity).attr('typeid'),
-          size: {
-            r: parseFloat((ref1 = $(xml_entity).find('size').attr('r')) != null ? ref1 : '0.2'),
-            z: parseInt($(xml_entity).find('size').attr('z')) || void 0,
-            width: (function() {
-              var attr;
-              attr = $(xml_entity).find('size').attr('width');
-              if (attr != null) {
-                return parseFloat(attr);
-              } else {
-                return void 0; // integer or undefined if no attribute (will come from theme)
-              }
-            })(),
-            height: (function() {
-              var attr;
-              attr = $(xml_entity).find('size').attr('height');
-              if (attr != null) {
-                return parseFloat(attr);
-              } else {
-                return void 0; // integer or undefined if no attribute (will come from theme)
-              }
-            })()
-          },
-          position: {
-            x: parseFloat($(xml_entity).find('position').attr('x')),
-            y: parseFloat($(xml_entity).find('position').attr('y')),
-            angle: Math.max(0, parseFloat($(xml_entity).find('position').attr('angle')) || 0), // (X-Moto ignores negative angles)
-            reversed: $(xml_entity).find('position').attr('reversed') === 'true'
-          },
-          center: {
-            x: void 0, // can only come from theme
-            y: void 0 // can only come from theme
-          },
-          params: {}
+    class Entities {
+      constructor(level) {
+        this.level = level;
+        this.assets = level.assets;
+        this.list = [];
+        this.player_start = {
+          x: 0,
+          y: 0
         };
-        // parse params tags
-        xml_params = $(xml_entity).find('param');
-        for (j1 = 0, len2 = xml_params.length; j1 < len2; j1++) {
-          xml_param = xml_params[j1];
-          name = $(xml_param).attr('name');
-          value = $(xml_param).attr('value');
-          entity.params[name] = value;
-        }
-        // find correct z (z can be in <size z="?"> or in <param name="z" value="?">)
-        entity['z'] = entity.size.z || parseInt(entity.params.z) || 0;
-        // Get default values for sprite from theme
-        texture_name = this.entity_texture_name(entity);
-        if (texture_name) {
-          theme_sprite = this.assets.theme.sprite_params(texture_name);
-          if (theme_sprite) {
-            entity.file = theme_sprite.file;
-            entity.file_base = theme_sprite.file_base;
-            entity.file_extension = theme_sprite.file_extension;
-            entity.frames_count = theme_sprite.frames_count;
-            entity.blendmode = theme_sprite.blendmode;
-            entity.theme_sprite = theme_sprite; // (its frame: @level.animations)
-            entity.display = true; // if an entity has a texture, it needs to be displayed
-            
-            // Default theme values if not defined in XML (Theme::newSpriteFromXML:
-            // an attribute of 0 is kept, like centerY="0" of home01)
-            given = function(value, fallback) {
-              if (isNaN(value)) {
-                return fallback;
-              } else {
-                return value;
-              }
-            };
-            theme_width = given(theme_sprite.size.width, 1.0);
-            theme_height = given(theme_sprite.size.height, 1.0);
-            theme_center_x = given(theme_sprite.center.x, 0.5);
-            theme_center_y = given(theme_sprite.center.y, 0.5);
-            // - When the level overrides width/height, we keep the sprite centered on the
-            //   sprite's original centerX/centerY by shifting the center by half the size delta.
-            // - If level doesn't overrides width/height, we simply use theme values
-            if (entity.size.width) {
-              entity.center.x = theme_center_x + (entity.size.width - theme_width) / 2;
-            } else {
-              entity.size.width = theme_width;
-              entity.center.x = theme_center_x;
-            }
-            if (entity.size.height) {
-              entity.center.y = theme_center_y + (entity.size.height - theme_height) / 2;
-            } else {
-              entity.size.height = theme_height;
-              entity.center.y = theme_center_y;
-            }
-            entity.aabb = this.compute_aabb(entity);
-            if (entity.typeid === 'Checkpoint') {
-              // (a checkpoint: its sprite once activated, see update_checkpoint)
-              entity.up_sprite = this.assets.theme.sprite_params('Checkpoint_1');
-            }
-          } else {
-            console.error(`XMoto error: texture file \"${texture_name}\" was not found in the theme and is ignored.`);
-          }
-        }
-        // state while playing (moved or killed by the script, taken...)
-        entity.alive = true;
-        entity.initial_position = {
-          x: entity.position.x,
-          y: entity.position.y
-        };
-        entity.draw_angle = entity.position.angle;
-        this.list.push(entity);
-        if ((base1 = this.by_id)[name2 = entity.id] == null) {
-          base1[name2] = entity; // (X-Moto takes the first one)
-        }
+        this.strawberries = [];
+        this.interactive = []; // entities touched by the bikes (strawberries, wreckers, end of level, checkpoints)
+        this.by_id = {};
+        this.wreckers = [];
       }
-      
-      // order by z-index ASC
-      this.list.sort(function(a, b) {
-        if (a.z > b.z) {
-          return 1;
-        }
-        if (a.z < b.z) {
-          return -1;
-        }
-        return 0;
-      });
-      return this;
-    }
 
-    load_assets() {
-      var entity, i, j1, len1, q, ref1, ref2, results1;
-      ref1 = this.list;
-      results1 = [];
-      for (q = 0, len1 = ref1.length; q < len1; q++) {
-        entity = ref1[q];
-        if (entity.display) {
-          if (entity.frames_count === 0) {
-            this.assets.anims.push(entity.file);
+      parse(xml) {
+        var base1, entity, given, j1, len1, len2, name, name2, q, ref1, ref2, texture_name, theme_center_x, theme_center_y, theme_height, theme_sprite, theme_width, value, xml_entities, xml_entity, xml_param, xml_params;
+        xml_entities = $(xml).find('entity');
+// parse entity xml
+        for (q = 0, len1 = xml_entities.length; q < len1; q++) {
+          xml_entity = xml_entities[q];
+          entity = {
+            id: $(xml_entity).attr('id'),
+            typeid: $(xml_entity).attr('typeid'),
+            size: {
+              r: parseFloat((ref1 = $(xml_entity).find('size').attr('r')) != null ? ref1 : '0.2'),
+              width: (function() {
+                var attr;
+                attr = $(xml_entity).find('size').attr('width');
+                if (attr != null) {
+                  return parseFloat(attr);
+                } else {
+                  return void 0; // integer or undefined if no attribute (will come from theme)
+                }
+              })(),
+              height: (function() {
+                var attr;
+                attr = $(xml_entity).find('size').attr('height');
+                if (attr != null) {
+                  return parseFloat(attr);
+                } else {
+                  return void 0; // integer or undefined if no attribute (will come from theme)
+                }
+              })()
+            },
+            position: {
+              x: parseFloat($(xml_entity).find('position').attr('x')),
+              y: parseFloat($(xml_entity).find('position').attr('y')),
+              angle: Math.max(0, parseFloat($(xml_entity).find('position').attr('angle')) || 0), // (X-Moto ignores negative angles)
+              reversed: $(xml_entity).find('position').attr('reversed') === 'true'
+            },
+            center: {
+              x: void 0, // can only come from theme
+              y: void 0 // can only come from theme
+            },
+            params: {}
+          };
+          // parse params tags
+          xml_params = $(xml_entity).find('param');
+          for (j1 = 0, len2 = xml_params.length; j1 < len2; j1++) {
+            xml_param = xml_params[j1];
+            name = $(xml_param).attr('name');
+            value = $(xml_param).attr('value');
+            entity.params[name] = value;
+          }
+          // z (Entity::readFromXml): only <param name="z"> (atof), else -1 (the
+          // z of <size> isn't read). _RenderSprites draws the decorations by their
+          // z: behind the blocks if < 0, in front of the bike if > 0; the others
+          // (strawberries, wreckers, flowers, checkpoints) in the middle, whatever
+          // their z
+          if (ref2 = entity.typeid, indexOf.call(SPECIAL_TYPES, ref2) >= 0) {
+            entity.z = 0;
+          } else if (entity.params.z != null) {
+            entity.z = parseFloat(entity.params.z);
+            if (isNaN(entity.z)) { // (atof)
+              entity.z = 0;
+            }
           } else {
-            for (i = j1 = 0, ref2 = entity.frames_count - 1; (0 <= ref2 ? j1 <= ref2 : j1 >= ref2); i = 0 <= ref2 ? ++j1 : --j1) {
-              this.assets.anims.push(this.frame_name(entity, i));
+            entity.z = ENTITY_DEFAULT_Z;
+          }
+          // Get default values for sprite from theme
+          texture_name = this.entity_texture_name(entity);
+          if (texture_name) {
+            theme_sprite = this.assets.theme.sprite_params(texture_name);
+            if (theme_sprite) {
+              entity.file = theme_sprite.file;
+              entity.file_base = theme_sprite.file_base;
+              entity.file_extension = theme_sprite.file_extension;
+              entity.frames_count = theme_sprite.frames_count;
+              entity.blendmode = theme_sprite.blendmode;
+              entity.theme_sprite = theme_sprite; // (its frame: @level.animations)
+              entity.display = true; // if an entity has a texture, it needs to be displayed
+              
+              // Default theme values if not defined in XML (Theme::newSpriteFromXML:
+              // an attribute of 0 is kept, like centerY="0" of home01)
+              given = function(value, fallback) {
+                if (isNaN(value)) {
+                  return fallback;
+                } else {
+                  return value;
+                }
+              };
+              theme_width = given(theme_sprite.size.width, 1.0);
+              theme_height = given(theme_sprite.size.height, 1.0);
+              theme_center_x = given(theme_sprite.center.x, 0.5);
+              theme_center_y = given(theme_sprite.center.y, 0.5);
+              // - When the level overrides width/height, we keep the sprite centered on the
+              //   sprite's original centerX/centerY by shifting the center by half the size delta.
+              // - If level doesn't overrides width/height, we simply use theme values
+              if (entity.size.width) {
+                entity.center.x = theme_center_x + (entity.size.width - theme_width) / 2;
+              } else {
+                entity.size.width = theme_width;
+                entity.center.x = theme_center_x;
+              }
+              if (entity.size.height) {
+                entity.center.y = theme_center_y + (entity.size.height - theme_height) / 2;
+              } else {
+                entity.size.height = theme_height;
+                entity.center.y = theme_center_y;
+              }
+              entity.aabb = this.compute_aabb(entity);
+              if (entity.typeid === 'Checkpoint') {
+                // (a checkpoint: its sprite once activated, see update_checkpoint)
+                entity.up_sprite = this.assets.theme.sprite_params('Checkpoint_1');
+              }
+            } else {
+              console.error(`XMoto error: texture file \"${texture_name}\" was not found in the theme and is ignored.`);
             }
           }
-          if (entity.up_sprite) {
-            results1.push((function() {
-              var l1, ref3, results2;
-              results2 = [];
-              for (i = l1 = 0, ref3 = entity.up_sprite.frames_count; (0 <= ref3 ? l1 < ref3 : l1 > ref3); i = 0 <= ref3 ? ++l1 : --l1) {
-                results2.push(this.assets.anims.push(this.frame_name(entity.up_sprite, i)));
+          // state while playing (moved or killed by the script, taken...)
+          entity.alive = true;
+          entity.initial_position = {
+            x: entity.position.x,
+            y: entity.position.y
+          };
+          entity.draw_angle = entity.position.angle;
+          this.list.push(entity);
+          if ((base1 = this.by_id)[name2 = entity.id] == null) {
+            base1[name2] = entity; // (X-Moto takes the first one)
+          }
+        }
+        
+        // order by z-index ASC
+        this.list.sort(function(a, b) {
+          if (a.z > b.z) {
+            return 1;
+          }
+          if (a.z < b.z) {
+            return -1;
+          }
+          return 0;
+        });
+        return this;
+      }
+
+      load_assets() {
+        var entity, i, j1, len1, q, ref1, ref2, results1;
+        ref1 = this.list;
+        results1 = [];
+        for (q = 0, len1 = ref1.length; q < len1; q++) {
+          entity = ref1[q];
+          if (entity.display) {
+            if (entity.frames_count === 0) {
+              this.assets.anims.push(entity.file);
+            } else {
+              for (i = j1 = 0, ref2 = entity.frames_count - 1; (0 <= ref2 ? j1 <= ref2 : j1 >= ref2); i = 0 <= ref2 ? ++j1 : --j1) {
+                this.assets.anims.push(this.frame_name(entity, i));
               }
-              return results2;
-            }).call(this));
+            }
+            if (entity.up_sprite) {
+              results1.push((function() {
+                var l1, ref3, results2;
+                results2 = [];
+                for (i = l1 = 0, ref3 = entity.up_sprite.frames_count; (0 <= ref3 ? l1 < ref3 : l1 > ref3); i = 0 <= ref3 ? ++l1 : --l1) {
+                  results2.push(this.assets.anims.push(this.frame_name(entity.up_sprite, i)));
+                }
+                return results2;
+              }).call(this));
+            } else {
+              results1.push(void 0);
+            }
           } else {
             results1.push(void 0);
           }
-        } else {
-          results1.push(void 0);
         }
+        return results1;
       }
-      return results1;
-    }
 
-    init() {
-      this.init_lists();
-      this.init_graphics();
-      return this.init_culling_debug();
-    }
-
-    // The entities touched by the bikes, the strawberries, the wreckers, the start
-    init_lists() {
-      var entity, len1, q, ref1, results1;
-      ref1 = this.list;
-      results1 = [];
-      for (q = 0, len1 = ref1.length; q < len1; q++) {
-        entity = ref1[q];
-        // End of level
-        if (entity.typeid === 'EndOfLevel') {
-          this.end_of_level = entity;
-          results1.push(this.interactive.push(entity));
-        // Strawberries
-        } else if (entity.typeid === 'Strawberry') {
-          this.strawberries.push(entity);
-          results1.push(this.interactive.push(entity));
-        // Wreckers
-        } else if (entity.typeid === 'Wrecker') {
-          this.wreckers.push(entity);
-          results1.push(this.interactive.push(entity));
-        // Checkpoints
-        } else if (entity.typeid === 'Checkpoint') {
-          results1.push(this.interactive.push(entity));
-        // Player start
-        } else if (entity.typeid === 'PlayerStart') {
-          results1.push(this.player_start = {
-            x: entity.position.x,
-            y: entity.position.y
-          });
-        } else {
-          results1.push(void 0);
-        }
+      init() {
+        this.init_lists();
+        this.init_graphics();
+        return this.init_culling_debug();
       }
-      return results1;
-    }
 
-    init_graphics() {
-      var entity, len1, q, ref1, results1;
-      ref1 = this.list;
-      results1 = [];
-      for (q = 0, len1 = ref1.length; q < len1; q++) {
-        entity = ref1[q];
-        if (entity.z === 0) {
-          results1.push(this.init_sprite(entity, this.level.layers.static_level));
-        } else if (entity.z < 0) {
-          results1.push(this.init_sprite(entity, this.level.layers.static_background));
-        } else if (entity.z > 0) {
-          results1.push(this.init_sprite(entity, this.level.layers.static_foreground));
-        } else {
-          results1.push(void 0);
-        }
-      }
-      return results1;
-    }
-
-    init_sprite(entity, container) {
-      var i, q, ref1, sprite, textures;
-      if (entity.frames_count) {
-        textures = [];
-        for (i = q = 0, ref1 = entity.frames_count - 1; (0 <= ref1 ? q <= ref1 : q >= ref1); i = 0 <= ref1 ? ++q : --q) {
-          textures.push(AlphaTest.texture(this.assets.get_url(this.frame_name(entity, i)), entity.blendmode));
-        }
-        sprite = new PIXI.AnimatedSprite({
-          textures: textures,
-          autoUpdate: false // frames from level.time (see update_animation)
-        });
-      } else if (entity.up_sprite) { // (a checkpoint: its frames change once activated, see update_checkpoint)
-        entity.down_textures = [AlphaTest.texture(this.assets.get_url(entity.file), entity.blendmode)];
-        entity.up_textures = (function() {
-          var j1, ref2, results1;
-          results1 = [];
-          for (i = j1 = 0, ref2 = entity.up_sprite.frames_count; (0 <= ref2 ? j1 < ref2 : j1 > ref2); i = 0 <= ref2 ? ++j1 : --j1) {
-            results1.push(AlphaTest.texture(this.assets.get_url(this.frame_name(entity.up_sprite, i)), entity.up_sprite.blendmode));
+      // The entities touched by the bikes, the strawberries, the wreckers, the start
+      init_lists() {
+        var entity, len1, q, ref1, results1;
+        ref1 = this.list;
+        results1 = [];
+        for (q = 0, len1 = ref1.length; q < len1; q++) {
+          entity = ref1[q];
+          // End of level
+          if (entity.typeid === 'EndOfLevel') {
+            this.end_of_level = entity;
+            results1.push(this.interactive.push(entity));
+          // Strawberries
+          } else if (entity.typeid === 'Strawberry') {
+            this.strawberries.push(entity);
+            results1.push(this.interactive.push(entity));
+          // Wreckers
+          } else if (entity.typeid === 'Wrecker') {
+            this.wreckers.push(entity);
+            results1.push(this.interactive.push(entity));
+          // Checkpoints
+          } else if (entity.typeid === 'Checkpoint') {
+            results1.push(this.interactive.push(entity));
+          // Player start
+          } else if (entity.typeid === 'PlayerStart') {
+            results1.push(this.player_start = {
+              x: entity.position.x,
+              y: entity.position.y
+            });
+          } else {
+            results1.push(void 0);
           }
-          return results1;
-        }).call(this);
-        sprite = new PIXI.AnimatedSprite({
-          textures: entity.down_textures,
-          autoUpdate: false
-        });
-      } else if (entity.file) {
-        sprite = new PIXI.Sprite(AlphaTest.texture(this.assets.get_url(entity.file), entity.blendmode));
-      }
-      if (sprite) {
-        sprite.width = entity.size.width;
-        sprite.height = entity.size.height;
-        sprite.anchor.x = entity.center.x / entity.size.width;
-        sprite.anchor.y = 1 - (entity.center.y / entity.size.height);
-        sprite.x = entity.position.x;
-        sprite.y = -entity.position.y;
-        sprite.rotation = -entity.position.angle;
-        sprite.name = entity.params.name || entity.typeid;
-        sprite.blendMode = entity.blendmode;
-        if (entity.position.reversed) {
-          sprite.scale.x *= -1;
         }
-        entity.graphics = sprite; // keep reference to the sprite
-        return container.addChild(sprite);
+        return results1;
       }
-    }
 
-    init_culling_debug() {
-      if (Constants.debug_culling) {
-        this.culling_debug = new PIXI.Graphics();
-        this.culling_debug.label = 'culling (entities)';
-        return this.level.layers.translate_layer.addChild(this.culling_debug);
-      }
-    }
-
-    // STATE WHILE PLAYING
-
-      // Back to the start of the level
-    reset() {
-      var entity, len1, q, ref1, results1;
-      ref1 = this.list;
-      results1 = [];
-      for (q = 0, len1 = ref1.length; q < len1; q++) {
-        entity = ref1[q];
-        entity.alive = true;
-        entity.draw_angle = entity.position.angle;
-        results1.push(this.set_position(entity, entity.initial_position.x, entity.initial_position.y));
-      }
-      return results1;
-    }
-
-    // Taken or destroyed (Level::killEntity)
-    // Level::getEntityById: the first living entity with this id, else the
-    // first one (several entities can have the same id)
-    find(id) {
-      var entity, len1, q, ref1;
-      ref1 = this.list;
-      for (q = 0, len1 = ref1.length; q < len1; q++) {
-        entity = ref1[q];
-        if (entity.id === id && entity.alive) {
-          return entity;
+      init_graphics() {
+        var entity, len1, q, ref1, results1;
+        ref1 = this.list;
+        results1 = [];
+        for (q = 0, len1 = ref1.length; q < len1; q++) {
+          entity = ref1[q];
+          if (entity.z === 0) {
+            results1.push(this.init_sprite(entity, this.level.layers.static_level));
+          } else if (entity.z < 0) {
+            results1.push(this.init_sprite(entity, this.level.layers.static_background));
+          } else if (entity.z > 0) {
+            results1.push(this.init_sprite(entity, this.level.layers.static_foreground));
+          } else {
+            results1.push(void 0);
+          }
         }
+        return results1;
       }
-      return this.by_id[id];
-    }
 
-    kill(entity) {
-      var ref1;
-      entity.alive = false;
-      return (ref1 = this.grid) != null ? ref1.remove(entity) : void 0; // (Scene::_KillEntity: out of the collision system)
-    }
-
-    
-      // Back after a checkpoint (Level::revertEntityDestroyed)
-    revive(entity) {
-      var ref1;
-      entity.alive = true;
-      return (ref1 = this.grid) != null ? ref1.add(entity) : void 0;
-    }
-
-    // Scene::SetEntityPos
-    set_position(entity, x, y) {
-      var ref1;
-      entity.position.x = Math.fround(x);
-      entity.position.y = Math.fround(y);
-      if (entity.aabb) {
-        entity.aabb = this.compute_aabb(entity);
-      }
-      if (entity.alive) {
-        return (ref1 = this.grid) != null ? ref1.move(entity) : void 0;
-      }
-    }
-
-    // The grid of X-Moto's collision system (cells of ~3x3m) for the entities:
-    // the bike touches the entities of the cells around it, in the order of the
-    // cells (Level::loadToPlay adds them all at the start)
-    init_grid(collision) {
-      var entity, len1, q, ref1, results1;
-      this.grid = new EntityGrid(collision);
-      ref1 = this.list;
-      results1 = [];
-      for (q = 0, len1 = ref1.length; q < len1; q++) {
-        entity = ref1[q];
-        if (entity.alive) {
-          results1.push(this.grid.add(entity));
+      init_sprite(entity, container) {
+        var i, q, ref1, sprite, textures;
+        if (entity.frames_count) {
+          textures = [];
+          for (i = q = 0, ref1 = entity.frames_count - 1; (0 <= ref1 ? q <= ref1 : q >= ref1); i = 0 <= ref1 ? ++q : --q) {
+            textures.push(AlphaTest.texture(this.assets.get_url(this.frame_name(entity, i)), entity.blendmode));
+          }
+          sprite = new PIXI.AnimatedSprite({
+            textures: textures,
+            autoUpdate: false // frames from level.time (see update_animation)
+          });
+        } else if (entity.up_sprite) { // (a checkpoint: its frames change once activated, see update_checkpoint)
+          entity.down_textures = [AlphaTest.texture(this.assets.get_url(entity.file), entity.blendmode)];
+          entity.up_textures = (function() {
+            var j1, ref2, results1;
+            results1 = [];
+            for (i = j1 = 0, ref2 = entity.up_sprite.frames_count; (0 <= ref2 ? j1 < ref2 : j1 > ref2); i = 0 <= ref2 ? ++j1 : --j1) {
+              results1.push(AlphaTest.texture(this.assets.get_url(this.frame_name(entity.up_sprite, i)), entity.up_sprite.blendmode));
+            }
+            return results1;
+          }).call(this);
+          sprite = new PIXI.AnimatedSprite({
+            textures: entity.down_textures,
+            autoUpdate: false
+          });
+        } else if (entity.file) {
+          sprite = new PIXI.Sprite(AlphaTest.texture(this.assets.get_url(entity.file), entity.blendmode));
+        }
+        if (sprite) {
+          sprite.width = entity.size.width;
+          sprite.height = entity.size.height;
+          sprite.anchor.x = entity.center.x / entity.size.width;
+          sprite.anchor.y = 1 - (entity.center.y / entity.size.height);
+          sprite.x = entity.position.x;
+          sprite.y = -entity.position.y;
+          sprite.rotation = -entity.position.angle;
+          sprite.name = entity.params.name || entity.typeid;
+          sprite.blendMode = entity.blendmode;
+          if (entity.position.reversed) {
+            sprite.scale.x *= -1;
+          }
+          entity.graphics = sprite; // keep reference to the sprite
+          return container.addChild(sprite);
         }
       }
-      return results1;
-    }
 
-    // The entities of the cells around a bounding box (CollisionSystem::getEntitiesNearPosition)
-    near(min_x, min_y, max_x, max_y) {
-      return this.grid.near(min_x, min_y, max_x, max_y);
-    }
+      init_culling_debug() {
+        if (Constants.debug_culling) {
+          this.culling_debug = new PIXI.Graphics();
+          this.culling_debug.label = 'culling (entities)';
+          return this.level.layers.translate_layer.addChild(this.culling_debug);
+        }
+      }
 
-    // Scene::translateEntity
-    translate(entity, x, y) {
-      return this.set_position(entity, Math.fround(entity.position.x + x), Math.fround(entity.position.y + y));
-    }
+      // STATE WHILE PLAYING
 
-    update() {
-      var entity, len1, q, ref1;
-      if (!Constants.debug_physics) {
+        // Back to the start of the level
+      reset() {
+        var entity, len1, q, ref1, results1;
+        ref1 = this.list;
+        results1 = [];
+        for (q = 0, len1 = ref1.length; q < len1; q++) {
+          entity = ref1[q];
+          entity.alive = true;
+          entity.draw_angle = entity.position.angle;
+          results1.push(this.set_position(entity, entity.initial_position.x, entity.initial_position.y));
+        }
+        return results1;
+      }
+
+      // Taken or destroyed (Level::killEntity)
+      // Level::getEntityById: the first living entity with this id, else the
+      // first one (several entities can have the same id)
+      find(id) {
+        var entity, len1, q, ref1;
         ref1 = this.list;
         for (q = 0, len1 = ref1.length; q < len1; q++) {
           entity = ref1[q];
-          if (entity.graphics) {
-            entity.graphics.x = entity.position.x;
-            entity.graphics.y = -entity.position.y;
-            entity.graphics.rotation = -entity.draw_angle;
-            entity.graphics.visible = this.visible(entity);
-            if (entity.graphics.visible && entity.frames_count) {
-              this.update_animation(entity);
-            }
-            if (entity.graphics.visible && entity.up_sprite) {
-              this.update_checkpoint(entity);
+          if (entity.id === id && entity.alive) {
+            return entity;
+          }
+        }
+        return this.by_id[id];
+      }
+
+      kill(entity) {
+        var ref1;
+        entity.alive = false;
+        return (ref1 = this.grid) != null ? ref1.remove(entity) : void 0; // (Scene::_KillEntity: out of the collision system)
+      }
+
+      
+        // Back after a checkpoint (Level::revertEntityDestroyed)
+      revive(entity) {
+        var ref1;
+        entity.alive = true;
+        return (ref1 = this.grid) != null ? ref1.add(entity) : void 0;
+      }
+
+      // Scene::SetEntityPos
+      set_position(entity, x, y) {
+        var ref1;
+        entity.position.x = Math.fround(x);
+        entity.position.y = Math.fround(y);
+        if (entity.aabb) {
+          entity.aabb = this.compute_aabb(entity);
+        }
+        if (entity.alive) {
+          return (ref1 = this.grid) != null ? ref1.move(entity) : void 0;
+        }
+      }
+
+      // The grid of X-Moto's collision system (cells of ~3x3m) for the entities:
+      // the bike touches the entities of the cells around it, in the order of the
+      // cells (Level::loadToPlay adds them all at the start)
+      init_grid(collision) {
+        var entity, len1, q, ref1, results1;
+        this.grid = new EntityGrid(collision);
+        ref1 = this.list;
+        results1 = [];
+        for (q = 0, len1 = ref1.length; q < len1; q++) {
+          entity = ref1[q];
+          if (entity.alive) {
+            results1.push(this.grid.add(entity));
+          }
+        }
+        return results1;
+      }
+
+      // The entities of the cells around a bounding box (CollisionSystem::getEntitiesNearPosition)
+      near(min_x, min_y, max_x, max_y) {
+        return this.grid.near(min_x, min_y, max_x, max_y);
+      }
+
+      // Scene::translateEntity
+      translate(entity, x, y) {
+        return this.set_position(entity, Math.fround(entity.position.x + x), Math.fround(entity.position.y + y));
+      }
+
+      update() {
+        var entity, len1, q, ref1;
+        if (!Constants.debug_physics) {
+          ref1 = this.list;
+          for (q = 0, len1 = ref1.length; q < len1; q++) {
+            entity = ref1[q];
+            if (entity.graphics) {
+              entity.graphics.x = entity.position.x;
+              entity.graphics.y = -entity.position.y;
+              entity.graphics.rotation = -entity.draw_angle;
+              entity.graphics.visible = this.visible(entity);
+              if (entity.graphics.visible && entity.frames_count) {
+                this.update_animation(entity);
+              }
+              if (entity.graphics.visible && entity.up_sprite) {
+                this.update_checkpoint(entity);
+              }
             }
           }
         }
+        if (Constants.debug_culling) {
+          return this.draw_debug_culling();
+        }
       }
-      if (Constants.debug_culling) {
-        return this.draw_debug_culling();
-      }
-    }
 
-    update_animation(entity) {
-      var frame;
-      frame = this.level.animations.frame(entity.theme_sprite);
-      if (frame !== entity.graphics.currentFrame) {
-        return entity.graphics.currentFrame = frame;
-      }
-    }
-
-    // Checkpoint_0, then Checkpoint_1 (animated) once it's the checkpoint of the
-    // player (Renderer::_GetSpriteDetails). One sprite whose frames change: the
-    // 2 sprites have the same size and center in the theme
-    update_checkpoint(entity) {
-      var frame, ref1, textures, up;
-      up = ((ref1 = this.level.scene.checkpoint) != null ? ref1.entity : void 0) === entity;
-      textures = up ? entity.up_textures : entity.down_textures;
-      if (entity.graphics.textures !== textures) {
-        entity.graphics.textures = textures;
-      }
-      if (up) {
-        frame = this.level.animations.frame(entity.up_sprite);
+      update_animation(entity) {
+        var frame;
+        frame = this.level.animations.frame(entity.theme_sprite);
         if (frame !== entity.graphics.currentFrame) {
           return entity.graphics.currentFrame = frame;
         }
       }
-    }
 
-    draw_debug_culling() {
-      var entity, len1, line_width, q, ref1;
-      this.culling_debug.clear();
-      ref1 = this.list;
-      for (q = 0, len1 = ref1.length; q < len1; q++) {
-        entity = ref1[q];
-        if (entity.aabb && entity.graphics.visible) {
-          this.culling_debug.rect(entity.aabb.lowerBound.x, -entity.aabb.upperBound.y, entity.aabb.upperBound.x - entity.aabb.lowerBound.x, entity.aabb.upperBound.y - entity.aabb.lowerBound.y);
+      // Checkpoint_0, then Checkpoint_1 (animated) once it's the checkpoint of the
+      // player (Renderer::_GetSpriteDetails). One sprite whose frames change: the
+      // 2 sprites have the same size and center in the theme
+      update_checkpoint(entity) {
+        var frame, ref1, textures, up;
+        up = ((ref1 = this.level.scene.checkpoint) != null ? ref1.entity : void 0) === entity;
+        textures = up ? entity.up_textures : entity.down_textures;
+        if (entity.graphics.textures !== textures) {
+          entity.graphics.textures = textures;
+        }
+        if (up) {
+          frame = this.level.animations.frame(entity.up_sprite);
+          if (frame !== entity.graphics.currentFrame) {
+            return entity.graphics.currentFrame = frame;
+          }
         }
       }
-      line_width = 0.04 * Constants.default_scale.x / this.level.camera.scale.x;
-      return this.culling_debug.stroke({
-        width: line_width,
-        color: 0x78C7C7,
-        alpha: 0.7
-      });
-    }
 
-    entity_texture_name(entity) {
-      var name, ref1;
-      if (entity.typeid === 'Sprite') {
-        name = entity.params.name;
-      } else if (entity.typeid === 'EndOfLevel') { // hard-coded entity
-        name = 'Flower';
-      } else if ((ref1 = entity.typeid) === 'Strawberry' || ref1 === 'Wrecker') { // hard-coded entities
-        name = entity.typeid;
-      } else if (entity.typeid === 'Checkpoint') { // hard-coded entity, not activated (its other sprite: Checkpoint_1)
-        return 'Checkpoint_0'; // (no theme_replacements: X-Moto only reads them for the others, Level.cpp)
-      }
-      
-      // theme_replacements in XML
-      if (this.level.replacements.sprites[name]) {
-        name = this.level.replacements.sprites[name];
-      }
-      return name;
-    }
-
-    compute_aabb(entity) {
-      var bottom, corner, corners, left, len1, q, right, rotated, top, xs, ys;
-      // limits relative to anchor
-      left = -entity.center.x;
-      right = left + entity.size.width;
-      bottom = -entity.center.y;
-      top = bottom + entity.size.height;
-      corners = [
-        {
-          x: left,
-          y: bottom
-        },
-        {
-          x: right,
-          y: bottom
-        },
-        {
-          x: right,
-          y: top
-        },
-        {
-          x: left,
-          y: top
+      draw_debug_culling() {
+        var entity, len1, line_width, q, ref1;
+        this.culling_debug.clear();
+        ref1 = this.list;
+        for (q = 0, len1 = ref1.length; q < len1; q++) {
+          entity = ref1[q];
+          if (entity.aabb && entity.graphics.visible) {
+            this.culling_debug.rect(entity.aabb.lowerBound.x, -entity.aabb.upperBound.y, entity.aabb.upperBound.x - entity.aabb.lowerBound.x, entity.aabb.upperBound.y - entity.aabb.lowerBound.y);
+          }
         }
-      ];
-      // We always rotate the 4 corners by the entity.position.angle (usually 0!)
-      // with entity.position as anchor
-      xs = [];
-      ys = [];
-      for (q = 0, len1 = corners.length; q < len1; q++) {
-        corner = corners[q];
-        rotated = Math2D.rotate_point(corner, entity.position.angle, entity.position);
-        xs.push(rotated.x);
-        ys.push(rotated.y);
+        line_width = 0.04 * Constants.default_scale.x / this.level.camera.scale.x;
+        return this.culling_debug.stroke({
+          width: line_width,
+          color: 0x78C7C7,
+          alpha: 0.7
+        });
       }
-      return new AABB(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
-    }
 
-    visible(entity) {
-      return entity.display && entity.alive && AABB.testOverlap(entity.aabb, this.level.camera.aabb);
-    }
+      entity_texture_name(entity) {
+        var name, ref1;
+        if (entity.typeid === 'Sprite') {
+          name = entity.params.name;
+        } else if (entity.typeid === 'EndOfLevel') { // hard-coded entity
+          name = 'Flower';
+        } else if ((ref1 = entity.typeid) === 'Strawberry' || ref1 === 'Wrecker') { // hard-coded entities
+          name = entity.typeid;
+        } else if (entity.typeid === 'Checkpoint') { // hard-coded entity, not activated (its other sprite: Checkpoint_1)
+          return 'Checkpoint_0'; // (no theme_replacements: X-Moto only reads them for the others, Level.cpp)
+        }
+        
+        // theme_replacements in XML
+        if (this.level.replacements.sprites[name]) {
+          name = this.level.replacements.sprites[name];
+        }
+        return name;
+      }
 
-    frame_name(entity, frame_number) {
-      return `${entity.file_base}${(frame_number / 100.0).toFixed(2).toString().substring(2)}.${entity.file_extension}`;
-    }
+      compute_aabb(entity) {
+        var bottom, corner, corners, left, len1, q, right, rotated, top, xs, ys;
+        // limits relative to anchor
+        left = -entity.center.x;
+        right = left + entity.size.width;
+        bottom = -entity.center.y;
+        top = bottom + entity.size.height;
+        corners = [
+          {
+            x: left,
+            y: bottom
+          },
+          {
+            x: right,
+            y: bottom
+          },
+          {
+            x: right,
+            y: top
+          },
+          {
+            x: left,
+            y: top
+          }
+        ];
+        // We always rotate the 4 corners by the entity.position.angle (usually 0!)
+        // with entity.position as anchor
+        xs = [];
+        ys = [];
+        for (q = 0, len1 = corners.length; q < len1; q++) {
+          corner = corners[q];
+          rotated = Math2D.rotate_point(corner, entity.position.angle, entity.position);
+          xs.push(rotated.x);
+          ys.push(rotated.y);
+        }
+        return new AABB(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
+      }
 
-  };
+      visible(entity) {
+        return entity.display && entity.alive && AABB.testOverlap(entity.aabb, this.level.camera.aabb);
+      }
+
+      frame_name(entity, frame_number) {
+        return `${entity.file_base}${(frame_number / 100.0).toFixed(2).toString().substring(2)}.${entity.file_extension}`;
+      }
+
+    };
+
+    // Entity::SpecialityFromStr: the other types are decorations (ET_NONE: Sprite, Dummy...)
+    SPECIAL_TYPES = ['PlayerStart', 'EndOfLevel', 'Wrecker', 'Strawberry', 'ParticleSource', 'Joint', 'Checkpoint'];
+
+    ENTITY_DEFAULT_Z = -1.0;
+
+    return Entities;
+
+  }).call(this);
 
   // X-Moto's ElementHandler<Entity> (src/xmoto/Collision.cpp): each entity is in
   // the cells touched by its bounding box (its position +/- its radius)
@@ -6883,8 +6915,8 @@
       }
 
       world_gravity() {
-        var ref1;
-        return (Constants != null ? (ref1 = Constants.physics) != null ? ref1.world_gravity : void 0 : void 0) || 9.81;
+        var ref1, ref2;
+        return (ref1 = Constants != null ? (ref2 = Constants.physics) != null ? ref2.world_gravity : void 0 : void 0) != null ? ref1 : 9.81; // (0 is kept: ?debug=true)
       }
 
       clear(source) {

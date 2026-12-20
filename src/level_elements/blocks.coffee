@@ -25,7 +25,9 @@ class Blocks
                         if attr? then parseInt(attr) else undefined # integer or undefined if no attribute
         usetexture:
           id:    $(xml_block).find('usetexture').attr('id')
-          scale: parseFloat($(xml_block).find('usetexture').attr('scale')) || 1.0
+          scale: do -> # (Block::readFromXml: atof, "1" if the attribute is missing; 0 is kept)
+                   scale = parseFloat($(xml_block).find('usetexture').attr('scale') ? '1')
+                   if isNaN(scale) then 0 else scale
           color:
             r: @parse_color(xml_block, 'r')
             g: @parse_color(xml_block, 'g')
