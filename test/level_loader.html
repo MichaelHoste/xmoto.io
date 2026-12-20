@@ -24,7 +24,8 @@
     //   them for e.g. "texture not found in theme"), they do NOT fail the level.
     // steps: physics steps to run after the load (no input), to run the script
     // of the level: its errors are returned in `scriptErrors` (they don't fail the level).
-    window.loadLevelForTest = function(filename, timeout, steps) {
+    // renderer: the renderer of PixiJS ('webgl' by default, 'canvas'), returned in `renderer`.
+    window.loadLevelForTest = function(filename, timeout, steps, renderer) {
       timeout = timeout || 20000;
       steps   = steps || 0;
       var scriptErrors = [];
@@ -70,6 +71,7 @@
           });
           result.scriptErrors = scriptErrors;
           result.scripted     = !!(window.level && window.level.script && window.level.script.code && window.level.script.code.trim());
+          result.renderer     = window.xmoto_level && window.xmoto_level.renderer && window.xmoto_level.renderer.name;
           resolve(result);
         }
 
@@ -78,7 +80,7 @@
 
         try {
           // This page lives in test/: point the game to the data folder one level up
-          $.xmoto(filename, { width: 320, height: 240, playable: true, data_path: '../data' });
+          $.xmoto(filename, { width: 320, height: 240, playable: true, data_path: '../data', renderer: renderer || 'webgl' });
         } catch (e) {
           errors.push('throw: ' + (e.message || e));
         }

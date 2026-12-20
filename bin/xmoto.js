@@ -4,7 +4,7 @@
   // of the bike in its direction, swings faster when the bike changes direction,
   // zooms out at high speed ("active zoom"), and follows the knee of the rider
   // when he dies, while the screen gets darker.
-  var AABB, AlphaTest, Assets, BikeController, BikePhysics, Blocks, CP_BIAS_COEF, CP_CIRCLE_SHAPE, CP_COLLISION_SLOP, CP_CONTACT_PERSISTENCE, CP_INFINITY, CP_JOINT_BIAS_COEF, CP_NUM_SHAPES, CP_POLY_SHAPE, CP_PRIMES, CP_SEGMENT_SHAPE, Camera, CollisionSystem, Constants, CpArbiter, CpBody, CpHashSet, CpPinJoint, CpPivotJoint, CpShape, CpSpace, CpSpaceHash, Edges, EngineSound, Entities, EntityGrid, F, F32, FinishPanel, GameMessages, GameScene, GameSettings, GhostLabels, Ghosts, Infos, Input, Layers, Level, Limits, Listeners, LocalRecords, LuaBox, LuaClosure, LuaCompiler, LuaError, LuaFrame, LuaFunction, LuaGameApi, LuaLexer, LuaNativeFunction, LuaParser, LuaProto, LuaRandom, LuaSite, LuaStdlib, LuaTable, LuaTableEntry, LuaUserdata, LuaVM, LuaValue, Math2D, Moto, NotSoRandom, OdeBody, OdeContact, OdeHinge, OdeJoint, OdeRow, OdeWorld, OfficialGhost, OfficialReplay, ParticleSources, Physics, PhysicsBlocks, PhysicsBlocksBSP, PhysicsDrawingService, PngPixels, Replacements, ReplayBikePhysics, ReplayPlayer, ReplayReader, ReplayRecorder, ReplayWriter, Rider, SDynamicObject, SDynamicRotation, SDynamicSelfRotation, SDynamicTranslation, SPhysicBlockMove, SPhysicBlockSelfRotation, SPhysicBlockTranslation, Script, ScriptArrow, Sky, SomersaultCounter, Sounds, SpriteAnimations, TexturedQuad, Theme, TimePanel, TouchControls, Zones, bind_delete_params_buttons, bind_normal_button, cpBBNew, cpBBintersects, cpCollideShapes, cpContactNew, cpMomentForCircle, cpMomentForPoly, cp_circle2circle, cp_circle2circle_query, cp_circle2poly, cp_circle2segment, cp_contact_hash, cp_find_msa, cp_find_points_behind_seg, cp_find_verts, cp_float_to_int, cp_next_prime, cp_poly2poly, cp_seg2poly, cp_seg_value_on_axis, cpfmax, cpfmin, cpv, cpvadd, cpvcross, cpvdot, cpvforangle, cpvlength, cpvlengthsq, cpvmult, cpvneg, cpvnormalize, cpvperp, cpvrotate, cpvsub, cpvunrotate, cpvzero, create_form_with_url_params, display_constants, override_constants_by_url_params,
+  var AABB, AlphaTest, Assets, BikeController, BikePhysics, Blocks, CP_BIAS_COEF, CP_CIRCLE_SHAPE, CP_COLLISION_SLOP, CP_CONTACT_PERSISTENCE, CP_INFINITY, CP_JOINT_BIAS_COEF, CP_NUM_SHAPES, CP_POLY_SHAPE, CP_PRIMES, CP_SEGMENT_SHAPE, Camera, CanvasMeshPipe, CanvasTilingPipe, CollisionSystem, Constants, CpArbiter, CpBody, CpHashSet, CpPinJoint, CpPivotJoint, CpShape, CpSpace, CpSpaceHash, Edges, EngineSound, Entities, EntityGrid, F, F32, FinishPanel, GameMessages, GameScene, GameSettings, GhostLabels, Ghosts, Infos, Input, Layers, Level, Limits, Listeners, LocalRecords, LuaBox, LuaClosure, LuaCompiler, LuaError, LuaFrame, LuaFunction, LuaGameApi, LuaLexer, LuaNativeFunction, LuaParser, LuaProto, LuaRandom, LuaSite, LuaStdlib, LuaTable, LuaTableEntry, LuaUserdata, LuaVM, LuaValue, Math2D, Moto, NotSoRandom, OdeBody, OdeContact, OdeHinge, OdeJoint, OdeRow, OdeWorld, OfficialGhost, OfficialReplay, ParticleSources, Physics, PhysicsBlocks, PhysicsBlocksBSP, PhysicsDrawingService, PngPixels, Replacements, ReplayBikePhysics, ReplayPlayer, ReplayReader, ReplayRecorder, ReplayWriter, Rider, SDynamicObject, SDynamicRotation, SDynamicSelfRotation, SDynamicTranslation, SPhysicBlockMove, SPhysicBlockSelfRotation, SPhysicBlockTranslation, Script, ScriptArrow, Sky, SomersaultCounter, Sounds, SpriteAnimations, TexturedQuad, Theme, TimePanel, TouchControls, Zones, bind_delete_params_buttons, bind_normal_button, cpBBNew, cpBBintersects, cpCollideShapes, cpContactNew, cpMomentForCircle, cpMomentForPoly, cp_circle2circle, cp_circle2circle_query, cp_circle2poly, cp_circle2segment, cp_contact_hash, cp_find_msa, cp_find_points_behind_seg, cp_find_verts, cp_float_to_int, cp_next_prime, cp_poly2poly, cp_seg2poly, cp_seg_value_on_axis, cpfmax, cpfmin, cpv, cpvadd, cpvcross, cpvdot, cpvforangle, cpvlength, cpvlengthsq, cpvmult, cpvneg, cpvnormalize, cpvperp, cpvrotate, cpvsub, cpvunrotate, cpvzero, create_form_with_url_params, display_constants, override_constants_by_url_params,
     hasProp = {}.hasOwnProperty,
     indexOf = [].indexOf;
 
@@ -1655,7 +1655,7 @@
       options = load_options(options);
       resolution = renderer_resolution(options);
       renderer = (await PIXI.autoDetectRenderer({
-        preference: 'webgl', // or 'webgpu' or 'canvas'
+        preference: options.renderer, // (then the others: 'webgl', 'webgpu', 'canvas')
         width: options.width,
         height: options.height,
         background: 0xFFFFFF,
@@ -1694,6 +1694,9 @@
         // Zoom
         zoom: Constants.default_scale.x, // Zoom of camera
         
+        // Renderer of PixiJS: 'webgl', 'webgpu' or 'canvas' (CPU: the one without
+        // WebGL nor WebGPU, src/utils/canvas_renderer.coffee), ?renderer=canvas
+        renderer: 'webgl',
         // Paths
         data_path: 'data' // Path of the data folder (like bin/ of X-Moto): Levels, Textures (and its Sounds), Themes
       };
@@ -23751,6 +23754,267 @@
     }
 
   };
+
+  // The canvas renderer of PixiJS 8.18 (CPU: chosen when there is no WebGL nor
+  // WebGPU, ?renderer=canvas) draws like WebGL with these 4 fixes:
+
+  // 1. The tints multiply each pixel like the GPU (tintWithPerPixel): PixiJS
+  //    composes with "multiply" when the browser can, which turns the
+  //    semi-transparent pixels grey (the black shadow darken_288.png of the
+  //    edges, the drift of the sky).
+  PIXI.canvasUtils.tintMethod = PIXI.canvasUtils.tintWithPerPixel;
+
+  (function() {    // 2. The blend mode is always set: PixiJS skips it when it is the one it set
+    //    last, but its pipes of graphics, TilingSprite (the sky), particles...
+    //    set it between a save and a restore of the context, and the restore takes
+    //    the previous mode back (an additive sprite, then everything drawn
+    //    additively from the next frame: a white screen).
+    var set_blend_mode;
+    set_blend_mode = PIXI.CanvasContextSystem.prototype.setBlendMode;
+    return PIXI.CanvasContextSystem.prototype.setBlendMode = function(mode) {
+      this._activeBlendMode = null; // (not the one of the context after a restore)
+      return set_blend_mode.call(this, mode);
+    };
+  })();
+
+  CanvasTilingPipe = (function() {
+    var HUGE_SCALE;
+
+    // 3. A TilingSprite with a tile scale of 0 (the sky of 9 levels has a zoom of
+    //    0: 1 / 0 in X-Moto's _RenderSky): WebGL draws one texel everywhere, the
+    //    pipe of PixiJS nothing (it inverts the scale). Drawn with a huge scale:
+    //    the texel at the origin of the tiles everywhere.
+    class CanvasTilingPipe extends PIXI.CanvasTilingSpritePipe {
+      execute(tiling_sprite) {
+        var scale, x, y;
+        scale = tiling_sprite.tileScale;
+        if (scale.x !== 0 && scale.y !== 0) {
+          return super.execute(tiling_sprite);
+        }
+        [x, y] = [scale.x, scale.y];
+        scale.set(x || HUGE_SCALE, y || HUGE_SCALE);
+        super.execute(tiling_sprite);
+        return scale.set(x, y);
+      }
+
+    };
+
+    CanvasTilingPipe.extension = {
+      type: [PIXI.ExtensionType.CanvasPipes],
+      name: 'tilingSprite'
+    };
+
+    HUGE_SCALE = 1e6;
+
+    return CanvasTilingPipe;
+
+  }).call(this);
+
+  PIXI.extensions.remove(PIXI.CanvasTilingSpritePipe);
+
+  PIXI.extensions.add(CanvasTilingPipe);
+
+  CanvasMeshPipe = (function() {
+    var EPSILON;
+
+    // 4. No pipe for the meshes (the blocks, their edges, the limits, the parts of
+    //    the bike and the rider): "Cannot read properties of undefined (reading
+    //    'validateRenderable')". CanvasMeshPipe fills each triangle with a pattern
+    //    of its texture, placed by the affine transform that takes the texture to
+    //    the triangle (the GPU does the same). The triangles that follow with the
+    //    same transform (all the triangles of a block, of a quad of the bike) are
+    //    filled together: one path, no seams.
+    class CanvasMeshPipe {
+      constructor(renderer) {
+        this.renderer = renderer;
+        this.patterns = new WeakMap(); // image => { repeat mode => pattern }
+        this.matrix = new Float64Array(6);
+        this.previous = new Float64Array(6);
+        this.current = null; // (the pattern of the mesh drawn)
+      }
+
+      validateRenderable(mesh) {
+        return false;
+      }
+
+      addRenderable(mesh, instruction_set) {
+        this.renderer.renderPipes.batch.break(instruction_set);
+        return instruction_set.add(mesh);
+      }
+
+      updateRenderable(mesh) {}
+
+      destroy() {
+        return this.renderer = null;
+      }
+
+      execute(mesh) {
+        var alpha, canvas, color, context, ref1, ref2, ref3, ref4, ref5, renderer, smooth, texture, world_color;
+        renderer = this.renderer;
+        canvas = renderer.canvasContext;
+        context = canvas.activeContext;
+        texture = mesh.texture;
+        if (!(texture != null ? (ref1 = texture.source) != null ? ref1.resource : void 0 : void 0)) {
+          return;
+        }
+        context.save();
+        canvas.setBlendMode(mesh.groupBlendMode);
+        // Alpha and tint of the mesh and of the world (colors in BGR, as in PixiJS)
+        world_color = (ref2 = (ref3 = renderer.globalUniforms.globalUniformData) != null ? ref3.worldColor : void 0) != null ? ref2 : 0xFFFFFFFF;
+        color = mesh.groupColorAlpha;
+        alpha = ((world_color >>> 24) & 255) / 255 * ((color >>> 24) & 255) / 255 * ((ref4 = (ref5 = renderer.filter) != null ? ref5.alphaMultiplier : void 0) != null ? ref4 : 1);
+        if (alpha <= 0) {
+          context.restore();
+          return;
+        }
+        context.globalAlpha = alpha;
+        smooth = texture.source.style.scaleMode !== 'nearest';
+        if (context[canvas.smoothProperty] !== smooth) {
+          context[canvas.smoothProperty] = smooth;
+        }
+        this.current = this.pattern(context, texture, this.rgb(this.multiply(color & 0xFFFFFF, world_color & 0xFFFFFF)));
+        canvas.setContextTransform(mesh.groupTransform, (renderer._roundPixels | mesh._roundPixels) === 1);
+        this.fill(context, mesh.geometry, texture.source.pixelWidth, texture.source.pixelHeight);
+        return context.restore();
+      }
+
+      // The pattern of the texture with its tint, repeated like the texture (the
+      // blocks, the edges) or not (the parts of the bike)
+      pattern(context, texture, tint) {
+        var image, patterns, ref1, ref2, repeat, repeat_u, repeat_v, style;
+        image = this.tinted_image(texture, tint);
+        style = texture.source.style;
+        repeat_u = ((ref1 = style.addressModeU) != null ? ref1 : style.addressMode) !== 'clamp-to-edge';
+        repeat_v = ((ref2 = style.addressModeV) != null ? ref2 : style.addressMode) !== 'clamp-to-edge';
+        repeat = repeat_u && repeat_v ? 'repeat' : repeat_u ? 'repeat-x' : repeat_v ? 'repeat-y' : 'no-repeat';
+        patterns = this.patterns.get(image);
+        if (!patterns) {
+          this.patterns.set(image, patterns = {});
+        }
+        return patterns[repeat] != null ? patterns[repeat] : patterns[repeat] = context.createPattern(image, repeat);
+      }
+
+      // The image of the texture with its tint (the image itself if white)
+      tinted_image(texture, tint) {
+        if (tint === 0xFFFFFF) {
+          return PIXI.canvasUtils.getCanvasSource(texture);
+        } else {
+          return PIXI.canvasUtils.getTintedCanvas({
+            texture: texture
+          }, tint);
+        }
+      }
+
+      // The triangles, by groups of the same transform (texture => mesh)
+      fill(context, geometry, width, height) {
+        var a, b, c, indices, m, positions, q, ref1, started, t, uvs;
+        positions = geometry.positions;
+        uvs = geometry.uvs;
+        indices = geometry.indices;
+        m = this.matrix;
+        started = false;
+        for (t = q = 0, ref1 = indices.length; q < ref1; t = q += 3) {
+          a = indices[t];
+          b = indices[t + 1];
+          c = indices[t + 2];
+          if (!this.triangle_matrix(m, positions, uvs, a, b, c, width, height)) {
+            continue;
+          }
+          if (started && !this.same_matrix(m, this.previous)) {
+            this.fill_path(context);
+            started = false;
+          }
+          if (!started) {
+            this.previous.set(m);
+            context.beginPath();
+            started = true;
+          }
+          context.moveTo(positions[a * 2], positions[a * 2 + 1]);
+          context.lineTo(positions[b * 2], positions[b * 2 + 1]);
+          context.lineTo(positions[c * 2], positions[c * 2 + 1]);
+          context.closePath();
+        }
+        if (started) {
+          return this.fill_path(context);
+        }
+      }
+
+      fill_path(context) {
+        var p;
+        p = this.previous;
+        this.current.setTransform(new DOMMatrix([p[0], p[1], p[2], p[3], p[4], p[5]]));
+        context.fillStyle = this.current; // (after its transform)
+        return context.fill();
+      }
+
+      // The affine transform that takes the pixels of the texture (u * width,
+      // v * height) to the points of the triangle; false if it has no area
+      triangle_matrix(m, positions, uvs, a, b, c, width, height) {
+        var det, du1, du2, dv1, dv2, dx1, dx2, dy1, dy2, u0, v0, x0, y0;
+        u0 = uvs[a * 2] * width;
+        v0 = uvs[a * 2 + 1] * height;
+        du1 = uvs[b * 2] * width - u0;
+        dv1 = uvs[b * 2 + 1] * height - v0;
+        du2 = uvs[c * 2] * width - u0;
+        dv2 = uvs[c * 2 + 1] * height - v0;
+        det = du1 * dv2 - du2 * dv1;
+        if (det === 0) {
+          return false;
+        }
+        x0 = positions[a * 2];
+        y0 = positions[a * 2 + 1];
+        dx1 = positions[b * 2] - x0;
+        dy1 = positions[b * 2 + 1] - y0;
+        dx2 = positions[c * 2] - x0;
+        dy2 = positions[c * 2 + 1] - y0;
+        m[0] = (dx1 * dv2 - dx2 * dv1) / det; // (x per u)
+        m[1] = (dy1 * dv2 - dy2 * dv1) / det; // (y per u)
+        m[2] = (dx2 * du1 - dx1 * du2) / det; // (x per v)
+        m[3] = (dy2 * du1 - dy1 * du2) / det; // (y per v)
+        m[4] = x0 - m[0] * u0 - m[2] * v0;
+        m[5] = y0 - m[1] * u0 - m[3] * v0;
+        return true;
+      }
+
+      same_matrix(m, n) {
+        var i, q;
+        for (i = q = 0; q < 6; i = ++q) {
+          if (Math.abs(m[i] - n[i]) > EPSILON * Math.max(1, Math.abs(m[i]), Math.abs(n[i]))) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      // Product of 2 colors (Oe in PixiJS), and BGR => RGB (xe)
+      multiply(a, b) {
+        if (a === 0xFFFFFF) {
+          return b;
+        }
+        if (b === 0xFFFFFF) {
+          return a;
+        }
+        return (((a >> 16 & 255) * (b >> 16 & 255) / 255 | 0) << 16) + (((a >> 8 & 255) * (b >> 8 & 255) / 255 | 0) << 8) + ((a & 255) * (b & 255) / 255 | 0);
+      }
+
+      rgb(bgr) {
+        return ((bgr & 255) << 16) + (bgr & 0xFF00) + (bgr >> 16 & 255);
+      }
+
+    };
+
+    CanvasMeshPipe.extension = {
+      type: [PIXI.ExtensionType.CanvasPipes],
+      name: 'mesh'
+    };
+
+    EPSILON = 1e-9; // (2 triangles with the same transform)
+
+    return CanvasMeshPipe;
+
+  }).call(this);
+
+  PIXI.extensions.add(CanvasMeshPipe);
 
   // Special debug mode to change constants visually
   bind_normal_button = function() {

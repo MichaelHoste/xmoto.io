@@ -52,8 +52,8 @@ the URL keeps them. `debug_physics=true` draws the lines touched by the wheels,
 the entities and the bike, like the debug mode of X-Moto.
 
 Other parameters: `fps=true` (frames per second, time of an update and of a
-render), `resolution=1.5` (pixels drawn per pixel of the page, 0.5 to 3) and
-`antialiasing=false`.
+render), `resolution=1.5` (pixels drawn per pixel of the page, 0.5 to 3),
+`antialiasing=false` and `renderer=canvas` (PixiJS on the CPU).
 
 **Examples:**
 
@@ -92,8 +92,9 @@ lists the options).
  * **Replays** (`src/moto/official_replay.coffee`, `replay_recorder.coffee`):
    X-Moto's `.rpl` files, read and written.
  * **Rendering** (`src/level_elements/`, `src/moto/`, `src/camera.coffee`):
-   PixiJS (WebGL), X-Moto's camera, parallax layers; what the camera doesn't
-   see is hidden (`?debug=true&debug_culling=true` shows it).
+   PixiJS (WebGL, else WebGPU, else its canvas renderer on the CPU:
+   `?renderer=canvas`), X-Moto's camera, parallax layers; what the camera
+   doesn't see is hidden (`?debug=true&debug_culling=true` shows it).
  * **Sounds**: the engine is synthesized with Web Audio
    (`src/services/engine_sound.coffee`), the other sounds are the samples of
    X-Moto (`data/Textures/Sounds`), in stereo.
@@ -106,7 +107,7 @@ X-Moto's replays. Those with a browser need the web server.
     yarn test:physics      # the bike, step by step, with X-Moto compiled in C++ (test/physics)
     yarn test:chipmunk     # the physics blocks, with X-Moto's Chipmunk in C
     yarn test:lua          # the Lua interpreter, with Lua 5.1 (snippets and the 748 level scripts)
-    yarn test:levels       # loads every level in a browser (slow)
+    yarn test:levels       # loads every level in a browser (slow), then one in the canvas renderer
     node test/check_levels.js --limit=60      # only the first ones
     node test/check_levels.js --filter=l101   # only the files containing "l101"
     node test/check_levels.js --scripted --steps=3000   # runs every scripted level for 30s

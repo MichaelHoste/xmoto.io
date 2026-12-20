@@ -144,6 +144,7 @@
           width:  parseInt(params.width)  || 1000,
           height: parseInt(params.height) || 600,
           debug:  params.debug == 'true',
+          renderer: params.renderer, // ('webgl' by default, 'webgpu' or 'canvas')
           mobile: mobile,
           levels_block: document.getElementById('levels-block') // (a phone: at the top right, TouchControls)
         }

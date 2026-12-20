@@ -17,7 +17,7 @@ $.xmoto = (level_filename, options = {}) ->
     resolution = renderer_resolution(options)
 
     renderer = await PIXI.autoDetectRenderer({
-      preference:            'webgl', # or 'webgpu' or 'canvas'
+      preference:            options.renderer, # (then the others: 'webgl', 'webgpu', 'canvas')
       width:                 options.width,
       height:                options.height,
       background:            0xFFFFFF,
@@ -57,6 +57,10 @@ $.xmoto = (level_filename, options = {}) ->
 
       # Zoom
       zoom: Constants.default_scale.x # Zoom of camera
+
+      # Renderer of PixiJS: 'webgl', 'webgpu' or 'canvas' (CPU: the one without
+      # WebGL nor WebGPU, src/utils/canvas_renderer.coffee), ?renderer=canvas
+      renderer: 'webgl'
 
       # Paths
       data_path: 'data' # Path of the data folder (like bin/ of X-Moto): Levels, Textures (and its Sounds), Themes

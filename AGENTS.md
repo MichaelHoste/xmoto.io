@@ -99,6 +99,10 @@ original X-Moto (sources: github.com/xmoto/xmoto).
   screen (`_RenderSky`: a tall window stretches it); ours, at any size, is
   X-Moto's sky on a 4:3 screen (800x600 at our scale) centered on the camera
   (`Sky#xmoto_screen`). Checked with X-Moto 0.6.3.
+- Without WebGL nor WebGPU, PixiJS draws on the CPU (`?renderer=canvas`):
+  `src/utils/canvas_renderer.coffee` gives its canvas renderer a pipe for the
+  meshes (blocks, edges, limits, bike), the tints and blend modes of WebGL.
+  `yarn test:levels` ends with one level in it.
 - A checkpoint is drawn with `Checkpoint_0`, then `Checkpoint_1` (animated)
   once it's the checkpoint of the player (`Renderer::_GetSpriteDetails`); no
   theme replacement for them.

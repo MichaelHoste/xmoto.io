@@ -13,6 +13,9 @@
 //   node test/check_levels.js --scripted      # only the levels with a script
 //   node test/check_levels.js --recycle=1     # a fresh page for each level
 //
+// Then one level (CANVAS_LEVEL) in the canvas renderer of PixiJS (CPU, without
+// WebGL nor WebGPU: src/utils/canvas_renderer.coffee).
+//
 // The biggest levels go first, and each worker loads its levels in the same
 // page (loaded again every 50 levels and after an error).
 //
@@ -27,6 +30,7 @@ const readline = require('readline');
 
 const BASE     = process.env.XMOTO_URL || 'http://localhost:3001';
 const PAGE_URL = BASE + '/test/level_loader.html';
+const CANVAS_LEVEL = 'l943.lvl'; // (blocks, edges, sprites, the bike and its ghost)
 
 function parseArgs() {
   const args = { workers: 6, limit: 0, timeout: 20000, filter: '', steps: 0, scripted: false };
@@ -170,12 +174,29 @@ async function main() {
     warned.map((r) => `${r.file}\t${r.warnings.join(' | ')}`).join('\n') + (warned.length ? '\n' : '')
   );
 
+  // One level in the canvas renderer
+  const canvas = await (async () => {
+    const browser = await launch();
+    try {
+      const page = await browser.newPage();
+      await page.goto(PAGE_URL, { waitUntil: 'load', timeout: 30000 });
+      const res = await withTimeout(page.evaluate(([f, t]) => window.loadLevelForTest(f, t, 0, 'canvas'), [CANVAS_LEVEL, args.timeout]), HARD_TIMEOUT);
+      if (res.ok && res.renderer !== 'canvas') return { ok: false, error: `renderer ${res.renderer}, not canvas` };
+      return res;
+    } catch (e) {
+      return { ok: false, error: 'harness: ' + (e.message || String(e)) };
+    } finally {
+      await browser.close();
+    }
+  })();
+
   clearProgressLine();
   console.log(`\nDone. ${results.length} checked — ${failures.length} failed, ${warned.length} loaded with warnings.`);
+  console.log(`Canvas renderer (${CANVAS_LEVEL}): ${canvas.ok ? 'ok' : 'FAILED — ' + canvas.error}`);
   if (scripted.length) console.log(`Scripts: ${scripted.length} levels with a script, ${script_failures.length} with script errors (test/script_errors.txt)`);
   console.log('Failures written to test/failing_levels.txt');
   console.log('Warnings written to test/warning_levels.txt');
-  process.exit(failures.length ? 1 : 0);
+  process.exit(failures.length || !canvas.ok ? 1 : 0);
 }
 
 main().catch((e) => { console.error(e); process.exit(2); });
