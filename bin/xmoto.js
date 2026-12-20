@@ -5385,7 +5385,7 @@
     }
 
     parse(xml) {
-      var base1, entity, j1, len1, len2, name, name2, q, ref1, texture_name, theme_center_x, theme_center_y, theme_height, theme_sprite, theme_width, value, xml_entities, xml_entity, xml_param, xml_params;
+      var base1, entity, given, j1, len1, len2, name, name2, q, ref1, texture_name, theme_center_x, theme_center_y, theme_height, theme_sprite, theme_width, value, xml_entities, xml_entity, xml_param, xml_params;
       xml_entities = $(xml).find('entity');
 // parse entity xml
       for (q = 0, len1 = xml_entities.length; q < len1; q++) {
@@ -5450,11 +5450,19 @@
             entity.theme_sprite = theme_sprite; // (its frame: @level.animations)
             entity.display = true; // if an entity has a texture, it needs to be displayed
             
-            // Default theme values if not defined in XML
-            theme_width = theme_sprite.size.width || 1.0;
-            theme_height = theme_sprite.size.height || 1.0;
-            theme_center_x = theme_sprite.center.x || 0.5;
-            theme_center_y = theme_sprite.center.y || 0.5;
+            // Default theme values if not defined in XML (Theme::newSpriteFromXML:
+            // an attribute of 0 is kept, like centerY="0" of home01)
+            given = function(value, fallback) {
+              if (isNaN(value)) {
+                return fallback;
+              } else {
+                return value;
+              }
+            };
+            theme_width = given(theme_sprite.size.width, 1.0);
+            theme_height = given(theme_sprite.size.height, 1.0);
+            theme_center_x = given(theme_sprite.center.x, 0.5);
+            theme_center_y = given(theme_sprite.center.y, 0.5);
             // - When the level overrides width/height, we keep the sprite centered on the
             //   sprite's original centerX/centerY by shifting the center by half the size delta.
             // - If level doesn't overrides width/height, we simply use theme values
