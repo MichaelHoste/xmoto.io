@@ -4,7 +4,7 @@
   // of the bike in its direction, swings faster when the bike changes direction,
   // zooms out at high speed ("active zoom"), and follows the knee of the rider
   // when he dies, while the screen gets darker.
-  var AABB, Assets, BikeController, BikePhysics, Blocks, CP_BIAS_COEF, CP_CIRCLE_SHAPE, CP_COLLISION_SLOP, CP_CONTACT_PERSISTENCE, CP_INFINITY, CP_JOINT_BIAS_COEF, CP_NUM_SHAPES, CP_POLY_SHAPE, CP_PRIMES, CP_SEGMENT_SHAPE, Camera, CanvasMeshPipe, CanvasTilingPipe, CollisionSystem, Constants, CpArbiter, CpBody, CpHashSet, CpPinJoint, CpPivotJoint, CpShape, CpSpace, CpSpaceHash, Edges, EngineSound, Entities, EntityGrid, F, F32, FinishPanel, GameMessages, GameScene, GameSettings, GhostLabels, Ghosts, Infos, Input, Layers, Level, Limits, Listeners, LocalRecords, LuaBox, LuaClosure, LuaCompiler, LuaError, LuaFrame, LuaFunction, LuaGameApi, LuaLexer, LuaNativeFunction, LuaParser, LuaProto, LuaRandom, LuaSite, LuaStdlib, LuaTable, LuaTableEntry, LuaUserdata, LuaVM, LuaValue, Math2D, Moto, NotSoRandom, OdeBody, OdeContact, OdeHinge, OdeJoint, OdeRow, OdeWorld, OfficialGhost, OfficialReplay, ParticleSources, Physics, PhysicsBlocks, PhysicsBlocksBSP, PhysicsDrawingService, PngPixels, Replacements, ReplayBikePhysics, ReplayPlayer, ReplayReader, ReplayRecorder, ReplayWriter, Rider, SDynamicObject, SDynamicRotation, SDynamicSelfRotation, SDynamicTranslation, SPhysicBlockMove, SPhysicBlockSelfRotation, SPhysicBlockTranslation, Script, ScriptArrow, Sky, SomersaultCounter, Sounds, SpriteAnimations, TexturedQuad, Theme, TimePanel, TouchControls, Zones, bind_delete_params_buttons, bind_normal_button, cpBBNew, cpBBintersects, cpCollideShapes, cpContactNew, cpMomentForCircle, cpMomentForPoly, cp_circle2circle, cp_circle2circle_query, cp_circle2poly, cp_circle2segment, cp_contact_hash, cp_find_msa, cp_find_points_behind_seg, cp_find_verts, cp_float_to_int, cp_next_prime, cp_poly2poly, cp_seg2poly, cp_seg_value_on_axis, cpfmax, cpfmin, cpv, cpvadd, cpvcross, cpvdot, cpvforangle, cpvlength, cpvlengthsq, cpvmult, cpvneg, cpvnormalize, cpvperp, cpvrotate, cpvsub, cpvunrotate, cpvzero, create_form_with_url_params, display_constants, override_constants_by_url_params,
+  var AABB, Assets, BikeController, BikePhysics, Blocks, CP_BIAS_COEF, CP_CIRCLE_SHAPE, CP_COLLISION_SLOP, CP_CONTACT_PERSISTENCE, CP_INFINITY, CP_JOINT_BIAS_COEF, CP_NUM_SHAPES, CP_POLY_SHAPE, CP_PRIMES, CP_SEGMENT_SHAPE, Camera, CanvasMeshPipe, CanvasTilingPipe, CollisionSystem, Constants, CpArbiter, CpBody, CpHashSet, CpPinJoint, CpPivotJoint, CpShape, CpSpace, CpSpaceHash, Edges, EngineSound, Entities, EntityGrid, F, F32, FinishPanel, GameMessages, GameScene, GameSettings, GhostLabels, Ghosts, Infos, Input, Layers, Level, Limits, Listeners, LocalRecords, LuaBox, LuaClosure, LuaCompiler, LuaError, LuaFrame, LuaFunction, LuaGameApi, LuaLexer, LuaNativeFunction, LuaParser, LuaProto, LuaRandom, LuaSite, LuaStdlib, LuaTable, LuaTableEntry, LuaUserdata, LuaVM, LuaValue, Math2D, Moto, NotSoRandom, OdeBody, OdeContact, OdeHinge, OdeJoint, OdeRow, OdeWorld, OfficialGhost, OfficialReplay, ParticleSources, Physics, PhysicsBlocks, PhysicsBlocksBSP, PhysicsDrawingService, PngDecoder, Replacements, ReplayBikePhysics, ReplayPlayer, ReplayReader, ReplayRecorder, ReplayWriter, Rider, SDynamicObject, SDynamicRotation, SDynamicSelfRotation, SDynamicTranslation, SPhysicBlockMove, SPhysicBlockSelfRotation, SPhysicBlockTranslation, Script, ScriptArrow, Sky, SomersaultCounter, Sounds, SpriteAnimations, TexturedQuad, Theme, TimePanel, TouchControls, Zones, bind_delete_params_buttons, bind_normal_button, cpBBNew, cpBBintersects, cpCollideShapes, cpContactNew, cpMomentForCircle, cpMomentForPoly, cp_circle2circle, cp_circle2circle_query, cp_circle2poly, cp_circle2segment, cp_contact_hash, cp_find_msa, cp_find_points_behind_seg, cp_find_verts, cp_float_to_int, cp_next_prime, cp_poly2poly, cp_seg2poly, cp_seg_value_on_axis, cpfmax, cpfmin, cpv, cpvadd, cpvcross, cpvdot, cpvforangle, cpvlength, cpvlengthsq, cpvmult, cpvneg, cpvnormalize, cpvperp, cpvrotate, cpvsub, cpvunrotate, cpvzero, create_form_with_url_params, display_constants, override_constants_by_url_params,
     indexOf = [].indexOf,
     hasProp = {}.hasOwnProperty;
 
@@ -8589,19 +8589,19 @@
       }
 
       load_assets() {
-        var j1, len1, len2, name, q, ref1, ref2, results1, sky_filename;
-        ref1 = this.sky_filenames.concat(this.drifted_sky_filenames);
-        // static/animated files for both skies
+        var j1, len1, len2, name, q, ref1, ref2, results1;
+        ref1 = this.sky_filenames;
+        // (opaque: Assets#sky_texture)
         for (q = 0, len1 = ref1.length; q < len1; q++) {
-          sky_filename = ref1[q];
-          this.assets.textures.push(sky_filename);
+          name = ref1[q];
+          // static/animated files for both skies
+          this.assets.skies.push(name);
         }
-        ref2 = this.sky_filenames;
-        // (see opaque_texture)
+        ref2 = this.drifted_sky_filenames;
         results1 = [];
         for (j1 = 0, len2 = ref2.length; j1 < len2; j1++) {
           name = ref2[j1];
-          results1.push(this.assets.png_pixels.push(name));
+          results1.push(this.assets.textures.push(name));
         }
         return results1;
       }
@@ -8625,7 +8625,7 @@
           results1 = [];
           for (q = 0, len1 = ref1.length; q < len1; q++) {
             name = ref1[q];
-            results1.push(Sky.opaque_texture(this.assets.get_url(name), this.assets.file_pixels[name]));
+            results1.push(this.assets.sky_texture(name));
           }
           return results1;
         }).call(this);
@@ -8649,41 +8649,8 @@
         return this.level.stage.addChildAt(this.sprite, 0); // Fixed on the root level of stage (not influenced by scale/translation)
       }
 
-      static opaque_texture(url, file_pixels) {
-        var base1;
-        return (base1 = Sky.opaque_textures)[url] != null ? base1[url] : base1[url] = (function() {
-          var canvas, context, i, image, opaque, pixels, q, ref1, texture;
-          texture = PIXI.Texture.from(url);
-          canvas = document.createElement('canvas');
-          canvas.width = texture.source.pixelWidth;
-          canvas.height = texture.source.pixelHeight;
-          context = canvas.getContext('2d', {
-            willReadFrequently: true
-          });
-          if (file_pixels && file_pixels.width === canvas.width && file_pixels.height === canvas.height) {
-            image = new ImageData(new Uint8ClampedArray(file_pixels.data), canvas.width, canvas.height);
-          } else {
-            context.drawImage(texture.source.resource, 0, 0);
-            image = context.getImageData(0, 0, canvas.width, canvas.height);
-          }
-          pixels = image.data;
-          opaque = true;
-          for (i = q = 3, ref1 = pixels.length; q < ref1; i = q += 4) {
-            if (!(pixels[i] !== 255)) {
-              continue;
-            }
-            pixels[i] = 255;
-            opaque = false;
-          }
-          if (opaque) {
-            return texture;
-          }
-          context.putImageData(image, 0, 0); // (opaque: the colors are kept as they are)
-          return PIXI.Texture.from(canvas);
-        })();
-      }
-
-      // Second tiling texture drifting over the sky (moving clouds / atmosphere).
+      
+        // Second tiling texture drifting over the sky (moving clouds / atmosphere).
       init_drifting_sky() {
         var name, textures;
         textures = (function() {
@@ -8847,16 +8814,6 @@
     Sky.SKY_WIND = 25; // seconds — base sky
 
     Sky.DRIFT_WIND = 15; // seconds — drift layer
-
-    
-    // X-Moto draws the sky without blending (BLEND_MODE_NONE, _RenderSky): the
-    // alpha of its image is ignored (blue_shadow: 31% opaque), the colors under
-    // the transparent pixels are shown (the white paper of Notebook). The image
-    // itself if it is opaque, else an opaque copy (made once) with the colors of
-    // the file (PngPixels), else with the ones the browser reads (premultiplied:
-    // black under an alpha of 0). A semi-transparent sky would pile up on the
-    // previous frames (the canvas is not cleared)
-    Sky.opaque_textures = {}; // url => texture
 
     return Sky;
 
@@ -23577,8 +23534,8 @@
         this.moto = []; // moto list
         this.misc = []; // other textures (arrow of the scripts)
         this.fonts = []; // fonts (time panel)
-        this.png_pixels = []; // textures whose pixels are read from the file too (the sky, PngPixels)
-        this.file_pixels = {}; // name => { width, height, data } or null
+        this.skies = []; // textures of the sky (sky_texture)
+        this.sky_pixels = {}; // name => the pixels of its file (PngDecoder) or null
         this.resources = {};
       }
 
@@ -23587,7 +23544,7 @@
       }
 
       load(callback) {
-        var item, items, j1, l1, len1, len2, len3, len4, len5, len6, len7, n1, name, o1, png_names, png_pixels, q, q1, ref1, ref2, ref3, ref4, ref5, ref6, ref7, seen, u1, urls;
+        var decoded, item, items, j1, l1, len1, len2, len3, len4, len5, len6, len7, len8, n1, name, o1, pngs, q, q1, ref1, ref2, ref3, ref4, ref5, ref6, ref7, ref8, seen, u1, urls, z1;
         items = [];
         ref1 = this.textures;
         for (q = 0, len1 = ref1.length; q < len1; q++) {
@@ -23597,49 +23554,57 @@
             src: `${this.data_path}/Textures/Textures/${item}`
           });
         }
-        ref2 = this.anims;
+        ref2 = this.skies;
         for (j1 = 0, len2 = ref2.length; j1 < len2; j1++) {
           item = ref2[j1];
+          items.push({
+            id: item,
+            src: `${this.data_path}/Textures/Textures/${item}`
+          });
+        }
+        ref3 = this.anims;
+        for (l1 = 0, len3 = ref3.length; l1 < len3; l1++) {
+          item = ref3[l1];
           items.push({
             id: item,
             src: `${this.data_path}/Textures/Anims/${item}`
           });
         }
-        ref3 = this.effects;
-        for (l1 = 0, len3 = ref3.length; l1 < len3; l1++) {
-          item = ref3[l1];
+        ref4 = this.effects;
+        for (n1 = 0, len4 = ref4.length; n1 < len4; n1++) {
+          item = ref4[n1];
           items.push({
             id: item,
             src: `${this.data_path}/Textures/Effects/${item}`
           });
         }
-        ref4 = this.sounds;
-        for (n1 = 0, len4 = ref4.length; n1 < len4; n1++) {
-          item = ref4[n1];
+        ref5 = this.sounds;
+        for (o1 = 0, len5 = ref5.length; o1 < len5; o1++) {
+          item = ref5[o1];
           items.push({
             id: item,
             src: `${this.data_path}/Textures/Sounds/${item}`
           });
         }
-        ref5 = this.moto;
-        for (o1 = 0, len5 = ref5.length; o1 < len5; o1++) {
-          item = ref5[o1];
+        ref6 = this.moto;
+        for (q1 = 0, len6 = ref6.length; q1 < len6; q1++) {
+          item = ref6[q1];
           items.push({
             id: item,
             src: `${this.data_path}/Textures/Riders/${item}`
           });
         }
-        ref6 = this.misc;
-        for (q1 = 0, len6 = ref6.length; q1 < len6; q1++) {
-          item = ref6[q1];
+        ref7 = this.misc;
+        for (u1 = 0, len7 = ref7.length; u1 < len7; u1++) {
+          item = ref7[u1];
           items.push({
             id: item,
             src: `${this.data_path}/Textures/Misc/${item}`
           });
         }
-        ref7 = this.fonts;
-        for (u1 = 0, len7 = ref7.length; u1 < len7; u1++) {
-          item = ref7[u1];
+        ref8 = this.fonts;
+        for (z1 = 0, len8 = ref8.length; z1 < len8; z1++) {
+          item = ref8[z1];
           items.push({
             id: item,
             src: `${this.data_path}/Textures/Fonts/${item}`
@@ -23647,11 +23612,11 @@
         }
         seen = {};
         items = (function() {
-          var len8, results1, z1;
+          var j2, len9, results1;
 // (the first of each id)
           results1 = [];
-          for (z1 = 0, len8 = items.length; z1 < len8; z1++) {
-            item = items[z1];
+          for (j2 = 0, len9 = items.length; j2 < len9; j2++) {
+            item = items[j2];
             if (!seen[item.id] && (seen[item.id] = true)) {
               results1.push(item);
             }
@@ -23659,46 +23624,46 @@
           return results1;
         })();
         urls = (function() {
-          var len8, results1, z1;
+          var j2, len9, results1;
           results1 = [];
-          for (z1 = 0, len8 = items.length; z1 < len8; z1++) {
-            item = items[z1];
+          for (j2 = 0, len9 = items.length; j2 < len9; j2++) {
+            item = items[j2];
             results1.push(item.src);
           }
           return results1;
         })();
-        png_names = (function() {
-          var len8, ref8, results1, z1;
-          ref8 = this.png_pixels;
+        pngs = (function() {
+          var j2, len9, ref9, results1;
+          ref9 = this.skies;
           results1 = [];
-          for (z1 = 0, len8 = ref8.length; z1 < len8; z1++) {
-            name = ref8[z1];
+          for (j2 = 0, len9 = ref9.length; j2 < len9; j2++) {
+            name = ref9[j2];
             if (/\.png$/i.test(name)) {
               results1.push(name);
             }
           }
           return results1;
         }).call(this);
-        png_pixels = (function() {
-          var len8, results1, z1;
+        decoded = (function() {
+          var j2, len9, results1;
           results1 = [];
-          for (z1 = 0, len8 = png_names.length; z1 < len8; z1++) {
-            name = png_names[z1];
-            results1.push(PngPixels.load(`${this.data_path}/Textures/Textures/${name}`));
+          for (j2 = 0, len9 = pngs.length; j2 < len9; j2++) {
+            name = pngs[j2];
+            results1.push(PngDecoder.load(`${this.data_path}/Textures/Textures/${name}`));
           }
           return results1;
         }).call(this);
-        return Promise.all([PIXI.Assets.load(urls), Promise.all(png_pixels)]).then(([textures, pixels]) => {
-          var i, j2, len8, len9, z1;
-          for (z1 = 0, len8 = items.length; z1 < len8; z1++) {
-            item = items[z1];
+        return Promise.all([PIXI.Assets.load(urls), Promise.all(decoded)]).then(([textures, pixels]) => {
+          var i, j2, l2, len10, len9;
+          for (j2 = 0, len9 = items.length; j2 < len9; j2++) {
+            item = items[j2];
             this.resources[item.id] = {
               url: item.src
             };
           }
-          for (i = j2 = 0, len9 = png_names.length; j2 < len9; i = ++j2) {
-            name = png_names[i];
-            this.file_pixels[name] = pixels[i];
+          for (i = l2 = 0, len10 = pngs.length; l2 < len10; i = ++l2) {
+            name = pngs[i];
+            this.sky_pixels[name] = pixels[i];
           }
           return callback();
         });
@@ -23720,6 +23685,45 @@
           return PIXI.Texture.from(url);
         }
         return (base1 = Assets.sprite_textures)[url] != null ? base1[url] : base1[url] = Assets.without_transparent_pixels(PIXI.Texture.from(url));
+      }
+
+      sky_texture(name) {
+        var base1, url;
+        url = this.get_url(name);
+        return (base1 = Assets.sky_textures)[url] != null ? base1[url] : base1[url] = Assets.opaque(PIXI.Texture.from(url), this.sky_pixels[name]);
+      }
+
+      // The image with an alpha of 255 everywhere, the colors of the file (the
+      // pixels read by PngDecoder), else the ones the browser read (black under
+      // an alpha of 0). The texture itself if it is opaque.
+      static opaque(texture, file_pixels) {
+        var canvas, context, height, i, image, opaque, pixels, q, ref1, width;
+        width = texture.source.pixelWidth;
+        height = texture.source.pixelHeight;
+        canvas = Assets.canvas(width, height);
+        context = canvas.getContext('2d', {
+          willReadFrequently: true
+        });
+        if (file_pixels && file_pixels.width === width && file_pixels.height === height) {
+          image = new ImageData(new Uint8ClampedArray(file_pixels.data), width, height);
+        } else {
+          context.drawImage(texture.source.resource, 0, 0);
+          image = context.getImageData(0, 0, width, height);
+        }
+        pixels = image.data;
+        opaque = true;
+        for (i = q = 3, ref1 = pixels.length; q < ref1; i = q += 4) {
+          if (!(pixels[i] !== 255)) {
+            continue;
+          }
+          pixels[i] = 255;
+          opaque = false;
+        }
+        if (opaque) {
+          return texture;
+        }
+        context.putImageData(image, 0, 0); // (opaque: the colors are kept as they are)
+        return PIXI.Texture.from(canvas);
       }
 
       // The image without its pixels under 50% of opacity (alpha < 128), the
@@ -23772,6 +23776,13 @@
     // additive sprites. PixiJS has no alpha test: a copy of the image without
     // these pixels, made once.
     Assets.sprite_textures = {}; // url => texture (kept from a level to the next)
+
+    // The texture of a sky, as X-Moto draws it: without blending (_RenderSky:
+    // BLEND_MODE_NONE), its alpha is ignored and the colors under its
+    // transparent pixels are shown (the white paper of Notebook). The image
+    // itself if it is opaque, else an opaque copy, made once (a semi-transparent
+    // sky would pile up on the previous frames: the canvas isn't cleared).
+    Assets.sky_textures = {}; // url => texture (kept from a level to the next)
 
     return Assets;
 
@@ -24351,15 +24362,13 @@
 
   };
 
-  // The pixels of a PNG image as written in the file, the colors under the
-  // transparent pixels too: a browser multiplies the colors by their alpha when
-  // it reads an image (the color under an alpha of 0 is lost). X-Moto draws the
-  // sky without blending (BLEND_MODE_NONE): it shows these colors (the white
-  // paper of Notebook_534.png is transparent). See Sky.opaque_texture.
-
+  // Decodes a PNG file into its pixels as written in the file. The browser
+  // multiplies the colors by their alpha when it reads an image: the color of a
+  // transparent pixel is lost (black). X-Moto shows it in the sky
+  // (Assets#sky_texture: the white paper of Notebook_534.png is transparent).
   // 8-bit RGB or RGBA, not interlaced (the transparent skies of the theme), else
-  // null: the image is then read by the browser.
-  PngPixels = class PngPixels {
+  // null: the image read by the browser is used.
+  PngDecoder = class PngDecoder {
     // A promise of { width, height, data } (data: RGBA, 4 bytes a pixel), or of null
     static load(url) {
       return fetch(url).then(function(response) {

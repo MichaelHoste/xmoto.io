@@ -92,8 +92,8 @@ original X-Moto (sources: github.com/xmoto/xmoto).
   X-Moto's; the particles use the originals). It hides the faint square of
   `checkball_235_01` to `04` and some sprites (Nenufart).
 - The sky is opaque, like X-Moto draws it (`BLEND_MODE_NONE`): an opaque
-  copy of a semi-transparent sky image (`Sky.opaque_texture`), with the
-  colors of the file under the transparent pixels (`PngPixels`: the browser
+  copy of a semi-transparent sky image (`Assets#sky_texture`), with the
+  colors of the file under the transparent pixels (`PngDecoder`: the browser
   loses them; the white paper of Notebook). Else it would pile up on the
   previous frames (the canvas isn't cleared). X-Moto stretches the sky on the
   screen (`_RenderSky`: a tall window stretches it); ours, at any size, is

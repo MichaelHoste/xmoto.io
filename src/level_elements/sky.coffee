@@ -94,9 +94,8 @@ class Sky
 
   load_assets: ->
     # static/animated files for both skies
-    for sky_filename in @sky_filenames.concat(@drifted_sky_filenames)
-      @assets.textures.push(sky_filename)
-    @assets.png_pixels.push(name) for name in @sky_filenames # (see opaque_texture)
+    @assets.skies.push(name)    for name in @sky_filenames         # (opaque: Assets#sky_texture)
+    @assets.textures.push(name) for name in @drifted_sky_filenames
 
   init: ->
     @init_graphics()
@@ -106,7 +105,7 @@ class Sky
     @init_drifting_sky() if @drifted
 
   init_sky: ->
-    textures = (Sky.opaque_texture(@assets.get_url(name), @assets.file_pixels[name]) for name in @sky_filenames)
+    textures = (@assets.sky_texture(name) for name in @sky_filenames)
     @sprite  = new PIXI.TilingSprite({ texture: textures[0], width: @options.width, height: @options.height })
 
     if @sky_frames_count
@@ -126,38 +125,6 @@ class Sky
     @sprite.tint = (@color.r << 16) + (@color.g << 8) + @color.b
 
     @level.stage.addChildAt(@sprite, 0) # Fixed on the root level of stage (not influenced by scale/translation)
-
-  # X-Moto draws the sky without blending (BLEND_MODE_NONE, _RenderSky): the
-  # alpha of its image is ignored (blue_shadow: 31% opaque), the colors under
-  # the transparent pixels are shown (the white paper of Notebook). The image
-  # itself if it is opaque, else an opaque copy (made once) with the colors of
-  # the file (PngPixels), else with the ones the browser reads (premultiplied:
-  # black under an alpha of 0). A semi-transparent sky would pile up on the
-  # previous frames (the canvas is not cleared)
-  @opaque_textures: {} # url => texture
-
-  @opaque_texture: (url, file_pixels) ->
-    Sky.opaque_textures[url] ?= do ->
-      texture       = PIXI.Texture.from(url)
-      canvas        = document.createElement('canvas')
-      canvas.width  = texture.source.pixelWidth
-      canvas.height = texture.source.pixelHeight
-      context       = canvas.getContext('2d', { willReadFrequently: true })
-
-      if file_pixels && file_pixels.width == canvas.width && file_pixels.height == canvas.height
-        image = new ImageData(new Uint8ClampedArray(file_pixels.data), canvas.width, canvas.height)
-      else
-        context.drawImage(texture.source.resource, 0, 0)
-        image = context.getImageData(0, 0, canvas.width, canvas.height)
-
-      pixels = image.data
-      opaque = true
-      for i in [3...pixels.length] by 4 when pixels[i] != 255
-        pixels[i] = 255
-        opaque    = false
-      return texture if opaque
-      context.putImageData(image, 0, 0) # (opaque: the colors are kept as they are)
-      PIXI.Texture.from(canvas)
 
   # Second tiling texture drifting over the sky (moving clouds / atmosphere).
   init_drifting_sky: ->

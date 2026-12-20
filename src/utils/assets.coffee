@@ -14,9 +14,9 @@ class Assets
     @moto     = [] # moto list
     @misc     = [] # other textures (arrow of the scripts)
     @fonts    = [] # fonts (time panel)
+    @skies    = [] # textures of the sky (sky_texture)
 
-    @png_pixels  = [] # textures whose pixels are read from the file too (the sky, PngPixels)
-    @file_pixels = {} # name => { width, height, data } or null
+    @sky_pixels = {} # name => the pixels of its file (PngDecoder) or null
 
     @resources = {}
 
@@ -26,6 +26,11 @@ class Assets
   load: (callback) ->
     items = []
     for item in @textures
+      items.push(
+        id:  item
+        src: "#{@data_path}/Textures/Textures/#{item}"
+      )
+    for item in @skies
       items.push(
         id:  item
         src: "#{@data_path}/Textures/Textures/#{item}"
@@ -65,14 +70,14 @@ class Assets
     items = (item for item in items when !seen[item.id] && (seen[item.id] = true)) # (the first of each id)
     urls  = (item.src for item in items)
 
-    png_names  = (name for name in @png_pixels when /\.png$/i.test(name))
-    png_pixels = (PngPixels.load("#{@data_path}/Textures/Textures/#{name}") for name in png_names)
+    pngs    = (name for name in @skies when /\.png$/i.test(name))
+    decoded = (PngDecoder.load("#{@data_path}/Textures/Textures/#{name}") for name in pngs)
 
-    Promise.all([PIXI.Assets.load(urls), Promise.all(png_pixels)]).then(([textures, pixels]) =>
+    Promise.all([PIXI.Assets.load(urls), Promise.all(decoded)]).then(([textures, pixels]) =>
       for item in items
         @resources[item.id] = { url: item.src }
-      for name, i in png_names
-        @file_pixels[name] = pixels[i]
+      for name, i in pngs
+        @sky_pixels[name] = pixels[i]
 
       callback()
     )
@@ -95,6 +100,42 @@ class Assets
     url = @get_url(name)
     return PIXI.Texture.from(url) if blendmode == 'add'
     Assets.sprite_textures[url] ?= Assets.without_transparent_pixels(PIXI.Texture.from(url))
+
+  # The texture of a sky, as X-Moto draws it: without blending (_RenderSky:
+  # BLEND_MODE_NONE), its alpha is ignored and the colors under its
+  # transparent pixels are shown (the white paper of Notebook). The image
+  # itself if it is opaque, else an opaque copy, made once (a semi-transparent
+  # sky would pile up on the previous frames: the canvas isn't cleared).
+  @sky_textures: {} # url => texture (kept from a level to the next)
+
+  sky_texture: (name) ->
+    url = @get_url(name)
+    Assets.sky_textures[url] ?= Assets.opaque(PIXI.Texture.from(url), @sky_pixels[name])
+
+  # The image with an alpha of 255 everywhere, the colors of the file (the
+  # pixels read by PngDecoder), else the ones the browser read (black under
+  # an alpha of 0). The texture itself if it is opaque.
+  @opaque: (texture, file_pixels) ->
+    width   = texture.source.pixelWidth
+    height  = texture.source.pixelHeight
+    canvas  = Assets.canvas(width, height)
+    context = canvas.getContext('2d', { willReadFrequently: true })
+
+    if file_pixels && file_pixels.width == width && file_pixels.height == height
+      image = new ImageData(new Uint8ClampedArray(file_pixels.data), width, height)
+    else
+      context.drawImage(texture.source.resource, 0, 0)
+      image = context.getImageData(0, 0, width, height)
+
+    pixels = image.data
+    opaque = true
+    for i in [3...pixels.length] by 4 when pixels[i] != 255
+      pixels[i] = 255
+      opaque    = false
+    return texture if opaque
+
+    context.putImageData(image, 0, 0) # (opaque: the colors are kept as they are)
+    PIXI.Texture.from(canvas)
 
   # The image without its pixels under 50% of opacity (alpha < 128), the
   # others unchanged: erased with a mask ("destination-out"). The texture

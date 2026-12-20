@@ -1,12 +1,10 @@
-# The pixels of a PNG image as written in the file, the colors under the
-# transparent pixels too: a browser multiplies the colors by their alpha when
-# it reads an image (the color under an alpha of 0 is lost). X-Moto draws the
-# sky without blending (BLEND_MODE_NONE): it shows these colors (the white
-# paper of Notebook_534.png is transparent). See Sky.opaque_texture.
-#
+# Decodes a PNG file into its pixels as written in the file. The browser
+# multiplies the colors by their alpha when it reads an image: the color of a
+# transparent pixel is lost (black). X-Moto shows it in the sky
+# (Assets#sky_texture: the white paper of Notebook_534.png is transparent).
 # 8-bit RGB or RGBA, not interlaced (the transparent skies of the theme), else
-# null: the image is then read by the browser.
-class PngPixels
+# null: the image read by the browser is used.
+class PngDecoder
 
   # A promise of { width, height, data } (data: RGBA, 4 bytes a pixel), or of null
   @load: (url) ->
