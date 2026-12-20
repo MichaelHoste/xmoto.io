@@ -169,7 +169,7 @@ class Edges
         indices:   polygon.indices
       })
 
-      texture = PIXI.Texture.from(@assets.get_url(polygon.theme.file))
+      texture = @assets.texture(polygon.theme.file, { mipmaps: false }) # (EdgeEffectSprite: FM_LINEAR)
       texture.source.addressMode = 'repeat'
 
       polygon.graphics       = new PIXI.Mesh({ geometry: geometry, texture: texture })

@@ -264,7 +264,7 @@ class Moto
     container = @level.layers.static_level
     textures  = {}
     for part, names of Constants.textures
-      textures[part] = PIXI.Texture.from(@assets.get_url(@assets.theme.biker_file(if @ghost then names.ghost else names.player)))
+      textures[part] = @assets.texture(@assets.theme.biker_file(if @ghost then names.ghost else names.player), { mipmaps: false }) # (GameRenderer::_RenderBike: FM_LINEAR)
 
     # from back to front, like GameRenderer::_RenderBike
     @front_wheel_quad = new TexturedQuad(textures.wheel, container, 'front_wheel')

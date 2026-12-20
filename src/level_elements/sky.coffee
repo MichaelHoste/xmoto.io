@@ -126,7 +126,7 @@ class Sky
 
   # Second tiling texture drifting over the sky (moving clouds / atmosphere).
   init_drifting_sky: ->
-    textures      = (PIXI.Texture.from(@assets.get_url(name)) for name in @drifted_sky_filenames)
+    textures      = (@assets.texture(name) for name in @drifted_sky_filenames)
     @drift_sprite = new PIXI.TilingSprite({ texture: textures[0], width: @options.width, height: @options.height })
 
     if @drifted_sky_frames_count

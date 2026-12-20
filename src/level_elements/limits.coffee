@@ -64,7 +64,7 @@ class Limits
     @init_culling_debug()
 
   init_graphics: ->
-    @textures = (PIXI.Texture.from(@assets.get_url(name)) for name in @texture_names)
+    @textures = (@assets.texture(name) for name in @texture_names)
     texture.source.addressMode = 'repeat' for texture in @textures
 
     if @frames_count

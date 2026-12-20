@@ -4731,7 +4731,7 @@
             results2 = [];
             for (j1 = 0, len2 = ref2.length; j1 < len2; j1++) {
               name = ref2[j1];
-              results2.push(PIXI.Texture.from(this.assets.get_url(name)));
+              results2.push(this.assets.texture(name));
             }
             return results2;
           }).call(this);
@@ -4742,7 +4742,7 @@
             texture.source.addressMode = 'repeat';
           }
         } else {
-          block.texture = PIXI.Texture.from(this.assets.get_url(block.texture_name));
+          block.texture = this.assets.texture(block.texture_name);
           block.texture.source.addressMode = 'repeat';
         }
         block.graphics = this.build_mesh(block);
@@ -5358,7 +5358,9 @@
           uvs: polygon.uvs,
           indices: polygon.indices
         });
-        texture = PIXI.Texture.from(this.assets.get_url(polygon.theme.file));
+        texture = this.assets.texture(polygon.theme.file, {
+          mipmaps: false // (EdgeEffectSprite: FM_LINEAR)
+        });
         texture.source.addressMode = 'repeat';
         polygon.graphics = new PIXI.Mesh({
           geometry: geometry,
@@ -6334,7 +6336,7 @@
         results1 = [];
         for (q = 0, len1 = ref1.length; q < len1; q++) {
           name = ref1[q];
-          results1.push(PIXI.Texture.from(this.assets.get_url(name)));
+          results1.push(this.assets.texture(name));
         }
         return results1;
       }).call(this);
@@ -6643,7 +6645,7 @@
         this.textures = {};
         for (group in EFFECT_FILES) {
           file = EFFECT_FILES[group];
-          this.textures[group] = PIXI.Texture.from(this.assets.get_url(file));
+          this.textures[group] = this.assets.texture(file);
         }
         this.textures.sparkle = this.textures.fire;
         this.star_textures = (function() {
@@ -6652,7 +6654,7 @@
           results1 = [];
           for (q = 0, len1 = ref1.length; q < len1; q++) {
             file = ref1[q];
-            results1.push(PIXI.Texture.from(this.assets.get_url(file)));
+            results1.push(this.assets.texture(file));
           }
           return results1;
         }).call(this);
@@ -8699,7 +8701,7 @@
           results1 = [];
           for (q = 0, len1 = ref1.length; q < len1; q++) {
             name = ref1[q];
-            results1.push(PIXI.Texture.from(this.assets.get_url(name)));
+            results1.push(this.assets.texture(name));
           }
           return results1;
         }).call(this);
@@ -17478,8 +17480,11 @@
       ref1 = Constants.textures;
       for (part in ref1) {
         names = ref1[part];
-        textures[part] = PIXI.Texture.from(this.assets.get_url(this.assets.theme.biker_file(this.ghost ? names.ghost : names.player)));
+        textures[part] = this.assets.texture(this.assets.theme.biker_file(this.ghost ? names.ghost : names.player), {
+          mipmaps: false // (GameRenderer::_RenderBike: FM_LINEAR)
+        });
       }
+      
       // from back to front, like GameRenderer::_RenderBike
       this.front_wheel_quad = new TexturedQuad(textures.wheel, container, 'front_wheel');
       this.rear_wheel_quad = new TexturedQuad(textures.wheel, container, 'rear_wheel');
@@ -21142,7 +21147,7 @@
       render() {
         var camera, corner, cx, cy, options, ratio, texture;
         if (!this.quad) {
-          texture = PIXI.Texture.from(this.level.assets.get_url('Arrow.png'));
+          texture = this.level.assets.texture('Arrow.png');
           this.quad = new TexturedQuad(texture, this.level.stage, 'script arrow');
         }
         this.quad.set_visible(this.mode !== 0);
@@ -23686,19 +23691,28 @@
         return this.resources[name].url;
       }
 
+      // The texture of an image, with mipmaps like in X-Moto (FM_MIPMAP): smaller
+      // copies of the image, used when it's drawn smaller than its file (else thin
+      // lines and dots come out as streaks). { mipmaps: false } for the bike, the
+      // rider and the edges, that X-Moto draws without (FM_LINEAR).
+      texture(name, options = {}) {
+        var ref1, texture;
+        texture = PIXI.Texture.from(this.get_url(name));
+        texture.source.autoGenerateMipmaps = (ref1 = options.mipmaps) != null ? ref1 : true;
+        return texture;
+      }
+
       sprite_texture(name, blendmode) {
-        var base1, url;
-        url = this.get_url(name);
+        var base1, name2;
         if (blendmode === 'add') {
-          return PIXI.Texture.from(url);
+          return this.texture(name);
         }
-        return (base1 = Assets.sprite_textures)[url] != null ? base1[url] : base1[url] = Assets.without_transparent_pixels(PIXI.Texture.from(url));
+        return (base1 = Assets.sprite_textures)[name2 = this.get_url(name)] != null ? base1[name2] : base1[name2] = Assets.without_transparent_pixels(this.texture(name));
       }
 
       sky_texture(name) {
-        var base1, url;
-        url = this.get_url(name);
-        return (base1 = Assets.sky_textures)[url] != null ? base1[url] : base1[url] = Assets.opaque(PIXI.Texture.from(url), this.sky_pixels[name]);
+        var base1, name2;
+        return (base1 = Assets.sky_textures)[name2 = this.get_url(name)] != null ? base1[name2] : base1[name2] = Assets.opaque(this.texture(name), this.sky_pixels[name]);
       }
 
       // The image with an alpha of 255 everywhere, the colors of the file (the
@@ -23731,7 +23745,7 @@
           return texture;
         }
         context.putImageData(image, 0, 0); // (opaque: the colors are kept as they are)
-        return PIXI.Texture.from(canvas);
+        return Assets.copy(canvas, texture);
       }
 
       // The image without its pixels under 50% of opacity (alpha < 128), the
@@ -23765,7 +23779,15 @@
         mask_canvas.getContext('2d').putImageData(mask, 0, 0);
         context.globalCompositeOperation = 'destination-out';
         context.drawImage(mask_canvas, 0, 0);
-        return PIXI.Texture.from(canvas);
+        return Assets.copy(canvas, texture);
+      }
+
+      // The texture of a canvas, with the mipmaps of the texture it copies
+      static copy(canvas, texture) {
+        var copy;
+        copy = PIXI.Texture.from(canvas);
+        copy.source.autoGenerateMipmaps = texture.source.autoGenerateMipmaps;
+        return copy;
       }
 
       static canvas(width, height) {

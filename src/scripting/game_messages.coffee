@@ -249,7 +249,7 @@ class ScriptArrow
 
   render: ->
     if !@quad
-      texture = PIXI.Texture.from(@level.assets.get_url('Arrow.png'))
+      texture = @level.assets.texture('Arrow.png')
       @quad   = new TexturedQuad(texture, @level.stage, 'script arrow')
 
     @quad.set_visible(@mode != 0)

@@ -89,6 +89,15 @@ class Assets
   get_url: (name) ->
     @resources[name].url
 
+  # The texture of an image, with mipmaps like in X-Moto (FM_MIPMAP): smaller
+  # copies of the image, used when it's drawn smaller than its file (else thin
+  # lines and dots come out as streaks). { mipmaps: false } for the bike, the
+  # rider and the edges, that X-Moto draws without (FM_LINEAR).
+  texture: (name, options = {}) ->
+    texture = PIXI.Texture.from(@get_url(name))
+    texture.source.autoGenerateMipmaps = options.mipmaps ? true
+    texture
+
   # The texture of a sprite of the level, as X-Moto draws it: with an alpha
   # test (_RenderSprite: glAlphaFunc(GL_GEQUAL, 0.5f)), the pixels under 50% of
   # opacity aren't drawn (the faint square of the checkball), except for the
@@ -97,9 +106,8 @@ class Assets
   @sprite_textures: {} # url => texture (kept from a level to the next)
 
   sprite_texture: (name, blendmode) ->
-    url = @get_url(name)
-    return PIXI.Texture.from(url) if blendmode == 'add'
-    Assets.sprite_textures[url] ?= Assets.without_transparent_pixels(PIXI.Texture.from(url))
+    return @texture(name) if blendmode == 'add'
+    Assets.sprite_textures[@get_url(name)] ?= Assets.without_transparent_pixels(@texture(name))
 
   # The texture of a sky, as X-Moto draws it: without blending (_RenderSky:
   # BLEND_MODE_NONE), its alpha is ignored and the colors under its
@@ -109,8 +117,7 @@ class Assets
   @sky_textures: {} # url => texture (kept from a level to the next)
 
   sky_texture: (name) ->
-    url = @get_url(name)
-    Assets.sky_textures[url] ?= Assets.opaque(PIXI.Texture.from(url), @sky_pixels[name])
+    Assets.sky_textures[@get_url(name)] ?= Assets.opaque(@texture(name), @sky_pixels[name])
 
   # The image with an alpha of 255 everywhere, the colors of the file (the
   # pixels read by PngDecoder), else the ones the browser read (black under
@@ -135,7 +142,7 @@ class Assets
     return texture if opaque
 
     context.putImageData(image, 0, 0) # (opaque: the colors are kept as they are)
-    PIXI.Texture.from(canvas)
+    Assets.copy(canvas, texture)
 
   # The image without its pixels under 50% of opacity (alpha < 128), the
   # others unchanged: erased with a mask ("destination-out"). The texture
@@ -166,7 +173,13 @@ class Assets
     context.globalCompositeOperation = 'destination-out'
     context.drawImage(mask_canvas, 0, 0)
 
-    PIXI.Texture.from(canvas)
+    Assets.copy(canvas, texture)
+
+  # The texture of a canvas, with the mipmaps of the texture it copies
+  @copy: (canvas, texture) ->
+    copy = PIXI.Texture.from(canvas)
+    copy.source.autoGenerateMipmaps = texture.source.autoGenerateMipmaps
+    copy
 
   @canvas: (width, height) ->
     canvas        = document.createElement('canvas')

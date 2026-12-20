@@ -161,10 +161,10 @@ class ParticleSources
 
     @textures = {}
     for group, file of EFFECT_FILES
-      @textures[group] = PIXI.Texture.from(@assets.get_url(file))
+      @textures[group] = @assets.texture(file)
     @textures.sparkle = @textures.fire
 
-    @star_textures = (PIXI.Texture.from(@assets.get_url(file)) for file in @star_files())
+    @star_textures = (@assets.texture(file) for file in @star_files())
     @star_params   = @star_sprite()
     @textures.star = @star_textures[0] || PIXI.Texture.EMPTY
 

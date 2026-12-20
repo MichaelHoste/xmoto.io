@@ -109,11 +109,11 @@ class Blocks
 
       # Load block texture(s)
       if block.frames_count
-        block.textures        = (PIXI.Texture.from(@assets.get_url(name)) for name in block.texture_names)
+        block.textures        = (@assets.texture(name) for name in block.texture_names)
         block.current_frame   = 0
         texture.source.addressMode = 'repeat' for texture in block.textures
       else
-        block.texture = PIXI.Texture.from(@assets.get_url(block.texture_name))
+        block.texture = @assets.texture(block.texture_name)
         block.texture.source.addressMode = 'repeat'
 
       block.graphics       = @build_mesh(block)
