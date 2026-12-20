@@ -494,6 +494,8 @@
 
     SHADE_ALPHA = 150 / 255; // dark screen after death
 
+    Camera.ZOOM_DEFAULT = ZOOM_DEFAULT; // (Sky#xmoto_screen)
+
     SHADE_TIME = 0.3; // seconds
 
     return Camera;
@@ -8701,54 +8703,65 @@
         }
       }
 
-      // The sprite covers the canvas, with 1/zoom tiles across its width
-      // (GameRenderer::_RenderSky: the texture is mapped on the screen, whatever
-      // its size): the sky doesn't change when the canvas does (fullscreen, zoom
-      // of the browser in fullscreen)
+      // GameRenderer::_RenderSky stretches the texture on the screen: 1/zoom tiles
+      // across its width and down its height, the tiles take the proportions of
+      // the screen (a tall window stretches the sky). Here, whatever the size of
+      // our screen, the sky of X-Moto on its default screen, 4:3 (800x600, where
+      // the levels were made): a screen of X-Moto with our scale (its scale is
+      // ZOOM_DEFAULT x height / 2 pixels per meter: 600px high at 72), centered
+      // like ours on the camera, and its sky around it
+      xmoto_screen() {
+        var height, width;
+        height = Constants.default_scale.x * 2 / Camera.ZOOM_DEFAULT; // (fullscreen: bigger)
+        width = height * 4 / 3;
+        return {
+          x: (this.options.width - width) / 2,
+          y: (this.options.height - height) / 2,
+          width: width,
+          height: height
+        };
+      }
+
+      // Its tiles: zoom x the size of that screen
       fit(sprite, zoom) {
-        var tile_scale;
-        if (sprite.fitted_width === this.options.width && sprite.height === this.options.height) {
+        var scale, screen;
+        scale = Constants.default_scale.x;
+        if (sprite.fitted_width === this.options.width && sprite.fitted_height === this.options.height && sprite.fitted_scale === scale) {
           return;
         }
         sprite.width = this.options.width;
         sprite.height = this.options.height;
         sprite.fitted_width = this.options.width;
-        tile_scale = zoom * this.options.width / sprite.texture.width;
-        sprite.tileScale.x = tile_scale;
-        return sprite.tileScale.y = tile_scale;
+        sprite.fitted_height = this.options.height;
+        sprite.fitted_scale = scale;
+        screen = this.xmoto_screen();
+        sprite.tileScale.x = zoom * screen.width / sprite.texture.width;
+        return sprite.tileScale.y = zoom * screen.height / sprite.texture.height;
+      }
+
+      // The texture coordinates at the top left corner of that screen, in tiles
+      // (_RenderSky: camX * offset + drift, -camY * offset; the drift: a tile
+      // every wind_seconds), in pixels of our screen
+      place(sprite, wind_seconds) {
+        var drift, screen, target;
+        screen = this.xmoto_screen();
+        target = this.level.camera.target();
+        drift = wind_seconds ? this.level.time / 1000.0 / wind_seconds : 0;
+        sprite.tilePosition.x = screen.x - (target.x * this.offset + drift) * sprite.tileScale.x * sprite.texture.width;
+        return sprite.tilePosition.y = screen.y + (target.y * this.offset) * sprite.tileScale.y * sprite.texture.height;
       }
 
       update_sky() {
-        var parallax, target, tile_px, wind;
         this.fit(this.sprite, this.zoom);
-        target = this.level.camera.target();
-        tile_px = this.sprite.tileScale.x * this.sprite.texture.width; // on-screen size of one texture tile
-        parallax = this.offset * tile_px * Sky.FOV_COMPENSATION; // camera parallax factor
-        
-        // Only skies that are drifted get the constant "wind". Classic skies just track the camera.
-        if (this.drifted) {
-          wind = this.level.time / 1000.0 * tile_px / Sky.SKY_WIND;
-        } else {
-          wind = 0;
-        }
-        this.sprite.tilePosition.x = -target.x * parallax - wind; // camera position + parallax + wind (right → left)
-        this.sprite.tilePosition.y = target.y * parallax; // camera position + parallax
+        this.place(this.sprite, this.drifted ? Sky.SKY_WIND : 0); // (only the drifted skies have the wind)
         if (this.sprite.frames_count) {
           return this.update_animation(this.sprite);
         }
       }
 
       update_drifting_sky() {
-        var parallax, target, tile_px, wind;
         this.fit(this.drift_sprite, this.drift_zoom);
-        target = this.level.camera.target();
-        tile_px = this.drift_sprite.tileScale.x * this.drift_sprite.texture.width; // on-screen size of one texture tile
-        parallax = this.offset * tile_px * Sky.FOV_COMPENSATION; // camera parallax factor
-        
-        // Drifted skies always have the wind
-        wind = this.level.time / 1000.0 * tile_px / Sky.DRIFT_WIND;
-        this.drift_sprite.tilePosition.x = -target.x * parallax - wind; // camera position + parallax + wind (right → left)
-        this.drift_sprite.tilePosition.y = target.y * parallax; // camera position + parallax
+        this.place(this.drift_sprite, Sky.DRIFT_WIND);
         if (this.drift_sprite.frames_count) {
           return this.update_animation(this.drift_sprite);
         }
@@ -8799,10 +8812,6 @@
     Sky.SKY_WIND = 25; // seconds — base sky
 
     Sky.DRIFT_WIND = 15; // seconds — drift layer
-
-    
-    // Should we remove this? To compensate camera zoom but we don't use it anymore
-    Sky.FOV_COMPENSATION = 0.5;
 
     
     // X-Moto draws the sky without blending (BLEND_MODE_NONE, _RenderSky): the

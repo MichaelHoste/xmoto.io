@@ -95,7 +95,10 @@ original X-Moto (sources: github.com/xmoto/xmoto).
   copy of a semi-transparent sky image (`Sky.opaque_texture`), with the
   colors of the file under the transparent pixels (`PngPixels`: the browser
   loses them; the white paper of Notebook). Else it would pile up on the
-  previous frames (the canvas isn't cleared). Checked with X-Moto 0.6.3.
+  previous frames (the canvas isn't cleared). X-Moto stretches the sky on the
+  screen (`_RenderSky`: a tall window stretches it); ours, at any size, is
+  X-Moto's sky on a 4:3 screen (800x600 at our scale) centered on the camera
+  (`Sky#xmoto_screen`). Checked with X-Moto 0.6.3.
 - A checkpoint is drawn with `Checkpoint_0`, then `Checkpoint_1` (animated)
   once it's the checkpoint of the player (`Renderer::_GetSpriteDetails`); no
   theme replacement for them.

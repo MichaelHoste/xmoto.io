@@ -20,6 +20,8 @@ class Camera
   SPEED_ZOOM_IN      = 15.0
   ZOOM_DELAY         = 1000 # ms above/below these speeds before zooming
   SHADE_ALPHA        = 150 / 255 # dark screen after death
+
+  @ZOOM_DEFAULT = ZOOM_DEFAULT # (Sky#xmoto_screen)
   SHADE_TIME         = 0.3       # seconds
 
   constructor: (level) ->

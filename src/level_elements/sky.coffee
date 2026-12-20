@@ -5,9 +5,6 @@ class Sky
   @SKY_WIND   = 25 # seconds — base sky
   @DRIFT_WIND = 15 # seconds — drift layer
 
-  # Should we remove this? To compensate camera zoom but we don't use it anymore
-  @FOV_COMPENSATION  = 0.5
-
   constructor: (level) ->
     @level   = level
     @assets  = level.assets
@@ -205,50 +202,49 @@ class Sky
       @update_sky()
       @update_drifting_sky() if @drifted
 
-  # The sprite covers the canvas, with 1/zoom tiles across its width
-  # (GameRenderer::_RenderSky: the texture is mapped on the screen, whatever
-  # its size): the sky doesn't change when the canvas does (fullscreen, zoom
-  # of the browser in fullscreen)
+  # GameRenderer::_RenderSky stretches the texture on the screen: 1/zoom tiles
+  # across its width and down its height, the tiles take the proportions of
+  # the screen (a tall window stretches the sky). Here, whatever the size of
+  # our screen, the sky of X-Moto on its default screen, 4:3 (800x600, where
+  # the levels were made): a screen of X-Moto with our scale (its scale is
+  # ZOOM_DEFAULT x height / 2 pixels per meter: 600px high at 72), centered
+  # like ours on the camera, and its sky around it
+  xmoto_screen: ->
+    height = Constants.default_scale.x * 2 / Camera.ZOOM_DEFAULT # (fullscreen: bigger)
+    width  = height * 4 / 3
+    { x: (@options.width - width) / 2, y: (@options.height - height) / 2, width: width, height: height }
+
+  # Its tiles: zoom x the size of that screen
   fit: (sprite, zoom) ->
-    return if sprite.fitted_width == @options.width && sprite.height == @options.height
-    sprite.width        = @options.width
-    sprite.height       = @options.height
-    sprite.fitted_width = @options.width
-    tile_scale          = zoom * @options.width / sprite.texture.width
-    sprite.tileScale.x  = tile_scale
-    sprite.tileScale.y  = tile_scale
+    scale = Constants.default_scale.x
+    return if sprite.fitted_width == @options.width && sprite.fitted_height == @options.height && sprite.fitted_scale == scale
+    sprite.width         = @options.width
+    sprite.height        = @options.height
+    sprite.fitted_width  = @options.width
+    sprite.fitted_height = @options.height
+    sprite.fitted_scale  = scale
+    screen               = @xmoto_screen()
+    sprite.tileScale.x   = zoom * screen.width  / sprite.texture.width
+    sprite.tileScale.y   = zoom * screen.height / sprite.texture.height
+
+  # The texture coordinates at the top left corner of that screen, in tiles
+  # (_RenderSky: camX * offset + drift, -camY * offset; the drift: a tile
+  # every wind_seconds), in pixels of our screen
+  place: (sprite, wind_seconds) ->
+    screen = @xmoto_screen()
+    target = @level.camera.target()
+    drift  = if wind_seconds then @level.time / 1000.0 / wind_seconds else 0
+    sprite.tilePosition.x = screen.x - (target.x * @offset + drift) * sprite.tileScale.x * sprite.texture.width
+    sprite.tilePosition.y = screen.y + (target.y * @offset)         * sprite.tileScale.y * sprite.texture.height
 
   update_sky: ->
     @fit(@sprite, @zoom)
-
-    target   = @level.camera.target()
-    tile_px  = @sprite.tileScale.x * @sprite.texture.width # on-screen size of one texture tile
-    parallax = @offset * tile_px * Sky.FOV_COMPENSATION    # camera parallax factor
-
-    # Only skies that are drifted get the constant "wind". Classic skies just track the camera.
-    if @drifted
-      wind = @level.time / 1000.0 * tile_px / Sky.SKY_WIND
-    else
-      wind = 0
-
-    @sprite.tilePosition.x = -target.x * parallax - wind # camera position + parallax + wind (right → left)
-    @sprite.tilePosition.y =  target.y * parallax        # camera position + parallax
-
+    @place(@sprite, if @drifted then Sky.SKY_WIND else 0) # (only the drifted skies have the wind)
     @update_animation(@sprite) if @sprite.frames_count
 
   update_drifting_sky: ->
     @fit(@drift_sprite, @drift_zoom)
-
-    target   = @level.camera.target()
-    tile_px  = @drift_sprite.tileScale.x * @drift_sprite.texture.width # on-screen size of one texture tile
-    parallax = @offset * tile_px * Sky.FOV_COMPENSATION                # camera parallax factor
-
-    # Drifted skies always have the wind
-    wind = @level.time / 1000.0 * tile_px / Sky.DRIFT_WIND
-
-    @drift_sprite.tilePosition.x = -target.x * parallax - wind # camera position + parallax + wind (right → left)
-    @drift_sprite.tilePosition.y =  target.y * parallax        # camera position + parallax
-
+    @place(@drift_sprite, Sky.DRIFT_WIND)
     @update_animation(@drift_sprite) if @drift_sprite.frames_count
 
   # Swap an animated sky layer to its current frame (@level.animations)
