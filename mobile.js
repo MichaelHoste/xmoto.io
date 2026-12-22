@@ -7,7 +7,7 @@
 //   (portrait: a phone that doesn't turn, or locked), the game is turned a
 //   quarter (class "mobile-turned"): turning the phone shows it the right
 //   way, the touch controls follow (elementFromPoint). Not before "Tap to
-//   play": the page upright shows the game upright (class "mobile-upright");
+//   play": the page upright shows the game upright;
 // - the browsers only go fullscreen (and lock the landscape, Android) after a
 //   tap: "Tap to play" over the game, the level starts again from there
 //   (a computer: "Click to play", the game fullscreen, show_start);
@@ -22,7 +22,7 @@
   var XMotoMobile = window.XMotoMobile = {
     enabled:   false,
     turned:    false, // the page is upright: the game is turned
-    starting:  true,  // before "Tap to play": the game isn't turned
+    starting:  false, // the start screen is shown: the level is a preview (Level#preview)
     installed: false, // opened from the home screen
     app_fullscreen: false, // (installed, and opened fullscreen)
 
@@ -32,6 +32,7 @@
       var touch = window.matchMedia && matchMedia('(pointer: coarse)').matches && matchMedia('(hover: none)').matches;
       this.enabled = param ? param === 'true' : !!touch;
       if (!this.enabled) return;
+      this.starting = true; // (show_start comes later, the page is laid out now)
 
       var display = function(mode) { return window.matchMedia && matchMedia('(display-mode: ' + mode + ')').matches; };
       this.app_fullscreen = display('fullscreen');
@@ -83,7 +84,6 @@
       if (focused && /^(INPUT|TEXTAREA)$/.test(focused.tagName) && width === this.width) return;
       var turned = height > width && !this.starting;
       var root   = document.documentElement;
-      root.classList.toggle('mobile-upright', height > width && this.starting);
       root.classList.toggle('mobile-turned', turned);
       // (fullscreen: no button to leave it, the back of the phone does; the
       // button only comes back to return to it)
@@ -113,6 +113,7 @@
         '</button>' +
         '<div class="ms-tap">' + (this.enabled ? 'Tap' : 'Click') + ' to play</div>';
       container.appendChild(start);
+      this.starting = true;
       document.documentElement.classList.add('ms-starting'); // (the name of the level waits)
 
       var self = this;
@@ -128,7 +129,7 @@
         start.removeEventListener('click', play);
         document.removeEventListener('keydown', key, true);
         var ready = self.fullscreen(self.enabled ? null : container);
-        if (!document.documentElement.classList.contains('mobile-upright')) return show();
+        if (!self.enabled || window.innerWidth > window.innerHeight) return show();
         // (until the page has its new size; 1.5s at most, if the browser
         // doesn't answer; at once if it can't turn the screen: an iPhone)
         start.classList.add('ms-turning');

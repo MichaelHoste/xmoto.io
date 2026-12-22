@@ -408,18 +408,20 @@ class Level
     return if !width || !height
     @resize(width, height)
 
-    ratio = height / @original_height
-    ratio = Math.min(ratio, width / @original_width) if !@preview()
+    # (a phone held upright, the preview: as high as X-Moto's screen, or the
+    # parallax layers would show their ends)
+    upright = @preview() && height > width
+    ratio   = height / @original_height
+    ratio   = Math.min(ratio, width / @original_width) if !upright
     Constants.default_scale = { x: @original_scale.x * ratio, y: @original_scale.y * ratio }
     @camera.scale.x = Constants.default_scale.x
     @camera.scale.y = Constants.default_scale.y
 
-  # The level is only a preview, behind the start screen of a phone held upright
-  # (mobile.js: played, the game is always in landscape). Too narrow for the
-  # clock, the messages and the ghosts: only the bike, at the center. As high as
-  # X-Moto's screen, or the parallax layers would show their ends
+  # The level is only a preview, behind the start screen (mobile.js): only the
+  # bike, at the center and closer (Camera), without the clock, the messages and
+  # the ghosts
   preview: ->
-    @options.mobile && @options.height > @options.width
+    !!window.XMotoMobile?.starting
 
   exit_fullscreen: ->
     return if !@fullscreen || @options.mobile # (a phone: the whole screen anyway)

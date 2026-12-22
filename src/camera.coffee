@@ -14,6 +14,7 @@ class Camera
   START_GRAVITY      = { x: 0, y: -9.81 } # first position, whatever the script set (Camera::prepareForNewLevel)
   ZOOM_DEFAULT       = 0.24 # height of the screen = 2 / zoom (meters)
   ZOOM_NO_AUTOZOOM   = 0.195
+  PREVIEW_ZOOM       = 1.5  # behind the start screen (Level#preview)
   ROTATION_SPEED     = 1.0  # degrees per frame of X-Moto (50 frames per second)
   ZOOM_FAR           = 0.18
   ZOOM_SPEED         = 0.0004
@@ -211,6 +212,7 @@ class Camera
     @snap = false
 
     zoom     = @zoom * @manual_factor
+    zoom    *= PREVIEW_ZOOM if @level.preview() && @options.width > @options.height # (upright: already close)
     @scale.x = Constants.default_scale.x * zoom / ZOOM_DEFAULT
     @scale.y = Constants.default_scale.y * zoom / ZOOM_DEFAULT
 

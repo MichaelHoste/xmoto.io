@@ -189,13 +189,14 @@ without a mouse (`?mobile=true|false` forces it) gets the class `mobile` on
 upright (`mobile-turned`; the touch zones follow with `elementFromPoint`).
 
 - "Tap to play" first: the browsers only go fullscreen and lock the landscape
-  after a tap. A phone held upright shows the game upright until then
-  (`mobile-upright`; `Level#preview`: closer, only the bike, at the center), and until Android has turned the screen: it turns
-  only once. Tried and rejected: the game turned by the page from the start
-  (it seems to turn twice), no landscape lock (the keyboard of the filter of
-  the levels is sideways), a turn when the list of levels opens.
-  "Click to play" on a computer: the game
-  fullscreen. The sound starts at the end of a tap (`EngineSound.unlock`: a
+  after a tap. A phone held upright shows the game upright until Android has
+  turned the screen: it turns only once. Tried and rejected: the game turned by
+  the page from the start (it seems to turn twice), no landscape lock (the
+  keyboard of the filter of the levels is sideways), a turn when the list of
+  levels opens. "Click to play" on a computer: the game fullscreen. Behind the
+  start screen (one layout for all), the level is a preview (`Level#preview`):
+  closer, only the bike, at the center.
+- The sound starts at the end of a tap (`EngineSound.unlock`: a
   touchstart/pointerdown isn't a gesture for the browser), in the
   AudioContext of pixi-sound. Its buffer is bigger on a phone, or the sound
   crackles (mobile.js: `latencyHint: 0.08` for Chrome, `sampleRate: 44100` for

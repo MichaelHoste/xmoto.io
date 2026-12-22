@@ -9,7 +9,7 @@
     hasProp = {}.hasOwnProperty;
 
   Camera = (function() {
-    var CAMERA_OFFSET_X, CAMERA_OFFSET_Y, HORIZONTAL_OFFSET, MOVE_SPEED, MOVE_SPEED_FAST, ROTATION_SPEED, SHADE_ALPHA, SHADE_TIME, SMOOTHNESS, SPEED_ZOOM_IN, SPEED_ZOOM_OUT, START_GRAVITY, VERTICAL_OFFSET, ZOOM_DEFAULT, ZOOM_DELAY, ZOOM_FAR, ZOOM_NO_AUTOZOOM, ZOOM_SPEED;
+    var CAMERA_OFFSET_X, CAMERA_OFFSET_Y, HORIZONTAL_OFFSET, MOVE_SPEED, MOVE_SPEED_FAST, PREVIEW_ZOOM, ROTATION_SPEED, SHADE_ALPHA, SHADE_TIME, SMOOTHNESS, SPEED_ZOOM_IN, SPEED_ZOOM_OUT, START_GRAVITY, VERTICAL_OFFSET, ZOOM_DEFAULT, ZOOM_DELAY, ZOOM_FAR, ZOOM_NO_AUTOZOOM, ZOOM_SPEED;
 
     class Camera {
       constructor(level) {
@@ -243,6 +243,9 @@
         }
         this.snap = false;
         zoom = this.zoom * this.manual_factor;
+        if (this.level.preview() && this.options.width > this.options.height) { // (upright: already close)
+          zoom *= PREVIEW_ZOOM;
+        }
         this.scale.x = Constants.default_scale.x * zoom / ZOOM_DEFAULT;
         this.scale.y = Constants.default_scale.y * zoom / ZOOM_DEFAULT;
         return this.compute_aabb();
@@ -525,6 +528,8 @@
     ZOOM_DEFAULT = 0.24; // height of the screen = 2 / zoom (meters)
 
     ZOOM_NO_AUTOZOOM = 0.195;
+
+    PREVIEW_ZOOM = 1.5; // behind the start screen (Level#preview)
 
     ROTATION_SPEED = 1.0; // degrees per frame of X-Moto (50 frames per second)
 
@@ -1567,7 +1572,7 @@
     // container, laid out by mobile.js), the scale of the camera in proportion
     // (the same part of the level is seen)
     fit_fullscreen() {
-      var container, height, ratio, width;
+      var container, height, ratio, upright, width;
       container = $(this.options.container)[0];
       width = this.options.mobile ? container.clientWidth : window.innerWidth;
       height = this.options.mobile ? container.clientHeight : window.innerHeight;
@@ -1575,8 +1580,11 @@
         return;
       }
       this.resize(width, height);
+      // (a phone held upright, the preview: as high as X-Moto's screen, or the
+      // parallax layers would show their ends)
+      upright = this.preview() && height > width;
       ratio = height / this.original_height;
-      if (!this.preview()) {
+      if (!upright) {
         ratio = Math.min(ratio, width / this.original_width);
       }
       Constants.default_scale = {
@@ -1587,12 +1595,12 @@
       return this.camera.scale.y = Constants.default_scale.y;
     }
 
-    // The level is only a preview, behind the start screen of a phone held upright
-    // (mobile.js: played, the game is always in landscape). Too narrow for the
-    // clock, the messages and the ghosts: only the bike, at the center. As high as
-    // X-Moto's screen, or the parallax layers would show their ends
+    // The level is only a preview, behind the start screen (mobile.js): only the
+    // bike, at the center and closer (Camera), without the clock, the messages and
+    // the ghosts
     preview() {
-      return this.options.mobile && this.options.height > this.options.width;
+      var ref1;
+      return !!((ref1 = window.XMotoMobile) != null ? ref1.starting : void 0);
     }
 
     exit_fullscreen() {
