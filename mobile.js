@@ -7,7 +7,7 @@
 //   (portrait: a phone that doesn't turn, or locked), the game is turned a
 //   quarter (class "mobile-turned"): turning the phone shows it the right
 //   way, the touch controls follow (elementFromPoint);
-// - the browsers only go fullscreen (and lock the orientation, Android) after a
+// - the browsers only go fullscreen (and lock the landscape, Android) after a
 //   tap: "Tap to play" over the game, the level starts again from there
 //   (a computer: "Click to play", the game fullscreen, show_start);
 // - installed on the home screen (manifest.json, the apple-* tags of
@@ -130,24 +130,15 @@
       if (!this.enabled) document.addEventListener('keydown', key, true);
     },
 
-    // The list of levels opens: the keyboard of its filter follows the screen,
-    // not the game turned by the page. The screen turns to landscape and stays
-    // there (Android, in fullscreen)
-    landscape: function() {
-      if (!this.turned || !(document.fullscreenElement || document.webkitFullscreenElement)) return;
-      if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function() {});
-    },
-
-    // (element: the game on a computer, else the whole page). A phone keeps
-    // the orientation it has (Android): the page upright stays upright, the
-    // game is already turned a quarter. With a landscape lock, the screen would
-    // turn for nothing
+    // (element: the game on a computer, else the whole page, in landscape:
+    // Android turns the screen of a phone held upright. The game, turned by the
+    // page until then, stays in place, but the keyboard of the filter of the
+    // levels follows the screen: it would be sideways without this)
     fullscreen: function(element) {
-      var orientation = this.turned && !this.app_fullscreen ? 'portrait-primary' : 'landscape';
       var root    = element || document.documentElement;
       var request = root.requestFullscreen || root.webkitRequestFullscreen;
       var lock = function() {
-        if (!element && screen.orientation && screen.orientation.lock) return screen.orientation.lock(orientation);
+        if (!element && screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape');
       };
       var in_fullscreen = this.app_fullscreen || !request || document.fullscreenElement || document.webkitFullscreenElement;
       new Promise(function(resolve) {

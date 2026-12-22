@@ -188,11 +188,11 @@ without a mouse (`?mobile=true|false` forces it) gets the class `mobile` on
 `<html>`: the game fills the screen, turned a quarter when the page stays
 upright (`mobile-turned`; the touch zones follow with `elementFromPoint`).
 
-- "Tap to play" first: the browsers only go fullscreen and lock the orientation
-  after a tap (the one the page has: upright, the game is already turned, a
-  landscape lock would turn the screen for nothing). It turns to landscape
-  when the list of levels opens (`XMotoMobile.landscape`), or the keyboard of
-  its filter would be sideways. "Click to play" on a computer: the game
+- "Tap to play" first: the browsers only go fullscreen and lock the landscape
+  after a tap. Android turns the screen of a phone held upright then: tried
+  and rejected, no turn (the keyboard of the filter of the levels is
+  sideways), a turn when the list of levels opens, an upright start screen.
+  "Click to play" on a computer: the game
   fullscreen. The sound starts at the end of a tap (`EngineSound.unlock`: a
   touchstart/pointerdown isn't a gesture for the browser), in the
   AudioContext of pixi-sound. Its buffer is bigger on a phone, or the sound

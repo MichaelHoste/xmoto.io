@@ -362,7 +362,7 @@ class Level
     if Level.fullscreen_element()
       (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)
     else if @options.mobile && window.XMotoMobile
-      XMotoMobile.fullscreen() # (and the orientation again)
+      XMotoMobile.fullscreen() # (and the landscape again)
     else
       element = if @options.mobile then document.documentElement else $(@options.container)[0]
       (element.requestFullscreen || element.webkitRequestFullscreen)?.call(element)
