@@ -149,10 +149,13 @@
           levels_block: document.getElementById('levels-block') // (a phone: at the top right, TouchControls)
         }
         // (a phone: "Tap to play", fullscreen and landscape, the level or the
-        // replay from the start)
-        if(mobile) XMotoMobile.show_start(document.getElementById('xmoto'), function() {
+        // replay from the start; a computer: "Click to play", the game
+        // fullscreen, if the browser can)
+        var can_fullscreen = document.fullscreenEnabled || document.webkitFullscreenEnabled
+        if(mobile || can_fullscreen) XMotoMobile.show_start(document.getElementById('xmoto'), function() {
           var level = window.xmoto_level
           if(!level || !level.scene) return
+          level.show_level_name() // (hidden by the start screen)
           if(level.options.playable) level.need_to_restart = true
           else if(level.replay_player && level.replay_player.element) level.replay_player.seek(0)
         })

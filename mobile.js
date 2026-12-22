@@ -8,7 +8,8 @@
 //   quarter (class "mobile-turned"): turning the phone shows it the right
 //   way, the touch controls follow (elementFromPoint);
 // - the browsers only go fullscreen (and lock the landscape, Android) after a
-//   tap: "Tap to play" over the game, the level starts again from there;
+//   tap: "Tap to play" over the game, the level starts again from there
+//   (a computer: "Click to play", the game fullscreen, show_start);
 // - installed on the home screen (manifest.json, the apple-* tags of
 //   index.html): opened fullscreen (class "mobile-app"), no fullscreen to ask,
 //   only the landscape; opened "standalone" (a shortcut: the status bar
@@ -93,38 +94,67 @@
 
     // "Tap to play" over the game: the tap goes fullscreen (the whole page,
     // with the controls and the list of levels) and locks the landscape
-    // where the browser can (Android), then on_start()
+    // where the browser can (Android), then on_start(). On a phone held
+    // upright, it's upright too and hides the game until the screen has turned:
+    // the game, already turned a quarter by the page, would seem to turn twice.
+    // A computer: "Click to play", the click or a key (both are gestures for
+    // the browser) puts the game (the container) fullscreen. Escape leaves
+    // it, the button of the bar (or f) returns to it
     show_start: function(container, on_start) {
       var start = document.createElement('div');
       start.className = 'mobile-start';
       start.innerHTML =
-        '<div class="ms-title">X-Moto</div>' +
+        // (the logo of the page, #site-logo; a computer: it's above the game)
+        (this.enabled ? '<div class="ms-logo"><img src="images/logo.svg" alt="XMoto.io"><span class="site-logo-dot" aria-hidden="true"></span></div>' : '') +
         '<button class="ms-play" type="button">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>' +
         '</button>' +
-        '<div class="ms-tap">Tap to play</div>';
-      container.appendChild(start);
+        '<div class="ms-tap">' + (this.enabled ? 'Tap' : 'Click') + ' to play</div>';
+      (this.enabled ? document.body : container).appendChild(start); // (out of the game, that the page turns)
+      document.documentElement.classList.add('ms-starting'); // (the name of the level waits)
 
-      var self = this;
-      start.addEventListener('click', function() {
-        self.fullscreen();
-        start.classList.add('ms-hidden');
-        setTimeout(function() { start.remove(); }, 400);
-        on_start();
-      });
+      var self = this, started = false;
+      var play = function() {
+        if (started) return;
+        started = true;
+        document.removeEventListener('keydown', key, true);
+        var turned = self.turned;
+        var ready  = self.fullscreen(self.enabled ? null : container);
+        var show   = function() {
+          start.classList.add('ms-hidden');
+          document.documentElement.classList.remove('ms-starting');
+          setTimeout(function() { start.remove(); }, 400);
+          on_start();
+        };
+        if (!turned) return show();
+        // (the screen turns; 1.5s at most, if the browser never answers)
+        start.classList.add('ms-turning');
+        Promise.race([ready, new Promise(function(resolve) { setTimeout(resolve, 1500); })])
+               .then(function() { setTimeout(show, 100); }); // (the new layout)
+      };
+      // (the key goes on to the game too: ↑ starts riding. Not Escape nor
+      // a shortcut of the browser: no gesture)
+      var key = function(event) {
+        if (event.key === 'Escape' || event.key === 'Tab' || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (/^(Shift|Control|Alt|Meta|CapsLock|Fn)$/.test(event.key)) return;
+        if (!document.activeElement || !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) play();
+      };
+      start.addEventListener('click', play);
+      if (!this.enabled) document.addEventListener('keydown', key, true);
     },
 
-    fullscreen: function() {
-      var root    = document.documentElement;
+    // (element: the game on a computer, else the whole page, in landscape).
+    // Returns a promise: done, or refused by the browser
+    fullscreen: function(element) {
+      var root    = element || document.documentElement;
       var request = root.requestFullscreen || root.webkitRequestFullscreen;
       var lock = function() {
-        if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function() {});
+        if (!element && screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape');
       };
-      if (this.app_fullscreen || !request || document.fullscreenElement || document.webkitFullscreenElement) return lock();
-      try {
-        var result = request.call(root, { navigationUI: 'hide' });
-        if (result && result.then) result.then(lock, function() {}); else lock();
-      } catch (error) {}
+      var in_fullscreen = this.app_fullscreen || !request || document.fullscreenElement || document.webkitFullscreenElement;
+      return new Promise(function(resolve) {
+        resolve(in_fullscreen ? null : request.call(root, { navigationUI: 'hide' }));
+      }).then(lock).catch(function() {});
     }
   };
 

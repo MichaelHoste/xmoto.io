@@ -2029,16 +2029,17 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
   display: none !important;
 }
 
-/* "Tap to play" (the first tap: fullscreen, landscape) */
+/* "Tap to play" (the first tap: fullscreen, landscape), "Click to play" on a
+   computer: the button at the center, the logo (a phone) above it, the text
+   below it */
 .mobile-start {
   position: absolute;
   inset: 0;
   z-index: 30;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  justify-items: center;
+  row-gap: 14px;
   background: radial-gradient(circle at 50% 45%, rgba(20, 30, 45, 0.78), rgba(0, 0, 0, 0.92));
   color: #ffffff;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -2048,18 +2049,48 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
   transition: opacity 0.35s ease;
 }
 
+html.mobile .mobile-start {
+  position: fixed;
+}
+
+/* (a phone held upright: the game behind is turned, hidden until the screen
+   has turned) */
+html.mobile-turned .mobile-start, .mobile-start.ms-turning {
+  background: #0b1118;
+}
+
+.mobile-start.ms-turning > * {
+  visibility: hidden;
+}
+
 .mobile-start.ms-hidden {
   opacity: 0;
   pointer-events: none;
 }
 
-.ms-title {
-  font-size: 34px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+.ms-starting #level-name {
+  visibility: hidden;
+}
+
+/* (#site-logo, bigger, its letters white) */
+.ms-logo {
+  --unit: 0.42px;
+  position: relative;
+  grid-row: 1;
+  align-self: end;
+  height: calc(107 * var(--unit));
+  margin-bottom: 10px;
+  line-height: 0;
+}
+
+.ms-logo img {
+  display: block;
+  height: 100%;
+  filter: brightness(0) invert(1);
 }
 
 .ms-play {
+  grid-row: 2;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2085,6 +2116,8 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
 }
 
 .ms-tap {
+  grid-row: 3;
+  align-self: start;
   font-size: 16px;
   opacity: 0.85;
 }
