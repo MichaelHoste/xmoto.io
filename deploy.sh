@@ -135,6 +135,14 @@ deploy_info+="Deployed commit $commit_html$changes${branch:+ (branch $(printf '%
 deploy_info+=" on $(date '+%Y-%m-%d %H:%M')</div>"
 DEPLOY_INFO="$deploy_info" perl -0pi -e 's#</body>#$ENV{DEPLOY_INFO}\n</body>#i' "$build/index.html"
 
+# The version of each script and style in its address (style.css?v=...: from its
+# content): a browser that kept the old ones never mixes them with the new ones
+(cd "$build" && perl -MDigest::MD5=md5_hex -0pi -e '
+  s{\b(src|href)="([^":?]+\.(?:js|css))"}{
+    open(my $file, "<:raw", $2) or die "index.html: $2 not found\n";
+    local $/; qq($1="$2?v=) . substr(md5_hex(<$file>), 0, 8) . q(")
+  }ge' index.html)
+
 # Keep the directories on the server that are not part of this commit (ex. other
 # instances deployed with --sub): rsync never deletes excluded files.
 keep=()
