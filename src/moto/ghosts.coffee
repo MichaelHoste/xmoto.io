@@ -15,7 +15,7 @@ class Ghosts
 
   PERSONAL_LABEL = 'Your best' # GAMETEXT_GHOST_BEST
   RECORD_LABEL   = 'WR'        # (the room of the world records)
-  ENABLED_KEY    = 'xmoto-js-original-ghosts' # (localStorage)
+  ENABLED_KEY    = 'xmoto-ghosts' # (localStorage)
 
   # The switches: { record: true, personal: true }
   @enabled: do ->

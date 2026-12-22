@@ -1,8 +1,6 @@
 # The best runs of the player, kept in the browser (IndexedDB): for each level
-# file, the best time and its X-Moto replay (.rpl, ReplayRecorder). The name
-# of the database keeps them apart from the other versions of XMoto.js on the
-# same site. Two stores: the times (small, read for the list of levels) and
-# the replays.
+# file, the best time and its X-Moto replay (.rpl, ReplayRecorder). Two
+# stores: the times (small, read for the list of levels) and the replays.
 #
 #   LocalRecords.get(file)  => { file, level_id, time, date, player, rpl } or null
 #   LocalRecords.times()    => { file: { time, date, player } }
@@ -11,13 +9,13 @@
 # A new record sends the event "xmoto-local-record" ({ file, time }) on window.
 class LocalRecords
 
-  DB_NAME = 'xmoto-js-original'
+  DB_NAME = 'xmoto'
   VERSION = 1
   TIMES   = 'times'
   REPLAYS = 'replays'
 
-  PLAYER_KEY     = 'xmoto-js-original-player'
-  DEFAULT_PLAYER = 'XMoto.js'
+  PLAYER_KEY     = 'xmoto-player'
+  DEFAULT_PLAYER = 'XMoto.io'
 
   # null if the browser keeps nothing (no IndexedDB, blocked...)
   @open: ->

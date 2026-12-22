@@ -1,30 +1,31 @@
-XMoto.js
+XMoto.io
 ========
 
-An HTML5 port of [X-Moto](https://xmoto.org) that plays the original levels,
-written in [CoffeeScript](http://coffeescript.org) and drawn with
+[X-Moto](https://xmoto.org), the 2D motocross platform game, in the browser:
+its thousands of levels, its original physics, the world records and their
+replays. Written in [CoffeeScript](https://coffeescript.org), drawn with
 [PixiJS 8](https://pixijs.com).
 
-▶ [Click here to play](https://js.xmoto.io/original/?level=943)
+▶ **[Play on xmoto.io](https://xmoto.io)**, on a computer or a phone
 
-[![XMoto.js](image.jpg)](https://js.xmoto.io/original/?level=943)
+[![XMoto.io](image.jpg)](https://xmoto.io)
 
-**This branch (`original-physics`)** starts from version 2 (`pixijs-planck`)
-and replaces its physics with a port of the original X-Moto: the bike, the
-camera, the Lua scripts of the levels, the physics blocks and the replays
-behave like in the game. See [Versions](#versions) for the others.
+The bike, the camera, the Lua scripts of the levels, the physics blocks and the
+replays are ports of the original game (C++): they behave like in X-Moto, and
+most of them are tested against it.
 
-## Versions
+## Where it comes from
 
-| Version | Rendering | Physics | Branch | Release | Play |
-|---|---|---|---|---|---|
-| 1 | PixiJS 8 | Box2DWeb | [`pixijs-box2dweb`](https://github.com/MichaelHoste/xmoto.js/tree/pixijs-box2dweb) | [v1-pixijs-box2dweb](https://github.com/MichaelHoste/xmoto.js/releases/tag/v1-pixijs-box2dweb) | [js.xmoto.io/box2d](https://js.xmoto.io/box2d/) |
-| 2 | PixiJS 8 | Planck.js 1.5 | [`pixijs-planck`](https://github.com/MichaelHoste/xmoto.js/tree/pixijs-planck) | [v2-pixijs-planck](https://github.com/MichaelHoste/xmoto.js/releases/tag/v2-pixijs-planck) | [js.xmoto.io/planck](https://js.xmoto.io/planck/) |
-| 3 | Three.js r187 | Planck.js 1.5 | [`threejs-planck`](https://github.com/MichaelHoste/xmoto.js/tree/threejs-planck) | [v3-threejs-planck](https://github.com/MichaelHoste/xmoto.js/releases/tag/v3-threejs-planck) | [js.xmoto.io/threejs](https://js.xmoto.io/threejs/) |
-| this branch | PixiJS 8 | X-Moto (ODE, Chipmunk) | [`original-physics`](https://github.com/MichaelHoste/xmoto.js/tree/original-physics) | | [js.xmoto.io/original](https://js.xmoto.io/original/) |
+XMoto.io continues [XMoto.js](https://github.com/MichaelHoste/xmoto.js), started
+in 2013 (its story is on the [blog](https://xmoto.io/blog/)). The older
+versions used general physics engines, and can still be played:
 
-What changed in each version is described in its release. `master` is the
-continuation of `threejs-planck`.
+| Version | Rendering | Physics | Play |
+|---|---|---|---|
+| **XMoto.io** | PixiJS 8 | X-Moto's (ODE, Chipmunk) | [xmoto.io](https://xmoto.io) |
+| [XMoto.js 3](https://github.com/MichaelHoste/xmoto.js/releases/tag/v3-threejs-planck) | Three.js r187 | Planck.js 1.5 | [js.xmoto.io/threejs](https://js.xmoto.io/threejs/) |
+| [XMoto.js 2](https://github.com/MichaelHoste/xmoto.js/releases/tag/v2-pixijs-planck) | PixiJS 8 | Planck.js 1.5 | [js.xmoto.io/planck](https://js.xmoto.io/planck/) |
+| [XMoto.js 1](https://github.com/MichaelHoste/xmoto.js/releases/tag/v1-pixijs-box2dweb) | PixiJS 8 | Box2DWeb | [js.xmoto.io/box2d](https://js.xmoto.io/box2d/) |
 
 ## Playing
 
@@ -57,13 +58,13 @@ render, the renderer), `resolution=1.5` (pixels drawn per pixel of the page,
 
 **Examples:**
 
- * [Tractor](https://js.xmoto.io/original/?level=1010&debug=true&physics.bike_wheel_radius=0.55)
- * [Rodeo](https://js.xmoto.io/original/?level=1010&debug=true&physics.bike_suspensions_spring=5000&physics.bike_suspensions_damp=30000)
- * [Physics](https://js.xmoto.io/original/?level=1010&debug=true&debug_physics=true)
- * [Big Head](https://js.xmoto.io/original/?level=1010&debug=true&debug_physics=true&physics.rider_head_size=0.5)
- * [Moon](https://js.xmoto.io/original/?level=1010&debug=true&physics.world_gravity=3)
- * [Furious](https://js.xmoto.io/original/?level=1010&debug=true&physics.engine_power_max=3000&physics.bike_wheel_roll_velocity_max=120&physics.rider_attitude_torque=20000)
- * [Original](https://js.xmoto.io/original/?level=943&debug=true&automatic_scale=false&manual_scale=false&default_scale.x=90&default_scale.y=-90&width=1024&height=768): the zoom and size of X-Moto, to compare screen to screen
+ * [Tractor](https://xmoto.io/?level=1010&debug=true&physics.bike_wheel_radius=0.55)
+ * [Rodeo](https://xmoto.io/?level=1010&debug=true&physics.bike_suspensions_spring=5000&physics.bike_suspensions_damp=30000)
+ * [Physics](https://xmoto.io/?level=1010&debug=true&debug_physics=true)
+ * [Big Head](https://xmoto.io/?level=1010&debug=true&debug_physics=true&physics.rider_head_size=0.5)
+ * [Moon](https://xmoto.io/?level=1010&debug=true&physics.world_gravity=3)
+ * [Furious](https://xmoto.io/?level=1010&debug=true&physics.engine_power_max=3000&physics.bike_wheel_roll_velocity_max=120&physics.rider_attitude_torque=20000)
+ * [Original](https://xmoto.io/?level=943&debug=true&automatic_scale=false&manual_scale=false&default_scale.x=90&default_scale.y=-90&width=1024&height=768): the zoom and size of X-Moto, to compare screen to screen
 
 ## Development
 
@@ -84,7 +85,7 @@ lists the options).
    the events: `src/scripting/game_scene.coffee`).
  * **The bike** (`src/moto/bike_physics.coffee`, `ode.coffee`,
    `collision_system.coffee`): X-Moto's `PlayerLocalBiker` and the part of
-   ODE it needs, to the last bit. Only the wheels touch the lines of the
+   ODE it needs, step by step. Only the wheels touch the lines of the
    blocks; the rider is pulled by springs and his head kills him.
  * **Scripts** (`src/lua/`, `src/scripting/`): a Lua 5.1 interpreter and
    X-Moto's `Game.*` API.
@@ -101,7 +102,7 @@ lists the options).
 
 ### Tests
 
-Most of them compare XMoto.js with the original code (C or C++) or with
+Most of them compare XMoto.io with the original code (C or C++) or with
 X-Moto's replays. Those with a browser need the web server.
 
     yarn test:physics      # the bike, step by step, with X-Moto compiled in C++ (test/physics)
@@ -127,19 +128,26 @@ The world-record replays of xmoto.org are in `records/` (not in git,
 `deploy.sh` keeps `records/` on the server but doesn't upload it: do it once
 (and after each download) with
 
-    rsync -r --progress records/ deploy@xmoto.io:/home/deploy/apps/xmoto_js/original/records/
+    rsync -r --progress records/ deploy@xmoto.io:/home/deploy/apps/xmoto_io/records/
 
 ### Deployment
 
 `deploy.sh` uploads a commit to a server with rsync (over SSH):
 
-    ./deploy.sh deploy@xmoto.io --sub original                  # HEAD on https://js.xmoto.io/original/
-    ./deploy.sh deploy@xmoto.io --sub original --branch my-branch   # a branch
-    ./deploy.sh deploy@xmoto.io --sub original --commit f1baaf9     # a specific commit
-    ./deploy.sh deploy@xmoto.io --sub original --uncommitted    # HEAD + uncommitted changes, to test before committing
-    ./deploy.sh deploy@xmoto.io --sub original --dry-run        # only show what would change
+    ./deploy.sh deploy@xmoto.io                      # HEAD on https://xmoto.io
+    ./deploy.sh deploy@xmoto.io --branch my-branch   # a branch
+    ./deploy.sh deploy@xmoto.io --commit f1baaf9     # a specific commit
+    ./deploy.sh deploy@xmoto.io --uncommitted        # HEAD + uncommitted changes, to test before committing
+    ./deploy.sh deploy@xmoto.io --dry-run            # only show what would change
 
- * **Don't forget `--sub original`**: without it, this version replaces the one at the root of https://js.xmoto.io.
  * Only the files of the commit are uploaded (untracked and ignored files never are).
  * Directories of the server that aren't in the commit (other instances, `records/`) are kept.
  * The deployed commit is shown at the bottom of the page. `./deploy.sh --help` lists the options.
+
+## License and credits
+
+XMoto.io is under the [GNU GPL v2](LICENSE), like
+[X-Moto](https://github.com/xmoto/xmoto), whose code it ports. X-Moto is made
+by Rasmus Neckelmann, Nicolas Adenis-Lamarre, Emmanuel Gorse and its
+contributors. The levels, the textures, the musics and the replays come from
+X-Moto and [xmoto.org](https://xmoto.org), and belong to their authors.

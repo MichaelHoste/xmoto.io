@@ -824,7 +824,7 @@
     // the fps meter (bind_fps_meter, src/main.coffee) and the resolution (pixels
     // drawn per pixel of the page). On a phone, the menu of the gear changes them
     // (TouchControls), kept by the browser (localStorage
-    // xmoto-js-original-settings); a computer has no menu. The defaults: the
+    // xmoto-settings); a computer has no menu. The defaults: the
     // antialiasing on a computer (a phone: the speed first), no meter, the
     // resolution of the screen (screen_resolution).
     // A parameter of the URL wins (?antialiasing=false, ?fps=true,
@@ -901,7 +901,7 @@
 
     };
 
-    KEY = 'xmoto-js-original-settings';
+    KEY = 'xmoto-settings';
 
     RESOLUTIONS = [
       1,
@@ -9140,7 +9140,7 @@
 
     DB_TO_LINEAR = 20; // standard dB -> linear amplitude divisor
 
-    MUTED_KEY = 'xmoto-js-original-muted'; // (localStorage)
+    MUTED_KEY = 'xmoto-muted'; // (localStorage)
 
     
     // The sound button of the bar (ReplayPlayer): all the sounds of the game
@@ -16879,7 +16879,7 @@
 
     RECORD_LABEL = 'WR'; // (the room of the world records)
 
-    ENABLED_KEY = 'xmoto-js-original-ghosts'; // (localStorage)
+    ENABLED_KEY = 'xmoto-ghosts'; // (localStorage)
 
     
     // The switches: { record: true, personal: true }
@@ -24246,10 +24246,8 @@
     var DB_NAME, DEFAULT_PLAYER, PLAYER_KEY, REPLAYS, TIMES, VERSION;
 
     // The best runs of the player, kept in the browser (IndexedDB): for each level
-    // file, the best time and its X-Moto replay (.rpl, ReplayRecorder). The name
-    // of the database keeps them apart from the other versions of XMoto.js on the
-    // same site. Two stores: the times (small, read for the list of levels) and
-    // the replays.
+    // file, the best time and its X-Moto replay (.rpl, ReplayRecorder). Two
+    // stores: the times (small, read for the list of levels) and the replays.
 
     //   LocalRecords.get(file)  => { file, level_id, time, date, player, rpl } or null
     //   LocalRecords.times()    => { file: { time, date, player } }
@@ -24407,7 +24405,7 @@
 
     };
 
-    DB_NAME = 'xmoto-js-original';
+    DB_NAME = 'xmoto';
 
     VERSION = 1;
 
@@ -24415,9 +24413,9 @@
 
     REPLAYS = 'replays';
 
-    PLAYER_KEY = 'xmoto-js-original-player';
+    PLAYER_KEY = 'xmoto-player';
 
-    DEFAULT_PLAYER = 'XMoto.js';
+    DEFAULT_PLAYER = 'XMoto.io';
 
     return LocalRecords;
 

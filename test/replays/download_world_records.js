@@ -15,7 +15,7 @@
 // Already downloaded replays are kept (run it again to get the new records).
 // records/ is not deployed by deploy.sh (it's not in git), but deploy.sh keeps
 // it on the server: upload it with
-//   rsync -r --progress records/ deploy@xmoto.io:/home/deploy/apps/xmoto_js/records/
+//   rsync -r --progress records/ deploy@xmoto.io:/home/deploy/apps/xmoto_io/records/
 
 const fs    = require('fs');
 const os    = require('os');
@@ -37,7 +37,7 @@ function parseArgs() {
 
 function get(url, redirects = 3) {
   return new Promise((resolve, reject) => {
-    https.get(url, { headers: { 'User-Agent': 'XMoto.js world-record mirror' } }, (res) => {
+    https.get(url, { headers: { 'User-Agent': 'XMoto.io world-record mirror' } }, (res) => {
       if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && redirects > 0) {
         res.resume();
         resolve(get(new URL(res.headers.location, url).toString(), redirects - 1));
@@ -87,7 +87,7 @@ async function main() {
   const indexFile = path.join(RECORDS, 'records.json');
   const records   = fs.existsSync(indexFile) ? JSON.parse(fs.readFileSync(indexFile, 'utf8')) : {};
 
-  console.log(`${list.length} world records of levels of XMoto.js (from ${args.list})`);
+  console.log(`${list.length} world records of levels of XMoto.io (from ${args.list})`);
   let cursor = 0, done = 0, downloaded = 0, failed = 0;
 
   async function worker() {

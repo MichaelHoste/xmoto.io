@@ -1,11 +1,11 @@
 #!/bin/bash
-# Deploy a commit of XMoto.js to a server with rsync.
+# Deploy a commit of XMoto.io to a server with rsync.
 #
 # Usage: ./deploy.sh <user@host> [--sub <dir>] [--branch <name> | --commit <ref> | --uncommitted] [--path <dir>] [--dry-run]
 #
 #   <user@host>     SSH destination (ex. deploy@xmoto.io)
-#   --sub <dir>     Deploy into a subdirectory of the app (ex. planck => js.xmoto.io/planck/).
-#                   Without it, deploy to the app directory itself (js.xmoto.io).
+#   --sub <dir>     Deploy into a subdirectory of the app (ex. beta => xmoto.io/beta/).
+#                   Without it, deploy to the app directory itself (xmoto.io).
 #   --branch <name> Branch to deploy, as pushed on origin (fetched first). If it was never
 #                   pushed, the local branch is deployed.
 #   --commit <ref>  Commit (or tag) to deploy.
@@ -14,7 +14,7 @@
 #                   Without any of these, deploy the current commit (HEAD).
 #                   Only committed files are deployed: uncommitted changes are ignored
 #                   (except with --uncommitted) and untracked/ignored files never are.
-#   --path <dir>    App directory on the server (default: /home/deploy/apps/xmoto_js)
+#   --path <dir>    App directory on the server (default: /home/deploy/apps/xmoto_io)
 #   --dry-run       Show what would change on the server, without changing anything.
 #
 # Directories on the server that are not part of the deployed commit (ex. instances
@@ -25,8 +25,8 @@
 #
 # Examples:
 #   ./deploy.sh deploy@xmoto.io
-#   ./deploy.sh deploy@xmoto.io --sub planck --commit f1baaf9c51872284f5cd59970ce2fa5ca4bf19bc
-#   ./deploy.sh deploy@xmoto.io --sub planck --branch planck-migration
+#   ./deploy.sh deploy@xmoto.io --sub beta --commit f1baaf9c51872284f5cd59970ce2fa5ca4bf19bc
+#   ./deploy.sh deploy@xmoto.io --sub beta --branch my-branch
 
 set -euo pipefail
 
@@ -39,7 +39,7 @@ host=""
 sub=""
 branch=""
 commit=""
-app_path="/home/deploy/apps/xmoto_js"
+app_path="/home/deploy/apps/xmoto_io"
 dry_run=""
 uncommitted=""
 

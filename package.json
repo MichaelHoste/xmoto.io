@@ -1,5 +1,5 @@
 {
-  "name": "XMoto.js",
+  "name": "xmoto.io",
   "private": true,
   "scripts": {
     "test:levels": "node test/check_levels.js",

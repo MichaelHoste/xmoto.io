@@ -96,7 +96,7 @@
   function sound_context() {
     var AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return null;
-    try { if (localStorage.getItem('xmoto-js-original-muted') === 'true') return null; } catch (e) {}
+    try { if (localStorage.getItem('xmoto-muted') === 'true') return null; } catch (e) {}
     try {
       var game = window.PIXI && PIXI.sound && !PIXI.sound.useLegacy && PIXI.sound.context && PIXI.sound.context.audioContext;
       audio_context = audio_context || game || new AudioContext();
@@ -183,7 +183,7 @@
   // of the site). A change sends "xmoto-favorites" ({ file, favorite }) on window.
   // A browser that never had favorites starts with one (the first level of a
   // first visit, index.html), to show the feature: removed, it stays removed
-  var FAVORITES_KEY = 'xmoto-js-original-favorites';
+  var FAVORITES_KEY = 'xmoto-favorites';
   var FIRST_FAVORITES = ['l943.lvl'];
   var LevelFavorites = {
     files: null,

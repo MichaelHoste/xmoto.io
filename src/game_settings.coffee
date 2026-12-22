@@ -2,14 +2,14 @@
 # the fps meter (bind_fps_meter, src/main.coffee) and the resolution (pixels
 # drawn per pixel of the page). On a phone, the menu of the gear changes them
 # (TouchControls), kept by the browser (localStorage
-# xmoto-js-original-settings); a computer has no menu. The defaults: the
+# xmoto-settings); a computer has no menu. The defaults: the
 # antialiasing on a computer (a phone: the speed first), no meter, the
 # resolution of the screen (screen_resolution).
 # A parameter of the URL wins (?antialiasing=false, ?fps=true,
 # ?resolution=1.5: to compare).
 class GameSettings
 
-  KEY         = 'xmoto-js-original-settings'
+  KEY         = 'xmoto-settings'
   RESOLUTIONS = [1, 1.5, 2, 3] # (the gear: one after the other)
 
   @defaults: (mobile) ->

@@ -1,17 +1,19 @@
-# AGENTS.md: XMoto.js
+# AGENTS.md: XMoto.io
 
 HTML5 port of [X-Moto](https://xmoto.org) that plays the original levels
 (XML). CoffeeScript, PixiJS 8 for rendering. The README covers usage, tests
-and deployment. This branch (`original-physics`) starts from `pixijs-planck`
-(the version before Three.js) and replaces its physics with a port of the
-original X-Moto (sources: github.com/xmoto/xmoto).
+and deployment. It continues github.com/MichaelHoste/xmoto.js (its version 2,
+branch `pixijs-planck`), with the physics of the original X-Moto (sources:
+github.com/xmoto/xmoto) ported instead of a physics engine.
 
 ## Workflow
 
 - Never commit, push or deploy on your own. Leave the changes in the working
   tree: the user reviews them and says, for each feature, when to commit, push
-  or deploy. Deploy: `./deploy.sh deploy@xmoto.io --sub original` (only the
-  committed files; https://js.xmoto.io/original/ shows the deployed commit).
+  or deploy. Deploy: `./deploy.sh deploy@xmoto.io` (only the committed files;
+  https://xmoto.io shows the deployed commit). The older versions stay on
+  js.xmoto.io, the blog (xmoto.io/blog, github.com/MichaelHoste/xmoto-blog)
+  has its own folder on the server.
 - `bin/xmoto.js` is compiled from `src/` (the watcher of the README, restarted
   after adding or removing a file) and committed with it.
 - When the cause of a bug is unknown, port the logic of X-Moto instead of
@@ -125,8 +127,7 @@ original X-Moto (sources: github.com/xmoto/xmoto).
   `Replay::storeState`, `saveReplay_1`/`_3`): format 3 in the levels with
   physics blocks, else 1; X-Moto reads them (`X-Moto --replayInfos file`).
   The best run of each level is kept by the browser (`LocalRecords`: IndexedDB
-  `xmoto-js-original`, apart from the other versions on js.xmoto.io), not a
-  run back from a checkpoint; it becomes the ghost "Your best".
+  `xmoto`), not a run back from a checkpoint; it becomes the ghost "Your best".
 - World records: `records/` (not in git, kept by deploy.sh, uploaded apart
   with rsync): the replays of xmoto.org and `records/records.json` (level file
   => player, time, replay), from `node test/replays/download_world_records.js`.
@@ -151,20 +152,20 @@ original X-Moto (sources: github.com/xmoto/xmoto).
   (TouchControls, `options.levels_block`, kept from a level to the next). It
   opens the list of levels (`level_picker.js`, in the container: shown in
   fullscreen; it keeps the keys while open). Favorites: `LevelFavorites`
-  (localStorage `xmoto-js-original-favorites`, level 943 at first). Without
+  (localStorage `xmoto-favorites`, level 943 at first). Without
   `?level=`, the page opens the last level played (localStorage
-  `xmoto-js-original-last-level`), else 943 (Green Hill Zone Act 1). The
+  `xmoto-last-level`), else 943 (Green Hill Zone Act 1). The
   arrows on the sides go to the level before/after in the order of the list
   (only the favorites if it shows them: `LevelPicker#neighbour`).
 - The bar under the game (`src/replay_player.coffee`, hidden after 5s without
   moving the mouse on the container). Played: restart, sound, fullscreen, and
   "Race" with the chips "Your best" and "WR" (`Ghosts#toggle`; localStorage
-  `xmoto-js-original-ghosts`; the record is only downloaded when its switch is
+  `xmoto-ghosts`; the record is only downloaded when its switch is
   on), their ▶ watches the run (`options.watch_replay`). Watched: a player
   like a video (timeline, speed, Space and ←/→), a × that plays the level
   (`options.exit_replay`). Moving in time plays the steps without drawing nor
   sound (`Level#silent`), from the start when going back. The sound button
-  mutes everything (`Sounds.muted`, localStorage `xmoto-js-original-muted`).
+  mutes everything (`Sounds.muted`, localStorage `xmoto-muted`).
 - At the flower the level doesn't start again by itself (X-Moto's
   `StateFinished`): `FinishPanel` (time, records, Try again, Next level).
   Each strawberry shows the difference with the ghosts
@@ -174,7 +175,7 @@ original X-Moto (sources: github.com/xmoto/xmoto).
   sent to the graphics chip).
 - `GameSettings` (src/game_settings.coffee): antialiasing, `?fps=true` (the
   meter) and the resolution. The URL wins, else on a phone the menu of the gear
-  (localStorage `xmoto-js-original-settings`), else the defaults: antialiasing
+  (localStorage `xmoto-settings`), else the defaults: antialiasing
   on a computer only (a phone: speed first), no meter, the resolution of the
   screen (`devicePixelRatio` between 1 and 2). Changing the antialiasing or the
   resolution starts the level again (`$.xmoto.reload`).

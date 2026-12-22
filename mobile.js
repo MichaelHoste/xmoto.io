@@ -1,4 +1,4 @@
-// XMoto.js on a phone or a tablet (index.html): the game fills the screen,
+// XMoto.io on a phone or a tablet (index.html): the game fills the screen,
 // in landscape, with touch controls (TouchControls, in the game).
 //
 // - detected by a touch screen without a mouse (?mobile=true or false to

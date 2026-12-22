@@ -4,7 +4,7 @@ class Sounds
   DB_FADE_RANGE   = 60 # dB attenuation from full volume (0dB) down to silence (60dB = 0.001x volume)
   DB_TO_LINEAR    = 20 # standard dB -> linear amplitude divisor
 
-  MUTED_KEY = 'xmoto-js-original-muted' # (localStorage)
+  MUTED_KEY = 'xmoto-muted' # (localStorage)
 
   # The sound button of the bar (ReplayPlayer): all the sounds of the game
   # (music, sounds, engine) off, kept by the browser

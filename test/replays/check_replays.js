@@ -1,12 +1,12 @@
 // World-record check: plays official X-Moto replays (.rpl) through the level
-// rules of XMoto.js and compares what the level does with what the replay
+// rules of XMoto.io and compares what the level does with what the replay
 // recorded in the original game.
 //
 // The bike of the player follows the replay (its states, 25 per second, are
 // interpolated for the steps in between: ReplayBikePhysics with all_states)
 // while the level is played normally: zones, entities, Lua script, events. The
 // replay recorded the events of the level with their time (strawberries taken,
-// messages, every Game.* action of the script) and the finish time: XMoto.js
+// messages, every Game.* action of the script) and the finish time: XMoto.io
 // must give the same events at the same time, and the same finish time.
 //
 // Usage:
@@ -70,7 +70,7 @@ function sameValues(a, b) {
   return true;
 }
 
-// Pairs the events of the replay with those of XMoto.js: the same event
+// Pairs the events of the replay with those of XMoto.io: the same event
 // (key and values) at the closest time within NEAR, then the same key within
 // NEAR with other values (values computed from the position or the speed of
 // the bike: the positions of a replay are only precise to a few millimeters,
@@ -116,7 +116,7 @@ function compareEvents(original, ours) {
   // unused position in the bucket, path compression)
   const rounded = (x) => (Math.abs(x) <= 1 ? Math.round(x * 1000) / 1000 : Number(x.toPrecision(4)));
   // (like sameValues, only the values that both lists have for this key: ex.
-  // EntityDestroyed has x, y, size in the replays, taken in XMoto.js)
+  // EntityDestroyed has x, y, size in the replays, taken in XMoto.io)
   const fieldsOf = (list) => {
     const map = new Map();
     for (const e of list) {
@@ -381,7 +381,7 @@ function report(r, args) {
   const forced   = r.forced || [];
   const missedBy = (e) => missedWithin(e.wheels_gap, e.rider_gap);
   const grazes   = (r.grazes || []).map((g) => Object.assign({}, g, { depth: Math.max(0, ...g.wreckers.map((w) => -w.gap)) }));
-  // (the original finished, XMoto.js didn't: by how much the bike missed the flower)
+  // (the original finished, XMoto.io didn't: by how much the bike missed the flower)
   // (or the bike skims the edge of a zone at the finish time: a zone that wins, Game.WinPlayer)
   const missedFlower = rp.finished && !r.finished && !r.dead && ((r.endGap !== null && r.endGap !== undefined && r.endGap <= PRECISION) || onEdge(rp.finish_time));
   // (finished at another time, during a direction change: guessed positions)
@@ -402,8 +402,8 @@ function report(r, args) {
 
   const mark = { same: '✓', near: '≈', keys: '⌨', different: '✗' }[r.status];
   const finish = rp.finished ? `${(rp.finish_time / 100).toFixed(2)}s` : 'unfinished';
-  const endText = !rp.finished ? (r.finished ? 'XMoto.js wins' : 'not finished either')
-                : end === null ? (r.dead ? 'XMoto.js: dead' : missedFlower ? (r.endGap !== null && r.endGap !== undefined && r.endGap <= PRECISION ? `XMoto.js missed the flower by ${Math.round(r.endGap * 1000)}mm (the precision of the replay)` : 'XMoto.js missed the zone that wins (at its edge: the precision of the replay)') : 'XMoto.js: not finished' + (r.endGap !== null && r.endGap !== undefined ? ` (${Math.round(r.endGap * 1000)}mm from the flower)` : ''))
+  const endText = !rp.finished ? (r.finished ? 'XMoto.io wins' : 'not finished either')
+                : end === null ? (r.dead ? 'XMoto.io: dead' : missedFlower ? (r.endGap !== null && r.endGap !== undefined && r.endGap <= PRECISION ? `XMoto.io missed the flower by ${Math.round(r.endGap * 1000)}mm (the precision of the replay)` : 'XMoto.io missed the zone that wins (at its edge: the precision of the replay)') : 'XMoto.io: not finished' + (r.endGap !== null && r.endGap !== undefined ? ` (${Math.round(r.endGap * 1000)}mm from the flower)` : ''))
                 : end === 0 ? 'same finish' : `finish ${end > 0 ? '+' : ''}${end / 100}s` + (endGuessed && !endNear ? ' (during a direction change: guessed positions)' : '');
 
   const lines = [`${mark} ${r.file} ${r.levelId} (${r.level}) by ${rp.player}, ${finish}: ${endText}, ` +
