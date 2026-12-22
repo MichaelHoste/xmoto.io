@@ -159,6 +159,7 @@ class GameMessages
 
     g = message.graphics
     @place(g, message.type) if g.parent != @level.stage
+    g.visible = !@level.preview()
     width  = g.label_text.width
     height = g.label_text.height
     x = Math.trunc(options.width / 2 - width / 2)

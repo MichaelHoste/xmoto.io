@@ -439,6 +439,9 @@
       target() {
         var base;
         base = this.base_position(true);
+        if (this.level.preview()) {
+          return base;
+        }
         return {
           x: base.x - this.shift.x + this.offset.x,
           y: base.y - this.shift.y + this.offset.y
@@ -1572,13 +1575,24 @@
         return;
       }
       this.resize(width, height);
-      ratio = Math.min(width / this.original_width, height / this.original_height);
+      ratio = height / this.original_height;
+      if (!this.preview()) {
+        ratio = Math.min(ratio, width / this.original_width);
+      }
       Constants.default_scale = {
         x: this.original_scale.x * ratio,
         y: this.original_scale.y * ratio
       };
       this.camera.scale.x = Constants.default_scale.x;
       return this.camera.scale.y = Constants.default_scale.y;
+    }
+
+    // The level is only a preview, behind the start screen of a phone held upright
+    // (mobile.js: played, the game is always in landscape). Too narrow for the
+    // clock, the messages and the ghosts: only the bike, at the center. As high as
+    // X-Moto's screen, or the parallax layers would show their ends
+    preview() {
+      return this.options.mobile && this.options.height > this.options.width;
     }
 
     exit_fullscreen() {
@@ -9387,6 +9401,7 @@
         if (this.container.parent !== stage || stage.children[stage.children.length - 1] !== this.container) {
           stage.addChild(this.container);
         }
+        this.container.visible = !this.level.preview();
         value = TimePanel.format(this.time());
         if (this.text.text !== value) {
           this.shadow.text = value;
@@ -16952,7 +16967,7 @@
             }
           }
           alpha = this.alpha(label, now);
-          label.item.container.visible = alpha > 0 && !Constants.debug_physics;
+          label.item.container.visible = alpha > 0 && !Constants.debug_physics && !this.level.preview();
           if (!label.item.container.visible) {
             continue;
           }
@@ -17812,6 +17827,9 @@
     }
 
     visible() {
+      if (this.ghost && this.level.preview()) {
+        return false;
+      }
       return AABB.testOverlap(this.aabb, this.level.camera.aabb);
     }
 
@@ -21002,6 +21020,7 @@
         if (g.parent !== this.level.stage) {
           this.place(g, message.type);
         }
+        g.visible = !this.level.preview();
         width = g.label_text.width;
         height = g.label_text.height;
         x = Math.trunc(options.width / 2 - width / 2);

@@ -2049,6 +2049,37 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
   transition: opacity 0.35s ease;
 }
 
+/* (a phone held upright: the logo above the bike, the button below) */
+html.mobile-upright .mobile-start {
+  grid-template-rows: 30% 1fr auto 17%;
+  background: linear-gradient(rgba(5, 12, 22, 0.85), rgba(5, 12, 22, 0.15) 40%, rgba(5, 12, 22, 0.15) 60%, rgba(5, 12, 22, 0.9));
+}
+
+html.mobile-upright .ms-logo {
+  --unit: calc(var(--mobile-width) / 700);
+  align-self: center;
+  margin: 0;
+}
+
+html.mobile-upright .ms-play {
+  grid-row: 3;
+}
+
+html.mobile-upright .ms-tap {
+  grid-row: 4;
+}
+
+/* (the buttons don't fit upright, and don't play yet) */
+html.mobile-upright .tc-layer, html.mobile-upright .rp-player {
+  visibility: hidden;
+}
+
+/* (tapped: the screen turns) */
+.mobile-start.ms-turning > * {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
 .mobile-start.ms-hidden {
   opacity: 0;
   pointer-events: none;

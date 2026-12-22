@@ -168,7 +168,7 @@ class GhostLabels
       offset += 2.0 for before in points[0...i] when Math.abs(before.x - p.x) < 2.0 && Math.abs(before.y - p.y) < 2.0
 
       alpha = @alpha(label, now)
-      label.item.container.visible = alpha > 0 && !Constants.debug_physics
+      label.item.container.visible = alpha > 0 && !Constants.debug_physics && !@level.preview()
       continue if !label.item.container.visible
 
       @set_text(label.item, ghost.label)

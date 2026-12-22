@@ -374,6 +374,7 @@ class Camera
   # knee of its dead rider), between the last 2 steps, plus the look ahead
   target: ->
     base = @base_position(true)
+    return base if @level.preview()
     {
       x: base.x - @shift.x + @offset.x
       y: base.y - @shift.y + @offset.y

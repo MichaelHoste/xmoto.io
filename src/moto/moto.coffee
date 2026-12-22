@@ -457,6 +457,7 @@ class Moto
              Math.max((p.x for p in points)...) + r, Math.max((p.y for p in points)...) + r)
 
   visible: ->
+    return false if @ghost && @level.preview()
     AABB.testOverlap(@aabb, @level.camera.aabb)
 
 

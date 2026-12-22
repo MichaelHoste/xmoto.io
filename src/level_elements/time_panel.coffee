@@ -158,6 +158,8 @@ class TimePanel
     stage = @level.stage
     stage.addChild(@container) if @container.parent != stage || stage.children[stage.children.length - 1] != @container
 
+    @container.visible = !@level.preview()
+
     value = TimePanel.format(@time())
     if @text.text != value
       @shadow.text = value
