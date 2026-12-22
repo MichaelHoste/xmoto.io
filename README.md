@@ -1,5 +1,5 @@
-XMoto.io
-========
+XMoto.io | X-Moto on the web & mobile
+=====================================
 
 [X-Moto](https://xmoto.org), the 2D motocross platform game, in the browser:
 its thousands of levels, its original physics, the world records and their
@@ -64,7 +64,6 @@ render, the renderer), `resolution=1.5` (pixels drawn per pixel of the page,
  * [Big Head](https://xmoto.io/?level=1010&debug=true&debug_physics=true&physics.rider_head_size=0.5)
  * [Moon](https://xmoto.io/?level=1010&debug=true&physics.world_gravity=3)
  * [Furious](https://xmoto.io/?level=1010&debug=true&physics.engine_power_max=3000&physics.bike_wheel_roll_velocity_max=120&physics.rider_attitude_torque=20000)
- * [Original](https://xmoto.io/?level=943&debug=true&automatic_scale=false&manual_scale=false&default_scale.x=90&default_scale.y=-90&width=1024&height=768): the zoom and size of X-Moto, to compare screen to screen
 
 ## Development
 
