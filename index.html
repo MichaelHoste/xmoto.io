@@ -148,7 +148,7 @@
           mobile: mobile,
           levels_block: document.getElementById('levels-block') // (a phone: at the top right, TouchControls)
         }
-        // (a phone: "Tap to play", fullscreen and landscape, the level or the
+        // (a phone: "Tap to play", fullscreen, the level or the
         // replay from the start; a computer: "Click to play", the game
         // fullscreen, if the browser can)
         var can_fullscreen = document.fullscreenEnabled || document.webkitFullscreenEnabled
@@ -360,6 +360,7 @@
             opened:      function() {
               var l = window.xmoto_level
               if(l && l.input) l.input.release_keys()
+              if(mobile) XMotoMobile.landscape() // (the keyboard the right way up)
               if(mobile && l && l.options.playable && !l.paused) { l.paused = true; paused_by_list = l }
             },
             closed:      function() {

@@ -2049,20 +2049,6 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
   transition: opacity 0.35s ease;
 }
 
-html.mobile .mobile-start {
-  position: fixed;
-}
-
-/* (a phone held upright: the game behind is turned, hidden until the screen
-   has turned) */
-html.mobile-turned .mobile-start, .mobile-start.ms-turning {
-  background: #0b1118;
-}
-
-.mobile-start.ms-turning > * {
-  visibility: hidden;
-}
-
 .mobile-start.ms-hidden {
   opacity: 0;
   pointer-events: none;

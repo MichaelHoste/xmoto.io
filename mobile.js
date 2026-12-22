@@ -7,7 +7,7 @@
 //   (portrait: a phone that doesn't turn, or locked), the game is turned a
 //   quarter (class "mobile-turned"): turning the phone shows it the right
 //   way, the touch controls follow (elementFromPoint);
-// - the browsers only go fullscreen (and lock the landscape, Android) after a
+// - the browsers only go fullscreen (and lock the orientation, Android) after a
 //   tap: "Tap to play" over the game, the level starts again from there
 //   (a computer: "Click to play", the game fullscreen, show_start);
 // - installed on the home screen (manifest.json, the apple-* tags of
@@ -76,9 +76,9 @@
       var width = window.innerWidth, height = window.innerHeight;
       if (!width || !height) return;
       // (the keyboard of the filter of the levels shrinks the window: the
-      // layout waits)
+      // layout waits, unless the phone turns: another width)
       var focused = document.activeElement;
-      if (focused && /^(INPUT|TEXTAREA)$/.test(focused.tagName) && this.width) return;
+      if (focused && /^(INPUT|TEXTAREA)$/.test(focused.tagName) && width === this.width) return;
       var turned = height > width;
       var root   = document.documentElement;
       root.classList.toggle('mobile-turned', turned);
@@ -93,10 +93,7 @@
     },
 
     // "Tap to play" over the game: the tap goes fullscreen (the whole page,
-    // with the controls and the list of levels) and locks the landscape
-    // where the browser can (Android), then on_start(). On a phone held
-    // upright, it's upright too and hides the game until the screen has turned:
-    // the game, already turned a quarter by the page, would seem to turn twice.
+    // with the controls and the list of levels), then on_start().
     // A computer: "Click to play", the click or a key (both are gestures for
     // the browser) puts the game (the container) fullscreen. Escape leaves
     // it, the button of the bar (or f) returns to it
@@ -110,27 +107,17 @@
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>' +
         '</button>' +
         '<div class="ms-tap">' + (this.enabled ? 'Tap' : 'Click') + ' to play</div>';
-      (this.enabled ? document.body : container).appendChild(start); // (out of the game, that the page turns)
+      container.appendChild(start);
       document.documentElement.classList.add('ms-starting'); // (the name of the level waits)
 
-      var self = this, started = false;
+      var self = this;
       var play = function() {
-        if (started) return;
-        started = true;
         document.removeEventListener('keydown', key, true);
-        var turned = self.turned;
-        var ready  = self.fullscreen(self.enabled ? null : container);
-        var show   = function() {
-          start.classList.add('ms-hidden');
-          document.documentElement.classList.remove('ms-starting');
-          setTimeout(function() { start.remove(); }, 400);
-          on_start();
-        };
-        if (!turned) return show();
-        // (the screen turns; 1.5s at most, if the browser never answers)
-        start.classList.add('ms-turning');
-        Promise.race([ready, new Promise(function(resolve) { setTimeout(resolve, 1500); })])
-               .then(function() { setTimeout(show, 100); }); // (the new layout)
+        self.fullscreen(self.enabled ? null : container);
+        start.classList.add('ms-hidden');
+        document.documentElement.classList.remove('ms-starting');
+        setTimeout(function() { start.remove(); }, 400);
+        on_start();
       };
       // (the key goes on to the game too: ↑ starts riding. Not Escape nor
       // a shortcut of the browser: no gesture)
@@ -143,16 +130,27 @@
       if (!this.enabled) document.addEventListener('keydown', key, true);
     },
 
-    // (element: the game on a computer, else the whole page, in landscape).
-    // Returns a promise: done, or refused by the browser
+    // The list of levels opens: the keyboard of its filter follows the screen,
+    // not the game turned by the page. The screen turns to landscape and stays
+    // there (Android, in fullscreen)
+    landscape: function() {
+      if (!this.turned || !(document.fullscreenElement || document.webkitFullscreenElement)) return;
+      if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function() {});
+    },
+
+    // (element: the game on a computer, else the whole page). A phone keeps
+    // the orientation it has (Android): the page upright stays upright, the
+    // game is already turned a quarter. With a landscape lock, the screen would
+    // turn for nothing
     fullscreen: function(element) {
+      var orientation = this.turned && !this.app_fullscreen ? 'portrait-primary' : 'landscape';
       var root    = element || document.documentElement;
       var request = root.requestFullscreen || root.webkitRequestFullscreen;
       var lock = function() {
-        if (!element && screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape');
+        if (!element && screen.orientation && screen.orientation.lock) return screen.orientation.lock(orientation);
       };
       var in_fullscreen = this.app_fullscreen || !request || document.fullscreenElement || document.webkitFullscreenElement;
-      return new Promise(function(resolve) {
+      new Promise(function(resolve) {
         resolve(in_fullscreen ? null : request.call(root, { navigationUI: 'hide' }));
       }).then(lock).catch(function() {});
     }
