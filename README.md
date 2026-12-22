@@ -23,9 +23,9 @@ versions used general physics engines, and can still be played:
 | Version | Rendering | Physics | Play |
 |---|---|---|---|
 | **XMoto.io** | PixiJS 8 | X-Moto's (ODE, Chipmunk) | [xmoto.io](https://xmoto.io) |
-| [XMoto.js 3](https://github.com/MichaelHoste/xmoto.js/releases/tag/v3-threejs-planck) | Three.js r187 | Planck.js 1.5 | [js.xmoto.io/threejs](https://js.xmoto.io/threejs/) |
-| [XMoto.js 2](https://github.com/MichaelHoste/xmoto.js/releases/tag/v2-pixijs-planck) | PixiJS 8 | Planck.js 1.5 | [js.xmoto.io/planck](https://js.xmoto.io/planck/) |
-| [XMoto.js 1](https://github.com/MichaelHoste/xmoto.js/releases/tag/v1-pixijs-box2dweb) | PixiJS 8 | Box2DWeb | [js.xmoto.io/box2d](https://js.xmoto.io/box2d/) |
+| [XMoto.js](https://github.com/MichaelHoste/xmoto.js) | Three.js r187 | Planck.js 1.5 | [js.xmoto.io](https://js.xmoto.io) |
+| [XMoto.js v2](https://github.com/MichaelHoste/xmoto.js/releases/tag/v2-pixijs-planck) | PixiJS 8 | Planck.js 1.5 | [js.xmoto.io/planck](https://js.xmoto.io/planck/) |
+| [XMoto.js v1](https://github.com/MichaelHoste/xmoto.js/releases/tag/v1-pixijs-box2dweb) | PixiJS 8 | Box2DWeb | [js.xmoto.io/box2d](https://js.xmoto.io/box2d/) |
 
 ## Playing
 
