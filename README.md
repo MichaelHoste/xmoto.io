@@ -1,5 +1,5 @@
-XMoto.io | Play X-Moto in your browser or on mobile
-===================================================
+XMoto.io | X-Moto in browser & mobile
+=====================================
 
 [X-Moto](https://xmoto.org), the 2D motocross platform game, in the browser:
 its thousands of levels, its original physics, the world records and their
