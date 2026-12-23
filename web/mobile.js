@@ -10,7 +10,7 @@
 //   play": the page upright shows the game upright;
 // - the browsers only go fullscreen (and lock the landscape, Android) after a
 //   tap: "Tap to play" over the game, the level starts again from there
-//   (a computer: "Click to play", the game fullscreen, show_start);
+//   (a computer: "Click to play", the game fullscreen, show_start_screen);
 // - installed on the home screen (manifest.json, the apple-* tags of
 //   index.html): opened fullscreen (class "mobile-app"), no fullscreen to ask,
 //   only the landscape; opened "standalone" (a shortcut: the status bar
@@ -32,7 +32,7 @@
       var touch = window.matchMedia && matchMedia('(pointer: coarse)').matches && matchMedia('(hover: none)').matches;
       this.enabled = param ? param === 'true' : !!touch;
       if (!this.enabled) return;
-      this.starting = true; // (show_start comes later, the page is laid out now)
+      this.starting = true; // (show_start_screen comes later, the page is laid out now)
 
       var display = function(mode) { return window.matchMedia && matchMedia('(display-mode: ' + mode + ')').matches; };
       this.app_fullscreen = display('fullscreen');
@@ -102,26 +102,26 @@
     // A computer: "Click to play", the click or a key (both are gestures for
     // the browser) puts the game (the container) fullscreen. Escape leaves
     // it, the button of the bar (or f) returns to it
-    show_start: function(container, on_start) {
+    show_start_screen: function(container, on_start) {
       var start = document.createElement('div');
-      start.className = 'mobile-start';
+      start.className = 'start-screen';
       start.innerHTML =
         // (the logo of the page, #site-logo; a computer: it's above the game)
-        (this.enabled ? '<div class="ms-logo"><img src="web/images/logo.svg" alt="XMoto.io"><span class="site-logo-dot" aria-hidden="true"></span></div>' : '') +
-        '<button class="ms-play" type="button">' +
+        (this.enabled ? '<div class="start-logo"><img src="web/images/logo.svg" alt="XMoto.io"><span class="site-logo-dot" aria-hidden="true"></span></div>' : '') +
+        '<button class="start-play" type="button">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>' +
         '</button>' +
-        '<div class="ms-tap">' + (this.enabled ? 'Tap' : 'Click') + ' to play</div>';
+        '<div class="start-text">' + (this.enabled ? 'Tap' : 'Click') + ' to play</div>';
       container.appendChild(start);
       this.starting = true;
-      document.documentElement.classList.add('ms-starting'); // (the name of the level waits)
+      document.documentElement.classList.add('starting'); // (the name of the level waits)
 
       var self = this;
       var show = function() {
         self.starting = false;
         if (self.enabled) self.layout();
-        start.classList.add('ms-hidden');
-        document.documentElement.classList.remove('ms-starting');
+        start.classList.add('start-hidden');
+        document.documentElement.classList.remove('starting');
         setTimeout(function() { start.remove(); }, 400);
         on_start();
       };
@@ -132,7 +132,7 @@
         if (!self.enabled || window.innerWidth > window.innerHeight) return show();
         // (until the page has its new size; 1.5s at most, if the browser
         // doesn't answer; at once if it can't turn the screen: an iPhone)
-        start.classList.add('ms-turning');
+        start.classList.add('start-turning');
         var end = Date.now() + 1500, locked = null;
         ready.then(function(result) { locked = result; });
         var wait = function() {

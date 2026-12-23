@@ -124,7 +124,7 @@ body::after {
 /* (a frame of 54 units, centered on the slot of logo.svg, x=356..413: the
    fruit, 45 units high, ends on the baseline at the bottom of its bob. It
    turns only under the mouse, and stops where it is; the logo is a little
-   brighter then. On the start screen of a phone, it always turns: .ms-logo) */
+   brighter then. On the start screen of a phone, it always turns: .start-logo) */
 .site-logo-dot {
   position: absolute;
   left: calc(356.5 * var(--unit));
@@ -2038,7 +2038,7 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
 /* "Tap to play" (the first tap: fullscreen, landscape), "Click to play" on a
    computer: over the level, with the bike at the center (Level#preview): the
    logo (a phone) above it, the button and its text below */
-.mobile-start {
+.start-screen {
   position: absolute;
   inset: 0;
   z-index: 30;
@@ -2057,27 +2057,27 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
 }
 
 /* (the buttons of the game wait) */
-.ms-starting .tc-layer, .ms-starting .rp-player, .ms-starting #levels-block {
+.starting .tc-layer, .starting .rp-player, .starting #levels-block {
   visibility: hidden;
 }
 
 /* (tapped: the screen turns) */
-.mobile-start.ms-turning > * {
+.start-screen.start-turning > * {
   opacity: 0;
   transition: opacity 0.15s;
 }
 
-.mobile-start.ms-hidden {
+.start-screen.start-hidden {
   opacity: 0;
   pointer-events: none;
 }
 
-.ms-starting #level-name {
+.starting #level-name {
   visibility: hidden;
 }
 
 /* (#site-logo, bigger, its letters white) */
-.ms-logo {
+.start-logo {
   --unit: calc(100cqmin / 750);
   position: relative;
   grid-row: 1;
@@ -2087,17 +2087,17 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
   filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.6));
 }
 
-.ms-logo img {
+.start-logo img {
   display: block;
   height: 100%;
   filter: brightness(0) invert(1);
 }
 
-.ms-logo .site-logo-dot {
+.start-logo .site-logo-dot {
   animation-play-state: running;
 }
 
-.ms-play {
+.start-play {
   grid-row: 3;
   display: flex;
   align-items: center;
@@ -2110,20 +2110,20 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
   background: rgba(30, 167, 240, 0.9);
   color: #ffffff;
   box-shadow: 0 6px 24px rgba(30, 167, 240, 0.45);
-  animation: ms-pulse 1.8s ease-in-out infinite;
+  animation: start-pulse 1.8s ease-in-out infinite;
 }
 
-.ms-play svg {
+.start-play svg {
   width: 50%;
   margin-left: 5%;
 }
 
-@keyframes ms-pulse {
+@keyframes start-pulse {
   0%, 100% { transform: scale(1); }
   50%      { transform: scale(1.07); }
 }
 
-.ms-tap {
+.start-text {
   grid-row: 4;
   align-self: start;
   font-size: 16px;
