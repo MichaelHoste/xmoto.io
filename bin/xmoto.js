@@ -1583,8 +1583,8 @@
       var element, ref1, ref2;
       if (Level.fullscreen_element()) {
         return (ref1 = document.exitFullscreen || document.webkitExitFullscreen) != null ? ref1.call(document) : void 0;
-      } else if (this.options.mobile && window.XMotoMobile) {
-        return XMotoMobile.fullscreen(); // (and the landscape again)
+      } else if (window.XMotoMobile) { // (a phone: the landscape again; a computer: Escape)
+        return XMotoMobile.fullscreen(this.options.mobile ? null : $(this.options.container)[0]);
       } else {
         element = this.options.mobile ? document.documentElement : $(this.options.container)[0];
         return (ref2 = element.requestFullscreen || element.webkitRequestFullscreen) != null ? ref2.call(element) : void 0;

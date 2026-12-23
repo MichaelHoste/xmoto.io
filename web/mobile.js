@@ -161,7 +161,11 @@
     // Android turns the screen of a phone held upright. The game, turned by the
     // page until then, stays in place, but the keyboard of the filter of the
     // levels follows the screen: it would be sideways without this).
-    // Returns a promise: true if the screen is in landscape
+    // Returns a promise: true if the screen is in landscape.
+    // A computer: Escape is left to the page (escape_key), or the browser
+    // would leave the fullscreen when it closes the list of levels: an option
+    // for Firefox and Safari, the Keyboard Lock API for Chrome and Edge. An
+    // older browser: Escape leaves the fullscreen, always
     fullscreen: function(element) {
       var root    = element || document.documentElement;
       var request = root.requestFullscreen || root.webkitRequestFullscreen;
@@ -171,10 +175,24 @@
       };
       var in_fullscreen = this.app_fullscreen || !request || document.fullscreenElement || document.webkitFullscreenElement;
       return new Promise(function(resolve) {
-        resolve(in_fullscreen ? null : request.call(root, { navigationUI: 'hide' }));
-      }).then(lock).catch(function() { return false; });
+        resolve(in_fullscreen ? null : request.call(root, element ? { keyboardLock: 'browser' } : { navigationUI: 'hide' }));
+      }).catch(function(error) {
+        if (error.name !== 'NotSupportedError') throw error;
+        return request.call(root); // (no keyboardLock on this system)
+      }).then(function() {
+        if (element && navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(function() {});
+        return lock();
+      }).catch(function() { return false; });
+    },
+
+    // Escape in the game leaves the fullscreen (the list of levels, open,
+    // keeps its keys: it closes; not the repetition of the key that closed it)
+    escape_key: function(event) {
+      if (event.key !== 'Escape' || event.repeat || !document.fullscreenElement) return;
+      document.exitFullscreen().catch(function() {}); // (the browser already did)
     }
   };
 
   XMotoMobile.setup();
+  document.addEventListener('keydown', XMotoMobile.escape_key);
 })();
