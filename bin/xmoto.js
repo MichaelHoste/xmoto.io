@@ -2109,7 +2109,7 @@
   }).call(this);
 
   ReplayPlayer = (function() {
-    var GHOSTS, ICONS, IDLE_TIME, JUMP, SPEEDS;
+    var GHOSTS, HIDDEN_MOVE, ICONS, IDLE_TIME, JUMP, SPEEDS;
 
     // The bar at the bottom of the game (hidden after a while without moving the
     // mouse), the same for a level played and a watched replay.
@@ -2297,8 +2297,10 @@
             }
           });
         } else {
-          this.container.on('mousemove.rp-idle', () => {
-            return this.show_bar();
+          this.container.on('mousemove.rp-idle', (event) => {
+            if (!this.near_hidden(event)) {
+              return this.show_bar();
+            }
           }).on('mouseleave.rp-idle', () => {
             return this.hide_bar_later(0);
           });
@@ -2385,8 +2387,9 @@
         element = this.element;
         timeline = element.find('.rp-timeline');
         // a click on the game: play or pause, the bar shown (a double click: the
-        // fullscreen). Paused, the bar stays; playing, it's hidden after a while,
-        // or on a phone by a tap on it beside its buttons (hidden: a first tap shows it)
+        // fullscreen). Paused, the bar stays; playing, it's hidden after a while.
+        // A click on the bar beside its buttons hides it at once, paused or not
+        // (a phone: then a first tap on the game only shows it)
         element.find('.rp-screen').on('click', () => {
           if (this.level.options.mobile && this.idle()) {
             return this.show_bar();
@@ -2394,12 +2397,16 @@
             return this.toggle(true);
           }
         });
-        element.find('.rp-bar').on('click', (event) => {
-          if (!this.level.options.mobile || this.level.paused) {
-            return;
-          }
-          if ($(event.target).is('.rp-bar, .rp-controls, .rp-time, .rp-spacer')) {
-            return this.hide_bar();
+        // (the row of the buttons too: a phone gives a tap to what is clickable
+        // near the finger, it would be the timeline)
+        element.find('.rp-bar, .rp-controls').on('click', (event) => {
+          var on_button;
+          // (the path of the click: the icon of a button may be replaced by its click)
+          on_button = event.originalEvent.composedPath().some(function(e) {
+            return typeof e.matches === "function" ? e.matches('button, .rp-timeline, .rp-speed-menu') : void 0;
+          });
+          if (!on_button) {
+            return this.hide_bar(event);
           }
         });
         element.find('.rp-play').on('click', (event) => {
@@ -2523,7 +2530,7 @@
           this.level.paused = true;
           this.show_bar();
         }
-        if (this.level.paused) { // (paused: the bar stays)
+        if (this.level.paused && !this.hidden_at) { // (paused: the bar stays)
           this.element.removeClass('rp-idle');
         }
         if (!this.dragging) {
@@ -2661,17 +2668,27 @@
 
       show_bar() {
         var ref1;
+        this.hidden_at = null;
         if ((ref1 = this.element) != null) {
           ref1.removeClass('rp-idle');
         }
         return this.hide_bar_later(IDLE_TIME);
       }
 
-      // A tap on the bar on a phone: it goes at once
-      hide_bar() {
+      // A click on the bar: it goes at once (@hidden_at: where, until it's shown again)
+      hide_bar(event) {
         clearTimeout(this.idle_timer);
+        this.hidden_at = {
+          x: event.clientX,
+          y: event.clientY
+        };
         this.element.find('.rp-speed-menu').removeClass('rp-open');
         return this.element.addClass('rp-idle');
+      }
+
+      // The mouse, just after this click: it has to move away to show the bar again
+      near_hidden(event) {
+        return !!this.hidden_at && Math.hypot(event.clientX - this.hidden_at.x, event.clientY - this.hidden_at.y) < HIDDEN_MOVE;
       }
 
       hide_bar_later(delay) {
@@ -2712,7 +2729,9 @@
 
     JUMP = 500; // hundredths (← and →)
 
-    IDLE_TIME = 5000; // ms without moving the mouse (or a tap): the bar is hidden
+    HIDDEN_MOVE = 40; // px of the mouse, after a click that hides the bar, to show it again
+
+    IDLE_TIME = 3000; // ms without moving the mouse (or a tap): the bar is hidden
 
     ICONS = {
       play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
@@ -9459,7 +9478,7 @@
   }).call(this);
 
   TimePanel = (function() {
-    var DIGIT, FONT_SIZE, HIGHSCORE_NONE, MARGIN, RECORD_WIDTH, ROOM_NAME, SMALL_FONT_SIZE, STATUS_X1, STATUS_X2, STATUS_Y1, STATUS_Y2;
+    var DIGIT, FONT_SIZE, HIGHSCORE_NONE, MARGIN, RECORD_MAX, RECORD_WIDTH, ROOM_NAME, SMALL_FONT_SIZE, STATUS_X1, STATUS_X2, STATUS_Y1, STATUS_Y2;
 
     // Time of the game drawn in the canvas, like X-Moto's GameRenderer::renderTimePanel:
     // top left corner, medium font (DejaVu Sans, 22px), white with a black copy
@@ -9594,7 +9613,7 @@
 
       // The best time of the player and the world record (GameApp::getWorldRecord)
       render_scores() {
-        var best, label, player, record, results1;
+        var best, label, max, player, record, results1;
         best = this.level.personal_best != null ? TimePanel.format(this.level.personal_best) : HIGHSCORE_NONE;
         this.set_text(this.best_times, best);
         record = this.level.options.world_record;
@@ -9602,8 +9621,8 @@
           this.set_text(this.world_record, `${HIGHSCORE_NONE}: ${ROOM_NAME}`);
           return;
         }
-        // (a long name of player is cut, "…", at 45% of the width of the screen:
-        // once, when the record or the width changes)
+        // (a long name of player is cut, "…", at RECORD_WIDTH or RECORD_MAX: once,
+        // when the record or the width changes)
         if (record === this.record_shown && this.level.options.width === this.record_width) {
           return;
         }
@@ -9614,8 +9633,9 @@
         };
         player = record.player;
         this.set_text(this.world_record, label(player));
+        max = Math.min(RECORD_MAX, this.level.options.width * RECORD_WIDTH);
         results1 = [];
-        while (this.world_record.text.width > this.level.options.width * RECORD_WIDTH && player.length > 1) {
+        while (this.world_record.text.width > max && player.length > 1) {
           player = player.slice(0, -1);
           results1.push(this.set_text(this.world_record, label(`${player.trimEnd()}…`)));
         }
@@ -9778,7 +9798,9 @@
 
     SMALL_FONT_SIZE = 14;
 
-    RECORD_WIDTH = 0.45; // (the line of the world record: its player is cut at this part of the width of the screen)
+    RECORD_WIDTH = 0.45; // (the line of the world record: its player is cut at this part of the width of the screen...)
+
+    RECORD_MAX = 320; // px (... and at this width: a computer)
 
     MARGIN = 8; // px from the corner (X-Moto draws at 0, 0: here, the
 

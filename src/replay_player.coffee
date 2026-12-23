@@ -24,9 +24,10 @@
 # applies the events recorded in the replay: it is the same at each time.
 class ReplayPlayer
 
-  SPEEDS    = [0.5, 1, 2, 3]
-  JUMP      = 500  # hundredths (← and →)
-  IDLE_TIME = 5000 # ms without moving the mouse (or a tap): the bar is hidden
+  SPEEDS      = [0.5, 1, 2, 3]
+  JUMP        = 500  # hundredths (← and →)
+  HIDDEN_MOVE = 40   # px of the mouse, after a click that hides the bar, to show it again
+  IDLE_TIME   = 3000 # ms without moving the mouse (or a tap): the bar is hidden
 
   ICONS =
     play:       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>'
@@ -172,7 +173,7 @@ class ReplayPlayer
       # back with the click, bind_replay)
       @container.on('pointerdown.rp-idle pointerup.rp-idle', => @show_bar() if !@idle())
     else
-      @container.on('mousemove.rp-idle', => @show_bar())
+      @container.on('mousemove.rp-idle', (event) => @show_bar() if !@near_hidden(event))
                 .on('mouseleave.rp-idle', => @hide_bar_later(0))
 
     if @watching then @bind_replay() else @bind_game()
@@ -232,14 +233,18 @@ class ReplayPlayer
     timeline = element.find('.rp-timeline')
 
     # a click on the game: play or pause, the bar shown (a double click: the
-    # fullscreen). Paused, the bar stays; playing, it's hidden after a while,
-    # or on a phone by a tap on it beside its buttons (hidden: a first tap shows it)
+    # fullscreen). Paused, the bar stays; playing, it's hidden after a while.
+    # A click on the bar beside its buttons hides it at once, paused or not
+    # (a phone: then a first tap on the game only shows it)
     element.find('.rp-screen').on('click', =>
       if @level.options.mobile && @idle() then @show_bar() else @toggle(true)
     )
-    element.find('.rp-bar').on('click', (event) =>
-      return if !@level.options.mobile || @level.paused
-      @hide_bar() if $(event.target).is('.rp-bar, .rp-controls, .rp-time, .rp-spacer')
+    # (the row of the buttons too: a phone gives a tap to what is clickable
+    # near the finger, it would be the timeline)
+    element.find('.rp-bar, .rp-controls').on('click', (event) =>
+      # (the path of the click: the icon of a button may be replaced by its click)
+      on_button = event.originalEvent.composedPath().some((e) -> e.matches?('button, .rp-timeline, .rp-speed-menu'))
+      @hide_bar(event) if !on_button
     )
     element.find('.rp-play').on('click', (event) => @toggle(false); event.currentTarget.blur())
     element.find('.rp-exit').on('click', => @level.options.exit_replay?())
@@ -326,7 +331,7 @@ class ReplayPlayer
       @level.paused  = true
       @show_bar()
 
-    @element.removeClass('rp-idle') if @level.paused # (paused: the bar stays)
+    @element.removeClass('rp-idle') if @level.paused && !@hidden_at # (paused: the bar stays)
     @show_progress(Math.min(scene.time, @duration)) if !@dragging
     # (the icon only replaced when it changes: replaced under the cursor between
     # the press and the release, the click is lost)
@@ -412,14 +417,20 @@ class ReplayPlayer
     !!@element?.hasClass('rp-idle')
 
   show_bar: ->
+    @hidden_at = null
     @element?.removeClass('rp-idle')
     @hide_bar_later(IDLE_TIME)
 
-  # A tap on the bar on a phone: it goes at once
-  hide_bar: ->
+  # A click on the bar: it goes at once (@hidden_at: where, until it's shown again)
+  hide_bar: (event) ->
     clearTimeout(@idle_timer)
+    @hidden_at = { x: event.clientX, y: event.clientY }
     @element.find('.rp-speed-menu').removeClass('rp-open')
     @element.addClass('rp-idle')
+
+  # The mouse, just after this click: it has to move away to show the bar again
+  near_hidden: (event) ->
+    !!@hidden_at && Math.hypot(event.clientX - @hidden_at.x, event.clientY - @hidden_at.y) < HIDDEN_MOVE
 
   hide_bar_later: (delay) ->
     clearTimeout(@idle_timer)

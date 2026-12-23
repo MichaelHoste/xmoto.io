@@ -166,7 +166,7 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   `xmoto-last-level`), else 943 (Green Hill Zone Act 1). The
   arrows on the sides go to the level before/after in the order of the list
   (only the favorites if it shows them: `LevelPicker#neighbour`).
-- The bar under the game (`src/replay_player.coffee`, hidden after 5s without
+- The bar under the game (`src/replay_player.coffee`, hidden after 3s without
   moving the mouse on the container). Played: restart, sound, fullscreen, and
   "Race" with the chips "Your best" and "WR" (`Ghosts#toggle`; localStorage
   `xmoto-ghosts`; the record is only downloaded when its switch is

@@ -20,7 +20,8 @@ class TimePanel
 
   FONT_SIZE       = 22
   SMALL_FONT_SIZE = 14
-  RECORD_WIDTH    = 0.45 # (the line of the world record: its player is cut at this part of the width of the screen)
+  RECORD_WIDTH    = 0.45 # (the line of the world record: its player is cut at this part of the width of the screen...)
+  RECORD_MAX      = 320  # px (... and at this width: a computer)
   MARGIN          = 8  # px from the corner (X-Moto draws at 0, 0: here, the
                        # border of the page or of the screen is too close)
 
@@ -99,15 +100,16 @@ class TimePanel
       @set_text(@world_record, "#{HIGHSCORE_NONE}: #{ROOM_NAME}")
       return
 
-    # (a long name of player is cut, "…", at 45% of the width of the screen:
-    # once, when the record or the width changes)
+    # (a long name of player is cut, "…", at RECORD_WIDTH or RECORD_MAX: once,
+    # when the record or the width changes)
     return if record == @record_shown && @level.options.width == @record_width
     @record_shown = record
     @record_width = @level.options.width
     label  = (player) -> "#{TimePanel.format(record.time)}: #{ROOM_NAME} (#{player})"
     player = record.player
     @set_text(@world_record, label(player))
-    while @world_record.text.width > @level.options.width * RECORD_WIDTH && player.length > 1
+    max = Math.min(RECORD_MAX, @level.options.width * RECORD_WIDTH)
+    while @world_record.text.width > max && player.length > 1
       player = player.slice(0, -1)
       @set_text(@world_record, label("#{player.trimEnd()}…"))
 

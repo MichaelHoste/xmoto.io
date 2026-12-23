@@ -517,7 +517,7 @@ html:not(.mobile) #levels-block .level-favorite-button:hover {
 }
 
 /* (at the top right of the game, in it; a phone: in the buttons at the top.
-   A computer: shown and hidden with the bar of the game, 5s without moving
+   A computer: shown and hidden with the bar of the game, 3s without moving
    the mouse, the mouse out of the game, like the title of a video) */
 #levels-block {
   position: absolute;
@@ -1235,9 +1235,26 @@ html.lp-no-scroll {
 
 .rp-timeline {
   position: relative;
+  z-index: 1;
   height: 16px;
   cursor: pointer;
   touch-action: none;
+}
+
+/* (easier to catch: it's taken a little above and below too, over the empty
+   parts of the row of the buttons, not over the buttons) */
+.rp-timeline::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+.rp-button, .rp-speed, .rp-center {
+  z-index: 2;
+}
+
+.rp-button {
+  position: relative;
 }
 
 .rp-track {
@@ -2064,6 +2081,10 @@ html.mobile .rp-speed-menu {
 
 html.mobile .rp-timeline {
   height: 28px;
+}
+
+html.mobile .rp-timeline::after {
+  inset: -10px 0;
 }
 
 html.mobile .rp-track {
