@@ -177,6 +177,14 @@ body::after {
 #xmoto {
   position: relative;
   box-shadow: 0px 0px 30px #888;
+  user-select: none; /* (a game: no text selected, ex. the name of the level) */
+  -webkit-user-select: none;
+}
+
+/* (the filter of the levels) */
+#xmoto input {
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 /* (before its canvas, while the scripts load: the default size of the game,
