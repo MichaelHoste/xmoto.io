@@ -1,12 +1,13 @@
-XMoto.io | X-Moto on the web & mobile
-=====================================
+XMoto.io | Play X-Moto in your browser or on mobile
+===================================================
 
 [X-Moto](https://xmoto.org), the 2D motocross platform game, in the browser:
 its thousands of levels, its original physics, the world records and their
 replays. Written in [CoffeeScript](https://coffeescript.org), drawn with
 [PixiJS 8](https://pixijs.com).
 
-▶ **[Play on xmoto.io](https://xmoto.io)**, on a computer or a phone
+▶ **[Play on xmoto.io](https://xmoto.io)**, on a computer or a phone (it can be
+installed like an app)
 
 [![Green Hill Zone Act 1 (level 943) on a phone](web/images/demo.webp)](https://xmoto.io/?level=943)
 
