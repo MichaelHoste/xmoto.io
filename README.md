@@ -8,7 +8,7 @@ replays. Written in [CoffeeScript](https://coffeescript.org), drawn with
 
 ▶ **[Play on xmoto.io](https://xmoto.io)**, on a computer or a phone
 
-[![XMoto.io](image.jpg)](https://xmoto.io)
+[![XMoto.io](web/images/image.jpg)](https://xmoto.io)
 
 The bike, the camera, the Lua scripts of the levels, the physics blocks and the
 replays are ports of the original game (C++): they behave like in X-Moto, and
@@ -72,9 +72,9 @@ render, the renderer), `resolution=1.5` (pixels drawn per pixel of the page,
     ./node_modules/.bin/coffee -j bin/xmoto.js -wc src/*.coffee src/*/*.coffee   # compiles at each change (restart it after adding a file)
     node server.js             # http://localhost:3001
 
-`index.html` is the page of the game: it loads the libraries of `lib/`,
-`bin/xmoto.js` and calls `$.xmoto('l1.lvl', options)` (`src/main.coffee`
-lists the options).
+`index.html` is the page of the game (its styles, scripts, images and icons are
+in `web/`): it loads the libraries of `lib/`, `bin/xmoto.js` and calls
+`$.xmoto('l1.lvl', options)` (`src/main.coffee` lists the options).
 
 ### How it works
 

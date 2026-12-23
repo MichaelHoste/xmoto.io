@@ -130,12 +130,12 @@ git archive "$export_tree" | tar -x -C "$build"
 escape() { sed -e 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'; }
 commit_html="$short_sha"
 [ -z "$repo_url" ] || commit_html="<a href=\"$repo_url/commit/$sha\">$short_sha</a>"
-deploy_info="<div id=\"deploy-info\">" # styled in style.css
+deploy_info="<div id=\"deploy-info\">" # styled in web/style.css
 deploy_info+="Deployed commit $commit_html$changes${branch:+ (branch $(printf '%s' "$branch" | escape))}"
 deploy_info+=" on $(date '+%Y-%m-%d %H:%M')</div>"
 DEPLOY_INFO="$deploy_info" perl -0pi -e 's#</body>#$ENV{DEPLOY_INFO}\n</body>#i' "$build/index.html"
 
-# The version of each script and style in its address (style.css?v=...: from its
+# The version of each script and style in its address (web/style.css?v=...: from its
 # content): a browser that kept the old ones never mixes them with the new ones
 (cd "$build" && perl -MDigest::MD5=md5_hex -0pi -e '
   s{\b(src|href)="([^":?]+\.(?:js|css))"}{

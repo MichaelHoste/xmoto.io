@@ -107,7 +107,7 @@
       start.className = 'mobile-start';
       start.innerHTML =
         // (the logo of the page, #site-logo; a computer: it's above the game)
-        (this.enabled ? '<div class="ms-logo"><img src="images/logo.svg" alt="XMoto.io"><span class="site-logo-dot" aria-hidden="true"></span></div>' : '') +
+        (this.enabled ? '<div class="ms-logo"><img src="web/images/logo.svg" alt="XMoto.io"><span class="site-logo-dot" aria-hidden="true"></span></div>' : '') +
         '<button class="ms-play" type="button">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>' +
         '</button>' +

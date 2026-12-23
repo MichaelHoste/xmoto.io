@@ -150,7 +150,7 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
 - The level played: a pill in `#xmoto` (`#levels-block`, index.html), the
   same element on a computer (top right, hidden with the bar) and a phone
   (TouchControls, `options.levels_block`, kept from a level to the next). It
-  opens the list of levels (`level_picker.js`, in the container: shown in
+  opens the list of levels (`web/level_picker.js`, in the container: shown in
   fullscreen; it keeps the keys while open). Favorites: `LevelFavorites`
   (localStorage `xmoto-favorites`, level 943 at first). Without
   `?level=`, the page opens the last level played (localStorage
@@ -179,12 +179,12 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   on a computer only (a phone: speed first), no meter, the resolution of the
   screen (`devicePixelRatio` between 1 and 2). Changing the antialiasing or the
   resolution starts the level again (`$.xmoto.reload`).
-- The page (not on a phone): the logo `images/logo.svg` with X-Moto's
-  strawberry turning in its dot (`images/strawberry.png`), a "Fork me" pill.
+- The page (not on a phone): the logo `web/images/logo.svg` with X-Moto's
+  strawberry turning in its dot (`web/images/strawberry.png`), a "Fork me" pill.
 
 ## Phones and tablets
 
-`mobile.js`, `options.mobile`, `src/touch_controls.coffee`. A touch screen
+`web/mobile.js`, `options.mobile`, `src/touch_controls.coffee`. A touch screen
 without a mouse (`?mobile=true|false` forces it) gets the class `mobile` on
 `<html>`: the game fills the screen, turned a quarter when the page stays
 upright (`mobile-turned`; the touch zones follow with `elementFromPoint`).
@@ -218,7 +218,7 @@ upright (`mobile-turned`; the touch zones follow with `elementFromPoint`).
   (`TouchControls#vibrate`, Chrome on Android only). Tried and rejected: a
   vibration for the landings, leaning by tilting the phone (too difficult).
 - The renderer of the previous level is destroyed at each new level (its WebGL
-  context). Installable on the home screen (`manifest.json`, the `apple-*`
+  context). Installable on the home screen (`web/manifest.json`, the `apple-*`
   tags, no service worker needed), opened with `?app=true`: class
   `mobile-app` when fullscreen; "standalone" asks the fullscreen at the first
   tap. The game is drawn under the cutout of the camera (`viewport-fit=cover`).
