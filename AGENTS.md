@@ -172,7 +172,8 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   `xmoto-ghosts`; the record is only downloaded when its switch is
   on), their ▶ watches the run (`options.watch_replay`). Watched: a player
   like a video (timeline, speed, Space and ←/→), a square in the pill
-  "Replay" that plays the level, on a phone a × at the top right too
+  "Replay" that plays the level, on a phone a × at the top right too;
+  there, the first tap only shows the hidden buttons, like YouTube
   (`options.exit_replay`). Moving in time plays the steps without drawing nor
   sound (`Level#silent`), from the start when going back. The sound button
   mutes everything (`Sounds.muted`, localStorage `xmoto-muted`).

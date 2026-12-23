@@ -2286,6 +2286,13 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
 
 .tc-layer.tc-watching .tc-top {
   pointer-events: auto;
+  transition: opacity 0.3s;
+}
+
+/* (hidden with the bar of the replay: ReplayPlayer) */
+#xmoto:has(.rp-player.rp-idle) .tc-layer.tc-watching .tc-top {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .tc-pad {

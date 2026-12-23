@@ -143,12 +143,10 @@ class TouchControls
       layer.addEventListener('touchmove',  ((event) -> event.preventDefault()), { passive: false })
     else
       # (a watched replay: the layer catches the taps only while the menu is
-      # open, a tap beside it closes it, not a pause of the replay)
-      layer.addEventListener('pointerdown', (event) =>
-        return if !@menu_open || event.target.closest('.tc-top')
-        event.preventDefault()
-        event.stopPropagation()
-        @close_menu()
+      # open, a tap beside it closes it, not a pause of the replay: with its
+      # click, or the click would go on to the replay)
+      layer.addEventListener('click', (event) =>
+        @close_menu() if @menu_open && !event.target.closest('.tc-top')
       )
     layer.addEventListener('contextmenu', (event) -> event.preventDefault()) # (a long press)
 

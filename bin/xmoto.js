@@ -2126,8 +2126,11 @@
     // the fullscreen. Space plays or pauses, ← and → move by 5 seconds. In the
     // middle of the bar, "Replay WR" (the label of the replay, or its player)
     // blinks slowly, with a square (in the place of the ▶ that started it) that
-    // leaves the replay: the level is played (options.exit_replay). Escape does it too, and on
-    // a phone the × in the top right corner (TouchControls: it stays when the bar is hidden).
+    // leaves the replay: the level is played (options.exit_replay). Escape
+    // does it too, and on a phone the × in the top right corner (TouchControls).
+
+    // On a phone, the buttons at the top are hidden with the bar, and the first tap
+    // on the game only shows them again (the next one pauses), like YouTube.
 
     // Moving in time: the level is played again without drawing nor sound, from
     // the start (back in time) or from now (forward). Watched, the level only
@@ -2283,11 +2286,23 @@
         // the bar is hidden after a while without moving the mouse (the game
         // played, the replay playing; the container: the level at its top right
         // too, index.html)
-        this.container.off('.rp-idle').on('mousemove.rp-idle', () => {
-          return this.show_bar();
-        }).on('mouseleave.rp-idle', () => {
-          return this.hide_bar_later(0);
-        });
+        this.container.off('.rp-idle');
+        if (this.level.options.mobile) {
+          // (the fingers only: a tap sends a mousemove too, before its click, that
+          // would press a button just shown under the finger. Hidden, the bar comes
+          // back with the click, bind_replay)
+          this.container.on('pointerdown.rp-idle pointerup.rp-idle', () => {
+            if (!this.idle()) {
+              return this.show_bar();
+            }
+          });
+        } else {
+          this.container.on('mousemove.rp-idle', () => {
+            return this.show_bar();
+          }).on('mouseleave.rp-idle', () => {
+            return this.hide_bar_later(0);
+          });
+        }
         if (this.watching) {
           return this.bind_replay();
         } else {
@@ -2371,9 +2386,13 @@
         timeline = element.find('.rp-timeline');
         // a click on the game: play or pause, the bar shown (a double click: the
         // fullscreen). Paused, the bar stays; playing, it's hidden after a while,
-        // or on a phone by a tap on it beside its buttons
+        // or on a phone by a tap on it beside its buttons (hidden: a first tap shows it)
         element.find('.rp-screen').on('click', () => {
-          return this.toggle(true);
+          if (this.level.options.mobile && this.idle()) {
+            return this.show_bar();
+          } else {
+            return this.toggle(true);
+          }
         });
         element.find('.rp-bar').on('click', (event) => {
           if (!this.level.options.mobile || this.level.paused) {
@@ -2635,6 +2654,11 @@
         return this.element.find('.rp-sound').html(Sounds.muted ? ICONS.muted : ICONS.sound).attr('title', Sounds.muted ? 'Sound off' : 'Sound on').toggleClass('rp-off', Sounds.muted);
       }
 
+      idle() {
+        var ref1;
+        return !!((ref1 = this.element) != null ? ref1.hasClass('rp-idle') : void 0);
+      }
+
       show_bar() {
         var ref1;
         if ((ref1 = this.element) != null) {
@@ -2656,7 +2680,10 @@
           if (!this.element || (this.watching && this.level.paused) || this.dragging || this.element.find('.rp-speed-menu').hasClass('rp-open')) {
             return;
           }
-          if (delay > 0 && this.element.find('.rp-bar:hover').length) {
+          if (this.level.preview()) { // (behind the start screen)
+            return this.hide_bar_later(IDLE_TIME);
+          }
+          if (delay > 0 && !this.level.options.mobile && this.element.find('.rp-bar:hover').length) { // (a phone: :hover stays after a tap)
             return;
           }
           return this.element.addClass('rp-idle');
@@ -2866,14 +2893,12 @@
           });
         } else {
           // (a watched replay: the layer catches the taps only while the menu is
-          // open, a tap beside it closes it, not a pause of the replay)
-          layer.addEventListener('pointerdown', (event) => {
-            if (!this.menu_open || event.target.closest('.tc-top')) {
-              return;
+          // open, a tap beside it closes it, not a pause of the replay: with its
+          // click, or the click would go on to the replay)
+          layer.addEventListener('click', (event) => {
+            if (this.menu_open && !event.target.closest('.tc-top')) {
+              return this.close_menu();
             }
-            event.preventDefault();
-            event.stopPropagation();
-            return this.close_menu();
           });
         }
         layer.addEventListener('contextmenu', function(event) {

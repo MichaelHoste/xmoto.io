@@ -13,8 +13,11 @@
 # the fullscreen. Space plays or pauses, ← and → move by 5 seconds. In the
 # middle of the bar, "Replay WR" (the label of the replay, or its player)
 # blinks slowly, with a square (in the place of the ▶ that started it) that
-# leaves the replay: the level is played (options.exit_replay). Escape does it too, and on
-# a phone the × in the top right corner (TouchControls: it stays when the bar is hidden).
+# leaves the replay: the level is played (options.exit_replay). Escape
+# does it too, and on a phone the × in the top right corner (TouchControls).
+#
+# On a phone, the buttons at the top are hidden with the bar, and the first tap
+# on the game only shows them again (the next one pauses), like YouTube.
 #
 # Moving in time: the level is played again without drawing nor sound, from
 # the start (back in time) or from now (forward). Watched, the level only
@@ -162,8 +165,15 @@ class ReplayPlayer
     # the bar is hidden after a while without moving the mouse (the game
     # played, the replay playing; the container: the level at its top right
     # too, index.html)
-    @container.off('.rp-idle').on('mousemove.rp-idle', => @show_bar())
-                              .on('mouseleave.rp-idle', => @hide_bar_later(0))
+    @container.off('.rp-idle')
+    if @level.options.mobile
+      # (the fingers only: a tap sends a mousemove too, before its click, that
+      # would press a button just shown under the finger. Hidden, the bar comes
+      # back with the click, bind_replay)
+      @container.on('pointerdown.rp-idle pointerup.rp-idle', => @show_bar() if !@idle())
+    else
+      @container.on('mousemove.rp-idle', => @show_bar())
+                .on('mouseleave.rp-idle', => @hide_bar_later(0))
 
     if @watching then @bind_replay() else @bind_game()
 
@@ -223,8 +233,10 @@ class ReplayPlayer
 
     # a click on the game: play or pause, the bar shown (a double click: the
     # fullscreen). Paused, the bar stays; playing, it's hidden after a while,
-    # or on a phone by a tap on it beside its buttons
-    element.find('.rp-screen').on('click', => @toggle(true))
+    # or on a phone by a tap on it beside its buttons (hidden: a first tap shows it)
+    element.find('.rp-screen').on('click', =>
+      if @level.options.mobile && @idle() then @show_bar() else @toggle(true)
+    )
     element.find('.rp-bar').on('click', (event) =>
       return if !@level.options.mobile || @level.paused
       @hide_bar() if $(event.target).is('.rp-bar, .rp-controls, .rp-time, .rp-spacer')
@@ -396,6 +408,9 @@ class ReplayPlayer
                               .attr('title', if Sounds.muted then 'Sound off' else 'Sound on')
                               .toggleClass('rp-off', Sounds.muted)
 
+  idle: ->
+    !!@element?.hasClass('rp-idle')
+
   show_bar: ->
     @element?.removeClass('rp-idle')
     @hide_bar_later(IDLE_TIME)
@@ -410,7 +425,8 @@ class ReplayPlayer
     clearTimeout(@idle_timer)
     @idle_timer = setTimeout(=>
       return if !@element || (@watching && @level.paused) || @dragging || @element.find('.rp-speed-menu').hasClass('rp-open')
-      return if delay > 0 && @element.find('.rp-bar:hover').length
+      return @hide_bar_later(IDLE_TIME) if @level.preview() # (behind the start screen)
+      return if delay > 0 && !@level.options.mobile && @element.find('.rp-bar:hover').length # (a phone: :hover stays after a tap)
       @element.addClass('rp-idle')
     , delay)
 
