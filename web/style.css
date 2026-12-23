@@ -124,7 +124,7 @@ body::after {
 /* (a frame of 54 units, centered on the slot of logo.svg, x=356..413: the
    fruit, 45 units high, ends on the baseline at the bottom of its bob. It
    turns only under the mouse, and stops where it is; the logo is a little
-   brighter then) */
+   brighter then. On the start screen of a phone, it always turns: .ms-logo) */
 .site-logo-dot {
   position: absolute;
   left: calc(356.5 * var(--unit));
@@ -2091,6 +2091,10 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
   display: block;
   height: 100%;
   filter: brightness(0) invert(1);
+}
+
+.ms-logo .site-logo-dot {
+  animation-play-state: running;
 }
 
 .ms-play {
