@@ -362,8 +362,8 @@ class Level
   toggle_fullscreen: ->
     if Level.fullscreen_element()
       (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)
-    else if window.XMotoMobile # (a phone: the landscape again; a computer: Escape)
-      XMotoMobile.fullscreen(if @options.mobile then null else $(@options.container)[0])
+    else if window.XMotoFullscreen # (a phone: the landscape again; a computer: Escape)
+      XMotoFullscreen.request(if @options.mobile then null else $(@options.container)[0])
     else
       element = if @options.mobile then document.documentElement else $(@options.container)[0]
       (element.requestFullscreen || element.webkitRequestFullscreen)?.call(element)
@@ -428,11 +428,11 @@ class Level
     @camera.scale.y = Constants.default_scale.y
     @camera.previous = null
 
-  # The level is only a preview, behind the start screen (mobile.js): only the
+  # The level is only a preview, behind the start screen (fullscreen.js): only the
   # bike, at the center and closer (Camera), without the clock, the messages and
   # the ghosts
   preview: ->
-    !!window.XMotoMobile?.starting
+    !!window.XMotoFullscreen?.starting
 
   exit_fullscreen: ->
     return if !@fullscreen || @options.mobile # (a phone: the whole screen anyway)

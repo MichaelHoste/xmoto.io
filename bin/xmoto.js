@@ -1583,8 +1583,8 @@
       var element, ref1, ref2;
       if (Level.fullscreen_element()) {
         return (ref1 = document.exitFullscreen || document.webkitExitFullscreen) != null ? ref1.call(document) : void 0;
-      } else if (window.XMotoMobile) { // (a phone: the landscape again; a computer: Escape)
-        return XMotoMobile.fullscreen(this.options.mobile ? null : $(this.options.container)[0]);
+      } else if (window.XMotoFullscreen) { // (a phone: the landscape again; a computer: Escape)
+        return XMotoFullscreen.request(this.options.mobile ? null : $(this.options.container)[0]);
       } else {
         element = this.options.mobile ? document.documentElement : $(this.options.container)[0];
         return (ref2 = element.requestFullscreen || element.webkitRequestFullscreen) != null ? ref2.call(element) : void 0;
@@ -1682,12 +1682,12 @@
       return this.camera.previous = null;
     }
 
-    // The level is only a preview, behind the start screen (mobile.js): only the
+    // The level is only a preview, behind the start screen (fullscreen.js): only the
     // bike, at the center and closer (Camera), without the clock, the messages and
     // the ghosts
     preview() {
       var ref1;
-      return !!((ref1 = window.XMotoMobile) != null ? ref1.starting : void 0);
+      return !!((ref1 = window.XMotoFullscreen) != null ? ref1.starting : void 0);
     }
 
     exit_fullscreen() {

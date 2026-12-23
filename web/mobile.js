@@ -8,9 +8,8 @@
 //   quarter (class "mobile-turned"): turning the phone shows it the right
 //   way, the touch controls follow (elementFromPoint). Not before "Tap to
 //   play": the page upright shows the game upright;
-// - the browsers only go fullscreen (and lock the landscape, Android) after a
-//   tap: "Tap to play" over the game, the level starts again from there
-//   (a computer: "Click to play", the game fullscreen, show_start_screen);
+// - the start screen ("Tap to play") and the fullscreen: fullscreen.js, for the
+//   computers too;
 // - installed on the home screen (manifest.json, the apple-* tags of
 //   index.html): opened fullscreen (class "mobile-app"), no fullscreen to ask,
 //   only the landscape; opened "standalone" (a shortcut: the status bar
@@ -22,7 +21,6 @@
   var XMotoMobile = window.XMotoMobile = {
     enabled:   false,
     turned:    false, // the page is upright: the game is turned
-    starting:  false, // the start screen is shown: the level is a preview (Level#preview)
     installed: false, // opened from the home screen
     app_fullscreen: false, // (installed, and opened fullscreen)
 
@@ -32,7 +30,7 @@
       var touch = window.matchMedia && matchMedia('(pointer: coarse)').matches && matchMedia('(hover: none)').matches;
       this.enabled = param ? param === 'true' : !!touch;
       if (!this.enabled) return;
-      this.starting = true; // (show_start_screen comes later, the page is laid out now)
+      XMotoFullscreen.starting = true; // (show_start_screen comes later, the page is laid out now)
 
       var display = function(mode) { return window.matchMedia && matchMedia('(display-mode: ' + mode + ')').matches; };
       this.app_fullscreen = display('fullscreen');
@@ -82,7 +80,7 @@
       // layout waits, unless the phone turns: another width)
       var focused = document.activeElement;
       if (focused && /^(INPUT|TEXTAREA)$/.test(focused.tagName) && width === this.width) return;
-      var turned = height > width && !this.starting;
+      var turned = height > width && !XMotoFullscreen.starting;
       var root   = document.documentElement;
       root.classList.toggle('mobile-turned', turned);
       // (fullscreen: no button to leave it, the back of the phone does; the
@@ -93,106 +91,8 @@
       var changed = turned !== this.turned || width !== this.width || height !== this.height;
       this.turned = turned; this.width = width; this.height = height;
       if (changed) window.dispatchEvent(new Event('xmoto-layout'));
-    },
-
-    // "Tap to play" over the game: the tap goes fullscreen (the whole page,
-    // with the controls and the list of levels), then on_start(), once the
-    // screen has turned (a phone held upright: the game stays upright until
-    // then, it turns only once).
-    // A computer: "Click to play", the click or a key (both are gestures for
-    // the browser) puts the game (the container) fullscreen. Escape leaves
-    // it, the button of the bar (or f) returns to it
-    show_start_screen: function(container, on_start) {
-      var start = document.createElement('div');
-      start.className = 'start-screen';
-      start.innerHTML =
-        // (the logo of the page, #site-logo; a computer: it's above the game)
-        (this.enabled ? '<div class="start-logo"><img src="web/images/logo.svg" alt="XMoto.io"><span class="site-logo-dot" aria-hidden="true"></span></div>' : '') +
-        '<button class="start-play" type="button">' +
-          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>' +
-        '</button>' +
-        '<div class="start-text">' + (this.enabled ? 'Tap' : 'Click') + ' to play</div>';
-      container.appendChild(start);
-      this.starting = true;
-      document.documentElement.classList.add('starting'); // (the name of the level waits)
-
-      var self = this;
-      var show = function() {
-        self.starting = false;
-        if (self.enabled) self.layout();
-        start.classList.add('start-hidden');
-        document.documentElement.classList.remove('starting');
-        setTimeout(function() { start.remove(); }, 400);
-        on_start();
-      };
-      var play = function() {
-        start.removeEventListener('click', play);
-        document.removeEventListener('keydown', key, true);
-        var ready = self.fullscreen(self.enabled ? null : container);
-        if (!self.enabled || window.innerWidth > window.innerHeight) return show();
-        // (until the page has its new size; 1.5s at most, if the browser
-        // doesn't answer; at once if it can't turn the screen: an iPhone)
-        start.classList.add('start-turning');
-        var end = Date.now() + 1500, locked = null;
-        ready.then(function(result) { locked = result; });
-        var wait = function() {
-          if (window.innerWidth > window.innerHeight || locked === false || Date.now() > end) show();
-          else setTimeout(wait, 30);
-        };
-        wait();
-      };
-      // (the key goes on to the game too: ↑ starts riding. Not Escape nor
-      // a shortcut of the browser: no gesture)
-      var key = function(event) {
-        if (event.key === 'Escape' || event.key === 'Tab' || event.ctrlKey || event.metaKey || event.altKey) return;
-        if (/^(Shift|Control|Alt|Meta|CapsLock|Fn)$/.test(event.key)) return;
-        if (!document.activeElement || !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) play();
-      };
-      start.addEventListener('click', play);
-      // (the button looks pressed, a finger or the mouse)
-      start.addEventListener('pointerdown', function() { start.classList.add('start-pressed'); });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(type) {
-        start.addEventListener(type, function() { start.classList.remove('start-pressed'); });
-      });
-      if (!this.enabled) document.addEventListener('keydown', key, true);
-    },
-
-    // (element: the game on a computer, else the whole page, in landscape:
-    // Android turns the screen of a phone held upright. The game, turned by the
-    // page until then, stays in place, but the keyboard of the filter of the
-    // levels follows the screen: it would be sideways without this).
-    // Returns a promise: true if the screen is in landscape.
-    // A computer: Escape is left to the page (escape_key), or the browser
-    // would leave the fullscreen when it closes the list of levels: an option
-    // for Firefox and Safari, the Keyboard Lock API for Chrome and Edge. An
-    // older browser: Escape leaves the fullscreen, always
-    fullscreen: function(element) {
-      var root    = element || document.documentElement;
-      var request = root.requestFullscreen || root.webkitRequestFullscreen;
-      var lock = function() {
-        if (element || !screen.orientation || !screen.orientation.lock) return false;
-        return screen.orientation.lock('landscape').then(function() { return true; });
-      };
-      var in_fullscreen = this.app_fullscreen || !request || document.fullscreenElement || document.webkitFullscreenElement;
-      return new Promise(function(resolve) {
-        resolve(in_fullscreen ? null : request.call(root, element ? { keyboardLock: 'browser' } : { navigationUI: 'hide' }));
-      }).catch(function(error) {
-        if (error.name !== 'NotSupportedError') throw error;
-        return request.call(root); // (no keyboardLock on this system)
-      }).then(function() {
-        if (element && navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(function() {});
-        return lock();
-      }).catch(function() { return false; });
-    },
-
-    // Escape in the game leaves the fullscreen (the list of levels, open,
-    // keeps its keys: it closes; not the repetition of the key that closed it)
-    escape_key: function(event) {
-      if (event.key !== 'Escape' || event.repeat || !document.fullscreenElement) return;
-      document.exitFullscreen().catch(function() {}); // (the browser already did)
     }
   };
 
   XMotoMobile.setup();
-  document.addEventListener('keydown', XMotoMobile.escape_key);
 })();

@@ -182,6 +182,11 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   times are written like X-Moto 0.6.3 ("00:12:34"); the time panel uses a
   `PIXI.BitmapText` (a `PIXI.Text` changed at each frame was drawn again and
   sent to the graphics chip).
+- `web/fullscreen.js` (computers and phones): the start screen and the
+  fullscreen. In fullscreen on a computer, Escape is left to the page
+  (`keyboardLock` in Firefox and Safari, the Keyboard Lock API in Chrome): it
+  closes the list of levels if it's open, else leaves the fullscreen
+  (`escape_key`).
 - `GameSettings` (src/game_settings.coffee): antialiasing, `?fps=true` (the
   meter) and the resolution. The URL wins, else on a phone the menu of the gear
   (localStorage `xmoto-settings`), else the defaults: antialiasing
