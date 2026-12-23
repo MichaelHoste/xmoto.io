@@ -66,7 +66,7 @@ class Level
   new_player_moto: ->
     replay = @options.check_replay
     if replay
-      new Moto(this, false, => new ReplayBikePhysics(replay, { all_states: true, penalties: => @scene.penalties }))
+      new Moto(this, false, => new ReplayBikePhysics(replay, { check: true, penalties: => @scene.penalties }))
     else
       new Moto(this)
 
@@ -267,6 +267,7 @@ class Level
     @last_frame_time = frame_time
 
     @physics.update()
+    @camera.compute_aabb()
 
     @sky      .update()
     @layers   .update()
@@ -416,6 +417,7 @@ class Level
     Constants.default_scale = { x: @original_scale.x * ratio, y: @original_scale.y * ratio }
     @camera.scale.x = Constants.default_scale.x
     @camera.scale.y = Constants.default_scale.y
+    @camera.previous = null
 
   # The level is only a preview, behind the start screen (mobile.js): only the
   # bike, at the center and closer (Camera), without the clock, the messages and
@@ -430,6 +432,7 @@ class Level
     Constants.default_scale = @original_scale
     @camera.scale.x = @original_scale.x
     @camera.scale.y = @original_scale.y
+    @camera.previous = null
 
   resize: (width, height) ->
     return if width == @options.width && height == @options.height

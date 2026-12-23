@@ -13,6 +13,7 @@ class Entities
     @interactive  = [] # entities touched by the bikes (strawberries, wreckers, end of level, checkpoints)
     @by_id        = {}
     @wreckers     = []
+    @moved        = [] # moved by the script since the start
 
   parse: (xml) ->
     xml_entities = $(xml).find('entity')
@@ -219,6 +220,8 @@ class Entities
       entity.alive      = true
       entity.draw_angle = entity.position.angle
       @set_position(entity, entity.initial_position.x, entity.initial_position.y)
+      entity.previous   = null
+    @moved = []
 
   # Taken or destroyed (Level::killEntity)
   # Level::getEntityById: the first living entity with this id, else the
@@ -237,8 +240,21 @@ class Entities
     entity.alive = true
     @grid?.add(entity)
 
+  set_moved: (entity) ->
+    return if entity.previous
+    entity.previous = { x: entity.position.x, y: entity.position.y, angle: entity.draw_angle }
+    @moved.push(entity)
+
+  remember: ->
+    for entity in @moved
+      entity.previous.x     = entity.position.x
+      entity.previous.y     = entity.position.y
+      entity.previous.angle = entity.draw_angle
+    return
+
   # Scene::SetEntityPos
   set_position: (entity, x, y) ->
+    @set_moved(entity)
     entity.position.x = Math.fround(x)
     entity.position.y = Math.fround(y)
     entity.aabb       = @compute_aabb(entity) if entity.aabb
@@ -259,13 +275,23 @@ class Entities
   translate: (entity, x, y) ->
     @set_position(entity, Math.fround(entity.position.x + x), Math.fround(entity.position.y + y))
 
+  turn: (entity, angle) ->
+    @set_moved(entity)
+    entity.draw_angle = Math.fround(entity.draw_angle + angle)
+
   update: ->
     if !Constants.debug_physics
       for entity in @list
         if entity.graphics
-          entity.graphics.x        =  entity.position.x
-          entity.graphics.y        = -entity.position.y
-          entity.graphics.rotation = -entity.draw_angle
+          position = entity.position
+          angle    = entity.draw_angle
+          if entity.previous
+            position = @level.physics.between_points(entity.previous, position)
+            angle    = @level.physics.between_angles(entity.previous.angle, angle)
+
+          entity.graphics.x        =  position.x
+          entity.graphics.y        = -position.y
+          entity.graphics.rotation = -angle
 
           entity.graphics.visible = @visible(entity)
           @update_animation(entity) if entity.graphics.visible && entity.frames_count

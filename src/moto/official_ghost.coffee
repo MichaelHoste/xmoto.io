@@ -1,12 +1,13 @@
-# A bike that follows an official X-Moto replay (OfficialReplay), like
-# X-Moto's FileGhost (src/xmscene/BikeGhost.cpp): it reads the states of the
-# replay and interpolates them (cubic interpolation between 4 states). It has
-# the interface of BikePhysics that Moto, the camera and the scene use.
+# A bike that follows an official X-Moto replay (OfficialReplay): the replay
+# has 25 states per second, the steps in between are interpolated. It has the
+# interface of BikePhysics that Moto, the camera and the scene use.
 #
-# X-Moto's ghost reads 2 states each time it moves its buffer forward
-# (FileGhost::updateToTime calls Replay::loadState twice): it only uses 1
-# state out of 2. all_states: true uses every state instead (the replay check,
-# that needs the positions of the bike as precise as possible).
+# Like X-Moto's FileGhost (src/xmscene/BikeGhost.cpp), but smoother: X-Moto
+# only uses 1 state out of 2 and its cubic curve isn't regular (the bike
+# slows down and speeds up 12 times per second, even at a constant speed).
+#
+# check: true (the replay check, test/replays): what the replay doesn't have is
+# guessed too (the other rider, the speed).
 class ReplayBikePhysics
 
   INTERPOLATION_MAXIMUM_TIME  = 300
@@ -14,7 +15,7 @@ class ReplayBikePhysics
 
   constructor: (replay, options = {}) ->
     @replay     = replay
-    @all_states = options.all_states || false
+    @check      = options.check || false
     @scene_penalties = options.penalties # (replay check) the penalties of the scene played
     @p          = BikePhysics.float_settings(Constants.physics)
     @controller = new BikeController()
@@ -33,16 +34,11 @@ class ReplayBikePhysics
     @eof    = false
 
     # The times of the teleportations of the script: the bike isn't
-    # interpolated through them (replay check). Watched (teleports: true), the
-    # bike jumps in the step where the event is applied, with the camera moves
-    # of the script (X-Moto's ghost jumps at the next state it reads: up to 8
-    # steps later, the camera looks at nothing meanwhile)
-    @teleports = if @all_states
-      (@real_time(e.time) for e in replay.events when e.type in ['SetPlayerPosition', 'SetPlayersPosition'])
-    else if options.teleports
-      (e.time for e in replay.events when e.type in ['SetPlayerPosition', 'SetPlayersPosition'])
-    else
-      []
+    # interpolated through them, it jumps in the step of the event, with the
+    # camera (X-Moto's ghost jumps later)
+    @teleports = for e in replay.events when e.type in ['SetPlayerPosition', 'SetPlayersPosition']
+      if @check then @real_time(e.time) else e.time
+
     first   = @peek_state()
     @buffer = [first, first, first, first] # 50% of the states before the time, 50% after
 
@@ -54,7 +50,7 @@ class ReplayBikePhysics
     # (replay check) before its first step, the bike is at the start of the
     # level, facing right (PlayerLocalBiker::initToPosition): the first state
     # of the replay is after the first step (the player may have turned)
-    if @all_states && first.game_time <= 1
+    if @check && first.game_time <= 1
       @create_rider_simulation(first.center)
       Object.assign(@state, @rider_simulation.state)
       @dir = 1
@@ -73,7 +69,7 @@ class ReplayBikePhysics
   # forward, the states of the replay jump (ex. 6909, then 7003 after a
   # penalty of 0.9s at 6913, 4 steps later)
   states: ->
-    return @replay.states if !@all_states
+    return @replay.states if !@check
     @real_states ?= (Object.assign({}, s, { game_time: @real_time(s.game_time) }) for s in @replay.unbiased_states())
 
   # (the time of a state or of an event of the replay, without the penalties before it)
@@ -113,15 +109,11 @@ class ReplayBikePhysics
           read = false
         else
           b[3] = @load_state()
-          @load_state() if !@all_states # (X-Moto reads it again in its m_bikeState)
           read = true
         break if !(b[2].game_time < time && read)
 
-      # (X-Moto shows the last state of the past here, up to 3 hundredths
-      # late: the replay check interpolates instead)
       @set_state(b[1])
-      @interpolate(time) if @all_states
-      @set_state(b[2]) if !@all_states && @after_teleport(time)
+      @interpolate(time)
 
       if b[2].game_time - b[1].game_time > 0
         dx = F(b[2].center.x - b[1].center.x)
@@ -133,7 +125,7 @@ class ReplayBikePhysics
     @change_dir_per = 0.0 if previous_dir != @dir
     @teleported     = false
     @update_velocities(previous_center)
-    if @all_states
+    if @check
       @update_live_velocity()
       @simulate_other_rider()
 
@@ -145,57 +137,34 @@ class ReplayBikePhysics
     distance = F(Math.sqrt(F(F(dx * dx) + F(dy * dy))))
     can      = b[2].game_time - b[1].game_time < INTERPOLATION_MAXIMUM_TIME && distance < INTERPOLATION_MAXIMUM_SPACE && !@teleported
 
-    # (watched) a teleportation between the 2 states: the state before it
-    # stays, then the state after it
-    if !@all_states && @teleport_between(b[1], b[2])
-      @set_state(b[2]) if @after_teleport(time)
-      return
-
-    # (replay check) a teleportation of the script between the 2 states:
-    # before it, the bike goes on (from the 2 states before); after it, the
-    # state after (a teleportation is a big move: X-Moto doesn't interpolate)
-    teleport = @teleports.find((t) -> t > b[1].game_time && t <= b[2].game_time)
+    teleport = @teleport_between(b[1], b[2])
     if teleport?
-      if time < teleport
+      # (watched, the event is applied one step later: OfficialGhost#execute_events)
+      if time < teleport || (time == teleport && !@check)
         @set_state(ReplayBikePhysics.extrapolate(b[0], b[1], time))
         @guessed = true
       else
         @set_state(b[2])
       return
 
+    # (a big move is a teleportation: X-Moto doesn't interpolate)
     return if !can || b[2].game_time - b[1].game_time <= 0
 
-    # (replay check) the direction changes between the 2 states: the state
-    # before goes on until the middle of the interval, then the state after
-    if @all_states && b[1].dir != b[2].dir
-      @guessed = true
-      if time - b[1].game_time < (b[2].game_time - b[1].game_time) / 2
-        @set_state(if b[0].dir == b[1].dir then ReplayBikePhysics.extrapolate(b[0], b[1], time) else b[1])
-      else
-        @set_state(if b[3].dir == b[2].dir then ReplayBikePhysics.extrapolate(b[3], b[2], time) else b[2])
-      return
+    @guessed = true if b[1].dir != b[2].dir
 
-    # (a teleportation before or after the interval: the spline doesn't use
-    # the state on the other side of it)
+    # (the curve doesn't use the states on the other side of a teleportation)
     points    = b.slice()
-    points[0] = b[1] if @teleport_between(b[0], b[1])
-    points[3] = b[2] if @teleport_between(b[2], b[3])
+    points[0] = b[1] if @cut_between(b[0], b[1])
+    points[3] = b[2] if @cut_between(b[2], b[3])
+    @set_state(ReplayBikePhysics.interpolate(points, time))
 
-    if @all_states && points[0].dir == points[1].dir && points[1].dir == points[2].dir && points[2].dir == points[3].dir
-      @set_state(ReplayBikePhysics.interpolate_hermite(points, time))
-    else
-      t = F((time - b[1].game_time) / F(b[2].game_time - b[1].game_time))
-      @set_state(ReplayBikePhysics.interpolate(points, t))
+  cut_between: (a, b) ->
+    @teleport_between(a, b)? || Math.hypot(b.center.x - a.center.x, b.center.y - a.center.y) >= INTERPOLATION_MAXIMUM_SPACE
 
+  # The time of the teleportation between 2 states (a state saved at the same
+  # time is before it)
   teleport_between: (a, b) ->
-    @teleports.some((t) -> t > a.game_time && t <= b.game_time)
-
-  # (watched) the time is after a teleportation between the 2 states around
-  # it: the event is applied in this step (GameScene#execute_events, the
-  # events of the step before)
-  after_teleport: (time) ->
-    b = @buffer
-    @teleports.some((t) -> t > b[1].game_time && t <= b[2].game_time && time > t)
+    @teleports.find((t) -> t >= a.game_time && t < b.game_time)
 
   set_state: (state) ->
     Object.assign(@state, state)
@@ -259,7 +228,7 @@ class ReplayBikePhysics
   update_live_velocity: ->
     b  = @buffer
     dt = b[2].game_time - b[1].game_time
-    return if dt <= 0 || @teleport_between(b[1], b[2])
+    return if dt <= 0 || @teleport_between(b[1], b[2])?
     dx = (b[2].rear_wheel.x + b[2].front_wheel.x) - (b[1].rear_wheel.x + b[1].front_wheel.x)
     dy = (b[2].rear_wheel.y + b[2].front_wheel.y) - (b[1].rear_wheel.y + b[1].front_wheel.y)
     speed     = F(3.6 * 100 * Math.sqrt(dx * dx + dy * dy) / dt)
@@ -330,14 +299,6 @@ class ReplayBikePhysics
   revive: ->
     @dead = false
 
-  # BikeState::interpolateGameState: cubic between the 4 states, linear between
-  # the 2 middle ones when the direction changes
-  @interpolate: (b, t) ->
-    if b[0].dir == b[1].dir && b[1].dir == b[2].dir && b[2].dir == b[3].dir
-      ReplayBikePhysics.interpolate_cubic(b, t)
-    else
-      ReplayBikePhysics.interpolate_linear(b, t)
-
   # The state b moved to the time (a can be after b): each point at its own
   # speed between a and b, or at the speed of the frame if the direction
   # changes between them (the rider isn't the same)
@@ -358,63 +319,11 @@ class ReplayBikePhysics
   RIDER       = ['head', 'hand', 'elbow', 'shoulder', 'lower_body', 'knee', 'foot', 'swing_anchor', 'front_anchor']
   RIDER_LEFT  = (name + '2' for name in RIDER)
 
-  @interpolate_linear: (b, t) ->
-    a = b[1]
-    c = b[2]
-    p = Object.assign({}, a)
-    return p if a.dir != c.dir
-
-    lerp       = (u, v) -> F(u + F(F(v - u) * t))
-    lerp_point = (u, v) -> { x: lerp(u.x, v.x), y: lerp(u.y, v.y) }
-
-    p.center      = lerp_point(a.center,      c.center)
-    p.rear_wheel  = lerp_point(a.rear_wheel,  c.rear_wheel)
-    p.front_wheel = lerp_point(a.front_wheel, c.front_wheel)
-    p.engine_rpm  = lerp(a.engine_rpm, c.engine_rpm) if t <= 1.0
-    p.frame_rot   = (lerp(a.frame_rot[i], c.frame_rot[i]) for i in [0...4])
-    p.front_wheel_rot = c.front_wheel_rot
-    p.rear_wheel_rot  = c.rear_wheel_rot
-
-    for name in (if a.dir == 1 then RIDER else RIDER_LEFT) when a[name] && c[name]
-      p[name] = lerp_point(a[name], c[name])
-
-    p.game_time = a.game_time + Math.trunc(F((c.game_time - a.game_time) * t))
-    p
-
-  @interpolate_cubic: (b, t) ->
-    [a, pb, c, d] = b
-    p = Object.assign({}, pb)
-
-    cubic       = (u, v, w, x) -> ReplayBikePhysics.cubic(u, v, w, x, t)
-    cubic_point = (u, v, w, x) -> { x: cubic(u.x, v.x, w.x, x.x), y: cubic(u.y, v.y, w.y, x.y) }
-
-    p.center      = cubic_point(a.center,      pb.center,      c.center,      d.center)
-    p.rear_wheel  = cubic_point(a.rear_wheel,  pb.rear_wheel,  c.rear_wheel,  d.rear_wheel)
-    p.front_wheel = cubic_point(a.front_wheel, pb.front_wheel, c.front_wheel, d.front_wheel)
-    p.engine_rpm  = cubic(a.engine_rpm, pb.engine_rpm, c.engine_rpm, d.engine_rpm)
-    p.frame_rot   = (cubic(a.frame_rot[i], pb.frame_rot[i], c.frame_rot[i], d.frame_rot[i]) for i in [0...4])
-
-    for name in (if pb.dir == 1 then RIDER else RIDER_LEFT) when a[name] && pb[name] && c[name] && d[name]
-      p[name] = cubic_point(a[name], pb[name], c[name], d[name])
-
-    p.game_time = pb.game_time + Math.trunc(F((c.game_time - pb.game_time) * t))
-    p
-
-  # interpolation_cubic (helpers/VMath.cpp): from b (t = 0) to c (t = 1)
-  @cubic: (a, b, c, d, t) ->
-    t2 = F(t * t)
-    x0 = F(F(F(d - c) - a) + b) # (float, then double)
-    x1 = F(a - b) - x0
-    x2 = F(c - a)
-    F(x0 * t * t2 + x1 * t2 + x2 * t + b)
-
-  # (replay check) the positions between b[1] and b[2] at the time, on a
-  # Hermite spline that uses the times of the states (the last state of a
-  # replay is often 1 to 3 hundredths after the one before): X-Moto's cubic is
-  # ahead of the bike in the first half of an interval and late in the second
-  # one, even at a constant speed. At the start and at the end of the replay
+  # The positions between b[1] and b[2] at the time, on a Hermite curve that
+  # uses the times of the states (the last state of a replay is often 1 to 3
+  # hundredths after the one before). At the start and at the end of the replay
   # (a state repeated), the tangent is the speed of the interval.
-  @interpolate_hermite: (b, time) ->
+  @interpolate: (b, time) ->
     [s0, s1, s2, s3] = b
     t0 = s0.game_time
     t1 = s1.game_time
@@ -428,14 +337,23 @@ class ReplayBikePhysics
     h01 = -2 * s * s * s + 3 * s * s
     h11 = s * s * s - s * s
 
-    value = (v0, v1, v2, v3) ->
-      m1 = if t2 > t0 && t1 > t0 then (v2 - v0) / (t2 - t0) * h else v2 - v1
-      m2 = if t3 > t1 && t3 > t2 then (v3 - v1) / (t3 - t1) * h else v2 - v1
+    value = (v0, v1, v2, v3, before = true, after = true) ->
+      m1 = if before && t2 > t0 && t1 > t0 then (v2 - v0) / (t2 - t0) * h else v2 - v1
+      m2 = if after  && t3 > t1 && t3 > t2 then (v3 - v1) / (t3 - t1) * h else v2 - v1
       h00 * v1 + h10 * m1 + h01 * v2 + h11 * m2
-    point = (name) ->
-      { x: value(s0[name].x, s1[name].x, s2[name].x, s3[name].x), y: value(s0[name].y, s1[name].y, s2[name].y, s3[name].y) }
+    point = (name, before, after) ->
+      a = s0[name] || s1[name]
+      d = s3[name] || s2[name]
+      { x: value(a.x, s1[name].x, s2[name].x, d.x, before, after), y: value(a.y, s1[name].y, s2[name].y, d.y, before, after) }
 
-    p = Object.assign({}, s1)
+    # The direction changes: the rider of the state before goes on until the
+    # middle of the interval, then the one of the state after
+    same_dir = s1.dir == s2.dir
+    nearest  = if same_dir then s1
+    else if s < 0.5 then ReplayBikePhysics.extrapolate((if s0.dir == s1.dir then s0 else s1), s1, time)
+    else                 ReplayBikePhysics.extrapolate((if s3.dir == s2.dir then s3 else s2), s2, time)
+
+    p = Object.assign({}, nearest)
     p.center      = point('center')
     p.rear_wheel  = point('rear_wheel')
     p.front_wheel = point('front_wheel')
@@ -444,11 +362,28 @@ class ReplayBikePhysics
     c = value(s0.frame_rot[0], s1.frame_rot[0], s2.frame_rot[0], s3.frame_rot[0])
     d = value(s0.frame_rot[2], s1.frame_rot[2], s2.frame_rot[2], s3.frame_rot[2])
     l = Math.sqrt(c * c + d * d) || 1
-    p.frame_rot   = [c / l, -d / l, d / l, c / l]
-    for name in (if s1.dir == 1 then RIDER else RIDER_LEFT) when s0[name] && s1[name] && s2[name] && s3[name]
-      p[name] = point(name)
+    p.frame_rot       = [c / l, -d / l, d / l, c / l]
+    p.rear_wheel_rot  = ReplayBikePhysics.turn_between(s1.rear_wheel_rot,  s2.rear_wheel_rot,  s)
+    p.front_wheel_rot = ReplayBikePhysics.turn_between(s1.front_wheel_rot, s2.front_wheel_rot, s)
+
+    for name in (if nearest.dir == 1 then RIDER else RIDER_LEFT) when nearest[name]
+      p[name] = if same_dir && s1[name] && s2[name]
+        point(name, s0.dir == s1.dir, s3.dir == s2.dir)
+      else
+        { x: nearest[name].x + p.center.x - nearest.center.x, y: nearest[name].y + p.center.y - nearest.center.y }
     p.game_time = time
     p
+
+  # A wheel between 2 rotations (matrices), by the shortest way
+  @turn_between: (a, b, s) ->
+    from  = Math.atan2(a[2], a[0])
+    diff  = Math.atan2(b[2], b[0]) - from
+    diff -= 2 * Math.PI if diff >  Math.PI
+    diff += 2 * Math.PI if diff < -Math.PI
+    angle = from + diff * s
+    c     = Math.cos(angle)
+    d     = Math.sin(angle)
+    [c, -d, d, c]
 
 
 # A ghost (or the watched bike) from an official X-Moto replay
@@ -456,16 +391,15 @@ class OfficialGhost
 
   JUMP = 5.0 # INTERPOLATION_MAXIMUM_SPACE (FileGhost::updateToTime)
 
-  constructor: (level, replay, transparent = true, options = {}) ->
+  constructor: (level, replay, transparent = true) ->
     @level       = level
     @replay      = replay
     @official    = true
     @transparent = transparent
-    @options     = options
     @moto        = @new_moto()
 
   new_moto: ->
-    new Moto(@level, @transparent, => new ReplayBikePhysics(@replay, @options))
+    new Moto(@level, @transparent, => new ReplayBikePhysics(@replay))
 
   init: ->
     @moto.init()

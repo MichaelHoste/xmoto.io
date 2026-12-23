@@ -9,6 +9,7 @@ class Physics
   # with @alpha (0 <= α <= 1) to interpolate graphics positions for smoother rendering at any FPS
   STEPS_PER_SEC       = 100 # Like Trackmania and X-Moto, ideal for round 0.01 increment of replay time
   MAX_STEPS_PER_FRAME = 10  # StateScene::update of X-Moto
+  JUMP                = 1   # meters or radians in one step: a teleportation, not drawn in between
 
   constructor: (level) ->
     @level   = level
@@ -20,6 +21,7 @@ class Physics
   init: ->
     @last_step_ms = @level.time
     @step_ms      = 1000 / STEPS_PER_SEC # Time in ms of a single step
+    @alpha        = 1
 
   # Another run (Enter, the buttons): a better run of the player is kept (its
   # replay and its ghost; already done at the end of the level: Listeners)
@@ -43,13 +45,14 @@ class Physics
       @step()
 
     # For Gaffer's fixed timestep: leftover time not yet consumed by a full physics step (0.0 <= alpha <= 1.0).
-    # The bikes are drawn between their last 2 steps (Moto.interpolated_state)
     delta_ms = @level.time - @last_step_ms
     @alpha   = Math.max(0, Math.min(1, delta_ms / @step_ms))
 
   # One step of 1/100s: Scene::updateLevel of X-Moto. The bikes have their own
   # physics (BikePhysics). (ReplayPlayer runs steps without drawing to move in time)
   step: ->
+    @remember()
+
     @level.particle_sources.update_physics(@level.scene.time) # (every other step, like X-Moto)
     @level.scene.before_players()
     @level.ghosts.move()
@@ -69,6 +72,34 @@ class Physics
     if @level.need_to_restart
       @restart()
       @level.need_to_restart = false
+
+  # Before each step, what moves remembers where it is, to be drawn between
+  # there and its new place (@alpha). The particles have their own rhythm
+  # (ParticleSources#remember).
+  remember: ->
+    @level.moto.remember()
+    @level.ghosts.remember()
+    @level.camera.remember()
+    @level.blocks.remember()
+    @level.entities.remember()
+
+  between: (previous, current) ->
+    previous + (current - previous) * @alpha
+
+  between_points: (previous, current) ->
+    return current if Physics.jump(previous, current)
+    { x: @between(previous.x, current.x), y: @between(previous.y, current.y) }
+
+  # (by the shortest way)
+  between_angles: (previous, current, jump = JUMP) ->
+    turn = 2 * Math.PI
+    diff = (current - previous) % turn
+    diff -= turn if diff >  Math.PI
+    diff += turn if diff < -Math.PI
+    if Math.abs(diff) > jump then current else current - diff * (1 - @alpha)
+
+  @jump: (previous, current) ->
+    Math.abs(current.x - previous.x) > JUMP || Math.abs(current.y - previous.y) > JUMP
 
   # Draw the physics in the debug context (?debug=true&debug_physics=true)
   draw: ->

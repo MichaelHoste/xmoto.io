@@ -43,6 +43,12 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
 - Only the wheels touch the level (lines, solid on their left side: blocks are
   clockwise). The rider doesn't push the bike: he is pulled by springs and
   his head kills him. The world runs at 60% of the real time.
+- 100 steps per second, any refresh rate: what moves is drawn between its last
+  2 steps (`Physics#remember` before each step, `between*` with `@alpha`): the
+  bikes, the camera (look ahead, zoom, rotation), the blocks and entities moved
+  by a script or the physics, the particles. Something new that moves at each
+  step needs it too, or it shakes against the rest. More than 1m in a step is a
+  jump (`Physics.jump`): not drawn in between. `Camera#previous = null`: a cut.
 - No other physics engine: `?debug=true&debug_physics=true`
   (`PhysicsDrawingService`) draws the lines of the `CollisionSystem`, the
   entities touched by the bike and the bikes. `AABB` (src/utils/aabb.coffee)
@@ -115,8 +121,11 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   never breaks them. `src/moto/official_replay.coffee` reads them (formats 0,
   1 and 3: the states 25 times per second, 8-bit positions around the frame,
   the events with their time, the finish time). `src/moto/official_ghost.coffee`
-  plays them like X-Moto's `FileGhost` (cubic interpolation). A ghost isn't
-  drawn between 2 steps more than 5m apart.
+  plays them like X-Moto's `FileGhost`, but smoother on purpose: every state is
+  used (X-Moto: 1 out of 2), on a Hermite curve with their times (X-Moto's cubic
+  makes the bike slow down and speed up 12 times per second), and the wheels
+  turn between the states. A ghost isn't drawn between 2 steps more than 5m
+  apart.
 - Watched, the level isn't played (`GameScene#play_events`): the events of the
   replay are applied, and the bike jumps at the teleportations of the script
   (`SetPlayerPosition`) in the step of the event, with the camera (X-Moto's
@@ -134,7 +143,7 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   `data/Levels/levels.json` and `levels_list.json` come from
   `node test/replays/build_levels_index.js` (run it after adding levels).
 - `yarn test:replays` plays the level normally while the bike follows a replay
-  (`options.check_replay`, `ReplayBikePhysics` with `all_states`) and compares
+  (`options.check_replay`, `ReplayBikePhysics` with `check: true`) and compares
   the events and the finish time. The replays are only that precise: 99.9% of
   the rebuilt positions closer than 4cm (`test/replays/check_precision.js`), so
   a strawberry, a wrecker, a flower or the edge of a zone missed or touched by

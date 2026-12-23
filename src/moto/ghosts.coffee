@@ -70,6 +70,10 @@ class Ghosts
   rewind: ->
     ghost.rewind() for ghost in @all_ghosts()
 
+  remember: ->
+    ghost.moto.remember() for ghost in @all_ghosts()
+    return
+
   move: ->
     ghost.move() for ghost in @all_ghosts()
 
@@ -80,7 +84,7 @@ class Ghosts
   load_replays: ->
     for option_replay in @options.replays
       if !@options.playable && option_replay.follow
-        @player = new OfficialGhost(@level, option_replay.official, false, { teleports: true })
+        @player = new OfficialGhost(@level, option_replay.official, false)
         @player.label = option_replay.label # (in the bar: "Replay WR")
       else
         ghost = new OfficialGhost(@level, option_replay.official)

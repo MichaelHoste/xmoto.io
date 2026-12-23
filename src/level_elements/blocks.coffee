@@ -6,6 +6,7 @@ class Blocks
 
     @blocks = []
     @by_id  = {}
+    @moved  = [] # (dynamic states)
 
   parse: (xml) ->
     xml_blocks = $(xml).find('block')
@@ -182,7 +183,8 @@ class Blocks
   # Initial state: position of the block, vertices relative to it, no rotation.
   # The blocks with physics are centered on the mean of their vertices.
   init_dynamic_states: ->
-    F = Math.fround
+    F      = Math.fround
+    @moved = []
 
     for block in @blocks
       vertices = ({ x: F(v.x), y: F(v.y) } for v in block.vertices)
@@ -209,6 +211,7 @@ class Blocks
         center:    { x: F(0), y: F(0) }
         collision: null  # lines in the CollisionSystem
         moved:     false
+        previous:  null
 
   # Block::updateCollisionLines: vertices rotated around the center, + position
   dynamic_lines: (block, grip) ->
@@ -231,6 +234,20 @@ class Blocks
       next = points[(i + 1) % points.length]
       [point.x, point.y, next.x, next.y, grip]
 
+  set_moved: (s) ->
+    return if s.moved
+    s.moved    = true
+    s.previous = { position: s.initial, rotation: 0, center: s.center }
+    @moved.push(s)
+
+  # (no copy: a move replaces the objects)
+  remember: ->
+    for s in @moved
+      s.previous.position = s.position
+      s.previous.rotation = s.rotation
+      s.previous.center   = s.center
+    return
+
   # Scene::MoveBlock
   move_block: (block, x, y) ->
     s = block.dynamic_state
@@ -238,7 +255,7 @@ class Blocks
     F = Math.fround
     s.position = { x: F(s.position.x + F(x)), y: F(s.position.y + F(y)) }
     @level.collision.translate_dynamic_block(s.collision, F(x), F(y)) if s.collision
-    s.moved = true
+    @set_moved(s)
 
   # Scene::SetBlockPos (setDynamicPositionAccordingToCenter)
   set_block_position: (block, x, y) ->
@@ -250,12 +267,13 @@ class Blocks
     dy       = F(position.y - s.position.y)
     s.position = position
     @level.collision.translate_dynamic_block(s.collision, dx, dy) if s.collision
-    s.moved = true
+    @set_moved(s)
 
   # Scene::SetBlockCenter (center of rotation, relative to the block)
   set_block_center: (block, x, y) ->
     s = block.dynamic_state
     return if !s.dynamic
+    return if s.center.x == Math.fround(x) && s.center.y == Math.fround(y)
     s.center = { x: Math.fround(x), y: Math.fround(y) }
 
   # Scene::SetBlockRotation
@@ -265,19 +283,24 @@ class Blocks
     s.rotation = Math.fround(angle)
     if s.collision
       @level.collision.update_dynamic_block(s.collision, @dynamic_lines(block, s.collision.grip))
-    s.moved = true
+    @set_moved(s)
 
   # Draws a moved block (and its edges) where it is: the meshes are in level
   # coordinates, so they are rotated around (initial position + center) and
-  # moved to (position + center)
+  # moved to (position + center), between the last 2 steps
   apply_dynamic_transform: (block) ->
-    s       = block.dynamic_state
-    meshes  = [block.graphics].concat(polygon.graphics for polygon in block.edges.polygons when polygon.graphics)
+    s        = block.dynamic_state
+    position = s.position
+    rotation = s.rotation
+    if s.previous.center == s.center && !Physics.jump(s.previous.position, position)
+      position = @level.physics.between_points(s.previous.position, position)
+      rotation = @level.physics.between_angles(s.previous.rotation, rotation)
+    meshes   = [block.graphics].concat(polygon.graphics for polygon in block.edges.polygons when polygon.graphics)
 
     for mesh in meshes
       mesh.pivot.set(s.initial.x + s.center.x, -(s.initial.y + s.center.y))
-      mesh.position.set(s.position.x + s.center.x, -(s.position.y + s.center.y))
-      mesh.rotation = -s.rotation
+      mesh.position.set(position.x + s.center.x, -(position.y + s.center.y))
+      mesh.rotation = -rotation
 
   update: ->
     if !Constants.debug_physics

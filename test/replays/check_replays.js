@@ -3,7 +3,7 @@
 // recorded in the original game.
 //
 // The bike of the player follows the replay (its states, 25 per second, are
-// interpolated for the steps in between: ReplayBikePhysics with all_states)
+// interpolated for the steps in between: ReplayBikePhysics with check: true)
 // while the level is played normally: zones, entities, Lua script, events. The
 // replay recorded the events of the level with their time (strawberries taken,
 // messages, every Game.* action of the script) and the finish time: XMoto.io

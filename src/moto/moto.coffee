@@ -45,6 +45,9 @@ class Moto
     @somersaults = null
     @init_physics(position, direction)
 
+  remember: ->
+    @previous = @current
+
   # One step of physics (1/100s). input: up, down, left, right, space.
   # The entities and the events of the step are managed by the GameScene
   # (except for the ghosts, which only replay a run)
@@ -53,13 +56,11 @@ class Moto
 
     if @finished
       @physics.update_change_dir() # the direction change still animates
-      @current  = @render_state()
-      @previous = @current
+      @current = @render_state()
       return
 
-    @previous = @current
     @physics.step(@level.scene.time)
-    @current  = @render_state()
+    @current = @render_state()
     @script_hooks() if this == @level.scene.player()
 
     # the head touched the level: the rider dies at the end of the step
@@ -245,18 +246,17 @@ class Moto
 
   # Knee of the rider (the camera follows it after a death), between the last 2 steps or not
   knee_position: (interpolated = false) ->
-    b = @current.rider.knee
-    return { x: b.x, y: b.y } if !interpolated
-    alpha = @level.physics.alpha ? 1
-    a     = @previous.rider.knee
-    { x: a.x + (b.x - a.x) * alpha, y: a.y + (b.y - a.y) * alpha }
+    knee = @current.rider.knee
+    if interpolated then @between_points(@previous.rider.knee, knee) else { x: knee.x, y: knee.y }
 
   # Center of the frame, between the last 2 steps (like the drawing)
   position: ->
-    alpha = @level.physics.alpha ? 1
-    a     = @previous.center
-    b     = @current.center
-    { x: a.x + (b.x - a.x) * alpha, y: a.y + (b.y - a.y) * alpha }
+    @between_points(@previous.center, @current.center)
+
+  # (a fast bike isn't a jump: not Physics#between_points)
+  between_points: (previous, current) ->
+    physics = @level.physics
+    { x: physics.between(previous.x, current.x), y: physics.between(previous.y, current.y) }
 
   # RENDERING
 
@@ -304,42 +304,48 @@ class Moto
       rider:              rider
     }
 
-  # State between the last 2 steps of physics (alpha: 0 to 1)
-  interpolated_state: (alpha) ->
-    a = @previous
-    b = @current
-    return b if alpha >= 1 || a.dir != b.dir
+  interpolated_state: ->
+    physics = @level.physics
+    a       = @previous
+    b       = @current
+    return b if physics.alpha >= 1
+    a = Moto.translated_state(b, a.center) if a.dir != b.dir # (the other rider)
 
-    lerp       = (u, v) -> u + (v - u) * alpha
-    lerp_point = (u, v) -> { x: lerp(u.x, v.x), y: lerp(u.y, v.y) }
-    lerp_angle = (u, v) ->
-      d = v - u
-      d -= 2 * Math.PI while d >  Math.PI
-      d += 2 * Math.PI while d < -Math.PI
-      u + d * alpha
+    point = (name) => @between_points(a[name], b[name])
+    angle = (name) -> physics.between_angles(a[name], b[name], Math.PI)
 
     rider = {}
-    rider[name] = lerp_point(a.rider[name], b.rider[name]) for name of b.rider
+    rider[name] = @between_points(a.rider[name], b.rider[name]) for name of b.rider
 
     {
       dir:               b.dir
-      change_dir_per:    lerp(a.change_dir_per, b.change_dir_per)
-      center:            lerp_point(a.center,        b.center)
-      front_wheel:       lerp_point(a.front_wheel,   b.front_wheel)
-      rear_wheel:        lerp_point(a.rear_wheel,    b.rear_wheel)
-      swing_anchor:      lerp_point(a.swing_anchor,  b.swing_anchor)
-      swing_anchor2:     lerp_point(a.swing_anchor2, b.swing_anchor2)
-      front_anchor:      lerp_point(a.front_anchor,  b.front_anchor)
-      front_anchor2:     lerp_point(a.front_anchor2, b.front_anchor2)
-      frame_angle:       lerp_angle(a.frame_angle,       b.frame_angle)
-      front_wheel_angle: lerp_angle(a.front_wheel_angle, b.front_wheel_angle)
-      rear_wheel_angle:  lerp_angle(a.rear_wheel_angle,  b.rear_wheel_angle)
+      change_dir_per:    physics.between(a.change_dir_per, b.change_dir_per)
+      center:            point('center')
+      front_wheel:       point('front_wheel')
+      rear_wheel:        point('rear_wheel')
+      swing_anchor:      point('swing_anchor')
+      swing_anchor2:     point('swing_anchor2')
+      front_anchor:      point('front_anchor')
+      front_anchor2:     point('front_anchor2')
+      frame_angle:       angle('frame_angle')
+      front_wheel_angle: angle('front_wheel_angle')
+      rear_wheel_angle:  angle('rear_wheel_angle')
       render_front:      b.render_front
       rider:             rider
     }
 
+  @translated_state: (state, center) ->
+    dx    = center.x - state.center.x
+    dy    = center.y - state.center.y
+    moved = {}
+    for name, value of state
+      moved[name] = if value.x? then { x: value.x + dx, y: value.y + dy } else value
+    moved.rider = {}
+    moved.rider[name] = { x: point.x + dx, y: point.y + dy } for name, point of state.rider
+    moved
+
   update: ->
-    state = @interpolated_state(@level.physics.alpha ? 1)
+    state = @interpolated_state()
     @aabb = @compute_aabb(state)
 
     visible = !Constants.debug_physics && @visible()

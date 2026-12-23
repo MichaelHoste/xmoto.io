@@ -85,6 +85,7 @@ class Camera
     @death_offset = null
     @death_time   = null
     @shade.alpha  = 0 if @shade
+    @previous     = null
     @reset_active_zoom()
 
   reset_rotation: ->
@@ -172,6 +173,30 @@ class Camera
     center        = moto.physics.state.center
     @death_offset = { x: Math.fround(center.x - knee.x), y: Math.fround(center.y - knee.y) }
     @death_time   = @level.time
+    @previous     = null # (it follows the knee now, not the center of the bike)
+
+  # What the camera adds to the position of the bike (look ahead, scripts, death)
+  shift_x: -> @offset.x - @shift.x + (@death_offset?.x || 0)
+  shift_y: -> @offset.y - @shift.y + (@death_offset?.y || 0)
+
+  remember: ->
+    previous          = @previous ?= { shift: {}, scale: {} }
+    previous.shift.x  = @shift_x()
+    previous.shift.y  = @shift_y()
+    previous.scale.x  = @scale.x
+    previous.scale.y  = @scale.y
+    previous.rotation = @rotation
+
+  # (radians for the rotation)
+  drawn_scale: ->
+    return @scale if !@previous
+    physics = @level.physics
+    { x: physics.between(@previous.scale.x, @scale.x), y: physics.between(@previous.scale.y, @scale.y) }
+
+  drawn_rotation: ->
+    rotation = @rotation * Math.PI / 180
+    return rotation if !@previous
+    @level.physics.between_angles(@previous.rotation * Math.PI / 180, rotation)
 
   # Every step of physics (Camera::setScroll, 100 times per second like StateScene::update)
   move: ->
@@ -209,7 +234,8 @@ class Camera
         else
           @shift[axis] += move_max * d * SMOOTHNESS
 
-    @snap = false
+    @previous = null if @snap
+    @snap     = false
 
     zoom     = @zoom * @manual_factor
     zoom    *= PREVIEW_ZOOM if @level.preview() && @options.width > @options.height # (upright: already close)
@@ -274,16 +300,18 @@ class Camera
 
       ctx.restore()
     else
-      t = @target()
+      t        = @target()
+      zoomed   = @drawn_scale()
+      rotation = @drawn_rotation()
 
       @update_shade()
 
       @level.layers.scale_layer.x = @options.width  / 2
       @level.layers.scale_layer.y = @options.height / 2
 
-      @level.layers.scale_layer.scale.x = @scale.x
-      @level.layers.scale_layer.scale.y = -@scale.y
-      @level.layers.scale_layer.rotation = -@rotation * Math.PI / 180 # (rotation of the camera by the scripts)
+      @level.layers.scale_layer.scale.x = zoomed.x
+      @level.layers.scale_layer.scale.y = -zoomed.y
+      @level.layers.scale_layer.rotation = -rotation # (rotation of the camera by the scripts)
 
       @level.layers.translate_layer.x = -t.x
       @level.layers.translate_layer.y = t.y
@@ -301,8 +329,8 @@ class Camera
         translate_layer = @level.layers.parallax_translate_layers[i]
 
         near  = 0.3 < parallax.x < 1.7 && 0.3 < parallax.y < 1.7
-        scale = if near then @scale else Constants.default_scale
-        half  = @screen_half_size(scale)
+        scale = if near then zoomed else Constants.default_scale
+        half  = @screen_half_size(scale, rotation)
 
         # Camera of the layer: the screen at the top left corner of the level
         # (offset 0), or where it is (offset 1)
@@ -313,7 +341,7 @@ class Camera
         scale_layer.y        = @options.height / 2
         scale_layer.scale.x  =  scale.x
         scale_layer.scale.y  = -scale.y
-        scale_layer.rotation = -@rotation * Math.PI / 180
+        scale_layer.rotation = -rotation
         translate_layer.x    = -x
         translate_layer.y    =  y
 
@@ -348,12 +376,12 @@ class Camera
   # Half the size of the screen in meters at a scale (pixels per meter), like
   # X-Moto's box of the screen (GameRenderer::calculateCameraScaleAndScreenAABB):
   # 2 opposite corners turned by the rotation of the camera
-  screen_half_size: (scale) ->
+  screen_half_size: (scale, rotation) ->
     x = @options.width  / (2 * Math.abs(scale.x))
     y = @options.height / (2 * Math.abs(scale.y))
-    return { x: x, y: y } if @rotation == 0
+    return { x: x, y: y } if rotation == 0
 
-    a      = Math.abs(@rotation) * Math.PI / 180
+    a      = Math.abs(rotation)
     r      = Math.sqrt(x * x + y * y)
     alpha  = Math.asin( y / r)
     alpha2 = Math.asin(-y / r)
@@ -373,23 +401,24 @@ class Camera
     { x: (@options.width - width) / 2, y: (@options.height - height) / 2, width: width, height: height }
 
   # Position of the camera (Camera::getCameraPositionX/Y): the bike (or the
-  # knee of its dead rider), between the last 2 steps, plus the look ahead
+  # knee of its dead rider) plus the look ahead, between the last 2 steps
   target: ->
-    base = @base_position(true)
-    return base if @level.preview()
-    {
-      x: base.x - @shift.x + @offset.x
-      y: base.y - @shift.y + @offset.y
-    }
+    bike = @followed_position()
+    return bike if @level.preview()
+    shift = { x: @shift_x(), y: @shift_y() }
+    shift = @level.physics.between_points(@previous.shift, shift) if @previous
+    { x: bike.x + shift.x, y: bike.y + shift.y }
+
+  followed_position: ->
+    moto = @active_object()
+    if moto.dead && @death_offset then moto.knee_position(true) else moto.position()
 
   # The bike, or the knee of its dead rider (-m_Scroll without the shift)
-  base_position: (interpolated = false) ->
+  base_position: ->
     moto = @active_object()
     if moto.dead && @death_offset
-      knee = moto.knee_position(interpolated)
+      knee = moto.knee_position()
       { x: knee.x + @death_offset.x, y: knee.y + @death_offset.y }
-    else if interpolated
-      moto.position()
     else
       moto.current.center
 
@@ -418,8 +447,9 @@ class Camera
   compute_aabb: ->
     factor = if Constants.debug_culling then 0.6 else 1.0
 
-    size_x =   @options.width  * factor / @scale.x
-    size_y = - @options.height * factor / @scale.y
+    scale  = @drawn_scale()
+    size_x =   @options.width  * factor / scale.x
+    size_y = - @options.height * factor / scale.y
 
     t = @target()
 

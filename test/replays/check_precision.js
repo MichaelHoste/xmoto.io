@@ -4,7 +4,7 @@
 // Our physics (the same as X-Moto's) plays levels with random keys; its states
 // are recorded like X-Moto records them (Scene::getSerializedBikeState: 25
 // per second, 8-bit positions around the frame), decoded and interpolated by
-// ReplayBikePhysics (all_states, the replay check) and compared, every
+// ReplayBikePhysics (check: true, the replay check) and compared, every
 // hundredth, with the real positions: the wheels, the head and the body of the
 // rider of the direction of the bike (in the replay), and the head of the
 // other rider (not in the replay: simulated), and the speed for the scripts

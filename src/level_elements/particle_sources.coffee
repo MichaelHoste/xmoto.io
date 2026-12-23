@@ -124,6 +124,7 @@ class ParticleSources
     z:            z
     increment:    INCREMENTS[type]
     last_time:    0        # m_lastParticleTime
+    period:       INCREMENTS[type] # between its last 2 updates
     last_sparkle: 0        # m_last_time of ParticlesSourceSparkle
     particles:    []
     visible:      false
@@ -259,6 +260,7 @@ class ParticleSources
         else
           @update_particle(particle, time)
           i++
+      source.period    = Math.min(time - source.last_time, source.increment + 2)
       source.last_time = time
       updated          = true
     else if time < source.last_time - source.increment # back in the past
@@ -345,14 +347,23 @@ class ParticleSources
         particle.vy        = vy * factor + R(-0.2, 0.2)
         particle.size      = R(0.02, 0.04)
 
+    @remember(particle)
     source.particles.push(particle)
     @count++
 
     @attach_sprite(particle) if @back # (no sprites before init)
     particle
 
+  remember: (p) ->
+    p.previous_x    = p.x
+    p.previous_y    = p.y
+    p.previous_ang  = p.ang
+    p.previous_size = p.size
+
   # EntityParticle::updateToTime and the updateToTime of the subclasses
   update_particle: (p, time) ->
+    @remember(p)
+
     p.vx      += p.ax * TIME_STEP
     p.vy      += p.ay * TIME_STEP
     p.x       += p.vx * TIME_STEP
@@ -446,12 +457,16 @@ class ParticleSources
 
     @update_star_texture()
 
+    now = @level.scene.time - 1 + alpha # (hundredths)
+
     aabb = @level.camera.aabb
     for source in @sources when source.particles.length
       visible = @near(source.position, aabb, RENDER_MARGIN + (source.entity.size.r || 0))
+      @set_alpha(source, now)
       @draw_particle(particle, visible) for particle in source.particles
 
     for source in @externals
+      @set_alpha(source, now)
       @draw_particle(particle, true) for particle in source.particles
 
     return
@@ -468,14 +483,21 @@ class ParticleSources
     return if !visible
 
     texture = sprite.texture
-    size    = particle.size * SQRT2
+    size    = @between(particle.previous_size, particle.size) * SQRT2
 
-    sprite.x        =  particle.x
-    sprite.y        = -particle.y
-    sprite.rotation = Math.PI / 4 - particle.ang * Math.PI / 180
+    sprite.x        =  @between(particle.previous_x, particle.x)
+    sprite.y        = -@between(particle.previous_y, particle.y)
+    sprite.rotation = Math.PI / 4 - @between(particle.previous_ang, particle.ang) * Math.PI / 180
     sprite.scale.set(-size / texture.width, size / texture.height)
     sprite.tint     = (particle.r << 16) | (particle.g << 8) | particle.b
     sprite.alpha    = particle.a / 255
+
+  # Each source has its own delay between 2 updates (most often 4 steps)
+  set_alpha: (source, now) ->
+    @alpha = Math.max(0, Math.min(1, (now - source.last_time) / source.period))
+
+  between: (previous, current) ->
+    previous + (current - previous) * @alpha
 
   # All the stars show the current frame of the "Star" animation
   update_star_texture: ->

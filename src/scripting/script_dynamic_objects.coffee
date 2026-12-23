@@ -60,7 +60,7 @@ class SDynamicObject
       level.blocks.set_block_rotation(block, F(add_angle + block.dynamic_state.rotation)) if angle != 0
     else
       level.entities.translate(entity, add_x, add_y) if add_x != 0 || add_y != 0
-      entity.draw_angle = F(add_angle + entity.draw_angle) if angle != 0
+      level.entities.turn(entity, add_angle) if angle != 0
 
 
 # SDynamicTranslation: back and forth on (x, y), a return in `period`

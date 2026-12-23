@@ -90,6 +90,7 @@
         if (this.shade) {
           this.shade.alpha = 0;
         }
+        this.previous = null;
         return this.reset_active_zoom();
       }
 
@@ -191,7 +192,55 @@
           x: Math.fround(center.x - knee.x),
           y: Math.fround(center.y - knee.y)
         };
-        return this.death_time = this.level.time;
+        this.death_time = this.level.time;
+        return this.previous = null; // (it follows the knee now, not the center of the bike)
+      }
+
+      
+        // What the camera adds to the position of the bike (look ahead, scripts, death)
+      shift_x() {
+        var ref1;
+        return this.offset.x - this.shift.x + (((ref1 = this.death_offset) != null ? ref1.x : void 0) || 0);
+      }
+
+      shift_y() {
+        var ref1;
+        return this.offset.y - this.shift.y + (((ref1 = this.death_offset) != null ? ref1.y : void 0) || 0);
+      }
+
+      remember() {
+        var previous;
+        previous = this.previous != null ? this.previous : this.previous = {
+          shift: {},
+          scale: {}
+        };
+        previous.shift.x = this.shift_x();
+        previous.shift.y = this.shift_y();
+        previous.scale.x = this.scale.x;
+        previous.scale.y = this.scale.y;
+        return previous.rotation = this.rotation;
+      }
+
+      // (radians for the rotation)
+      drawn_scale() {
+        var physics;
+        if (!this.previous) {
+          return this.scale;
+        }
+        physics = this.level.physics;
+        return {
+          x: physics.between(this.previous.scale.x, this.scale.x),
+          y: physics.between(this.previous.scale.y, this.scale.y)
+        };
+      }
+
+      drawn_rotation() {
+        var rotation;
+        rotation = this.rotation * Math.PI / 180;
+        if (!this.previous) {
+          return rotation;
+        }
+        return this.level.physics.between_angles(this.previous.rotation * Math.PI / 180, rotation);
       }
 
       // Every step of physics (Camera::setScroll, 100 times per second like StateScene::update)
@@ -240,6 +289,9 @@
               this.shift[axis] += move_max * d * SMOOTHNESS;
             }
           }
+        }
+        if (this.snap) {
+          this.previous = null;
         }
         this.snap = false;
         zoom = this.zoom * this.manual_factor;
@@ -314,7 +366,7 @@
       }
 
       update() {
-        var aabb_factor, ctx, half, hh, hw, i, left, len1, near, parallax, q, ref1, ref2, ref3, scale, scale_layer, size_x, size_y, t, top, translate_layer, x, y;
+        var aabb_factor, ctx, half, hh, hw, i, left, len1, near, parallax, q, ref1, ref2, ref3, rotation, scale, scale_layer, size_x, size_y, t, top, translate_layer, x, y, zoomed;
         if (Constants.debug_physics) {
           ctx = this.level.debug_ctx;
           ctx.save();
@@ -325,12 +377,14 @@
           return ctx.restore();
         } else {
           t = this.target();
+          zoomed = this.drawn_scale();
+          rotation = this.drawn_rotation();
           this.update_shade();
           this.level.layers.scale_layer.x = this.options.width / 2;
           this.level.layers.scale_layer.y = this.options.height / 2;
-          this.level.layers.scale_layer.scale.x = this.scale.x;
-          this.level.layers.scale_layer.scale.y = -this.scale.y;
-          this.level.layers.scale_layer.rotation = -this.rotation * Math.PI / 180; // (rotation of the camera by the scripts)
+          this.level.layers.scale_layer.scale.x = zoomed.x;
+          this.level.layers.scale_layer.scale.y = -zoomed.y;
+          this.level.layers.scale_layer.rotation = -rotation; // (rotation of the camera by the scripts)
           this.level.layers.translate_layer.x = -t.x;
           this.level.layers.translate_layer.y = t.y;
           // Parallax layers (GameRenderer::_RenderLayer): the top left corner of
@@ -346,8 +400,8 @@
             scale_layer = this.level.layers.parallax_scale_layers[i];
             translate_layer = this.level.layers.parallax_translate_layers[i];
             near = (0.3 < (ref2 = parallax.x) && ref2 < 1.7) && (0.3 < (ref3 = parallax.y) && ref3 < 1.7);
-            scale = near ? this.scale : Constants.default_scale;
-            half = this.screen_half_size(scale);
+            scale = near ? zoomed : Constants.default_scale;
+            half = this.screen_half_size(scale, rotation);
             // Camera of the layer: the screen at the top left corner of the level
             // (offset 0), or where it is (offset 1)
             x = left + half.x + parallax.x * (t.x - half.x - left);
@@ -356,7 +410,7 @@
             scale_layer.y = this.options.height / 2;
             scale_layer.scale.x = scale.x;
             scale_layer.scale.y = -scale.y;
-            scale_layer.rotation = -this.rotation * Math.PI / 180;
+            scale_layer.rotation = -rotation;
             translate_layer.x = -x;
             translate_layer.y = y;
             // What the layer shows (for the blocks drawn)
@@ -394,17 +448,17 @@
       // Half the size of the screen in meters at a scale (pixels per meter), like
       // X-Moto's box of the screen (GameRenderer::calculateCameraScaleAndScreenAABB):
       // 2 opposite corners turned by the rotation of the camera
-      screen_half_size(scale) {
+      screen_half_size(scale, rotation) {
         var a, alpha, alpha2, r, x, y;
         x = this.options.width / (2 * Math.abs(scale.x));
         y = this.options.height / (2 * Math.abs(scale.y));
-        if (this.rotation === 0) {
+        if (rotation === 0) {
           return {
             x: x,
             y: y
           };
         }
-        a = Math.abs(this.rotation) * Math.PI / 180;
+        a = Math.abs(rotation);
         r = Math.sqrt(x * x + y * y);
         alpha = Math.asin(y / r);
         alpha2 = Math.asin(-y / r);
@@ -438,31 +492,46 @@
       }
 
       // Position of the camera (Camera::getCameraPositionX/Y): the bike (or the
-      // knee of its dead rider), between the last 2 steps, plus the look ahead
+      // knee of its dead rider) plus the look ahead, between the last 2 steps
       target() {
-        var base;
-        base = this.base_position(true);
+        var bike, shift;
+        bike = this.followed_position();
         if (this.level.preview()) {
-          return base;
+          return bike;
+        }
+        shift = {
+          x: this.shift_x(),
+          y: this.shift_y()
+        };
+        if (this.previous) {
+          shift = this.level.physics.between_points(this.previous.shift, shift);
         }
         return {
-          x: base.x - this.shift.x + this.offset.x,
-          y: base.y - this.shift.y + this.offset.y
+          x: bike.x + shift.x,
+          y: bike.y + shift.y
         };
       }
 
+      followed_position() {
+        var moto;
+        moto = this.active_object();
+        if (moto.dead && this.death_offset) {
+          return moto.knee_position(true);
+        } else {
+          return moto.position();
+        }
+      }
+
       // The bike, or the knee of its dead rider (-m_Scroll without the shift)
-      base_position(interpolated = false) {
+      base_position() {
         var knee, moto;
         moto = this.active_object();
         if (moto.dead && this.death_offset) {
-          knee = moto.knee_position(interpolated);
+          knee = moto.knee_position();
           return {
             x: knee.x + this.death_offset.x,
             y: knee.y + this.death_offset.y
           };
-        } else if (interpolated) {
-          return moto.position();
         } else {
           return moto.current.center;
         }
@@ -494,10 +563,11 @@
       }
 
       compute_aabb() {
-        var factor, half_h, half_w, size_x, size_y, t;
+        var factor, half_h, half_w, scale, size_x, size_y, t;
         factor = Constants.debug_culling ? 0.6 : 1.0;
-        size_x = this.options.width * factor / this.scale.x;
-        size_y = -this.options.height * factor / this.scale.y;
+        scale = this.drawn_scale();
+        size_x = this.options.width * factor / scale.x;
+        size_y = -this.options.height * factor / scale.y;
         t = this.target();
         half_w = size_x / 2;
         half_h = size_y / 2;
@@ -1097,7 +1167,7 @@
       if (replay) {
         return new Moto(this, false, () => {
           return new ReplayBikePhysics(replay, {
-            all_states: true,
+            check: true,
             penalties: () => {
               return this.scene.penalties;
             }
@@ -1389,6 +1459,7 @@
       }
       this.last_frame_time = frame_time;
       this.physics.update();
+      this.camera.compute_aabb();
       this.sky.update();
       this.layers.update();
       this.limits.update();
@@ -1592,7 +1663,8 @@
         y: this.original_scale.y * ratio
       };
       this.camera.scale.x = Constants.default_scale.x;
-      return this.camera.scale.y = Constants.default_scale.y;
+      this.camera.scale.y = Constants.default_scale.y;
+      return this.camera.previous = null;
     }
 
     // The level is only a preview, behind the start screen (mobile.js): only the
@@ -1611,7 +1683,8 @@
       this.resize(this.original_width, this.original_height);
       Constants.default_scale = this.original_scale;
       this.camera.scale.x = this.original_scale.x;
-      return this.camera.scale.y = this.original_scale.y;
+      this.camera.scale.y = this.original_scale.y;
+      return this.camera.previous = null;
     }
 
     resize(width, height) {
@@ -1861,7 +1934,7 @@
   };
 
   Physics = (function() {
-    var MAX_STEPS_PER_FRAME, STEPS_PER_SEC;
+    var JUMP, MAX_STEPS_PER_FRAME, STEPS_PER_SEC;
 
     class Physics {
       constructor(level) {
@@ -1873,11 +1946,11 @@
 
       init() {
         this.last_step_ms = this.level.time;
-        return this.step_ms = 1000 / STEPS_PER_SEC; // Time in ms of a single step
+        this.step_ms = 1000 / STEPS_PER_SEC; // Time in ms of a single step
+        return this.alpha = 1;
       }
 
-      
-        // Another run (Enter, the buttons): a better run of the player is kept (its
+      // Another run (Enter, the buttons): a better run of the player is kept (its
       // replay and its ghost; already done at the end of the level: Listeners)
       restart() {
         this.level.save_personal_best(this.level.recorder);
@@ -1900,7 +1973,6 @@
           this.step();
         }
         // For Gaffer's fixed timestep: leftover time not yet consumed by a full physics step (0.0 <= alpha <= 1.0).
-        // The bikes are drawn between their last 2 steps (Moto.interpolated_state)
         delta_ms = this.level.time - this.last_step_ms;
         return this.alpha = Math.max(0, Math.min(1, delta_ms / this.step_ms));
       }
@@ -1909,6 +1981,7 @@
       // physics (BikePhysics). (ReplayPlayer runs steps without drawing to move in time)
       step() {
         var moto, ref1;
+        this.remember();
         this.level.particle_sources.update_physics(this.level.scene.time); // (every other step, like X-Moto)
         this.level.scene.before_players();
         this.level.ghosts.move();
@@ -1928,6 +2001,53 @@
           this.restart();
           return this.level.need_to_restart = false;
         }
+      }
+
+      // Before each step, what moves remembers where it is, to be drawn between
+      // there and its new place (@alpha). The particles have their own rhythm
+      // (ParticleSources#remember).
+      remember() {
+        this.level.moto.remember();
+        this.level.ghosts.remember();
+        this.level.camera.remember();
+        this.level.blocks.remember();
+        return this.level.entities.remember();
+      }
+
+      between(previous, current) {
+        return previous + (current - previous) * this.alpha;
+      }
+
+      between_points(previous, current) {
+        if (Physics.jump(previous, current)) {
+          return current;
+        }
+        return {
+          x: this.between(previous.x, current.x),
+          y: this.between(previous.y, current.y)
+        };
+      }
+
+      // (by the shortest way)
+      between_angles(previous, current, jump = JUMP) {
+        var diff, turn;
+        turn = 2 * Math.PI;
+        diff = (current - previous) % turn;
+        if (diff > Math.PI) {
+          diff -= turn;
+        }
+        if (diff < -Math.PI) {
+          diff += turn;
+        }
+        if (Math.abs(diff) > jump) {
+          return current;
+        } else {
+          return current - diff * (1 - this.alpha);
+        }
+      }
+
+      static jump(previous, current) {
+        return Math.abs(current.x - previous.x) > JUMP || Math.abs(current.y - previous.y) > JUMP;
       }
 
       // Draw the physics in the debug context (?debug=true&debug_physics=true)
@@ -1968,6 +2088,8 @@
     STEPS_PER_SEC = 100; // Like Trackmania and X-Moto, ideal for round 0.01 increment of replay time
 
     MAX_STEPS_PER_FRAME = 10; // StateScene::update of X-Moto
+
+    JUMP = 1; // meters or radians in one step: a teleportation, not drawn in between
 
     return Physics;
 
@@ -4597,6 +4719,7 @@
       this.assets = level.assets;
       this.blocks = [];
       this.by_id = {};
+      this.moved = []; // (dynamic states)
     }
 
     parse(xml) {
@@ -4841,6 +4964,7 @@
     init_dynamic_states() {
       var F, block, j1, len1, len2, mdx, mdy, position, q, ref1, results1, tx, ty, v, vertices;
       F = Math.fround;
+      this.moved = [];
       ref1 = this.blocks;
       results1 = [];
       for (q = 0, len1 = ref1.length; q < len1; q++) {
@@ -4901,7 +5025,8 @@
             y: F(0)
           },
           collision: null, // lines in the CollisionSystem
-          moved: false
+          moved: false,
+          previous: null
         });
       }
       return results1;
@@ -4943,6 +5068,31 @@
       return results1;
     }
 
+    set_moved(s) {
+      if (s.moved) {
+        return;
+      }
+      s.moved = true;
+      s.previous = {
+        position: s.initial,
+        rotation: 0,
+        center: s.center
+      };
+      return this.moved.push(s);
+    }
+
+    // (no copy: a move replaces the objects)
+    remember() {
+      var len1, q, ref1, s;
+      ref1 = this.moved;
+      for (q = 0, len1 = ref1.length; q < len1; q++) {
+        s = ref1[q];
+        s.previous.position = s.position;
+        s.previous.rotation = s.rotation;
+        s.previous.center = s.center;
+      }
+    }
+
     // Scene::MoveBlock
     move_block(block, x, y) {
       var F, s;
@@ -4958,7 +5108,7 @@
       if (s.collision) {
         this.level.collision.translate_dynamic_block(s.collision, F(x), F(y));
       }
-      return s.moved = true;
+      return this.set_moved(s);
     }
 
     // Scene::SetBlockPos (setDynamicPositionAccordingToCenter)
@@ -4979,7 +5129,7 @@
       if (s.collision) {
         this.level.collision.translate_dynamic_block(s.collision, dx, dy);
       }
-      return s.moved = true;
+      return this.set_moved(s);
     }
 
     // Scene::SetBlockCenter (center of rotation, relative to the block)
@@ -4987,6 +5137,9 @@
       var s;
       s = block.dynamic_state;
       if (!s.dynamic) {
+        return;
+      }
+      if (s.center.x === Math.fround(x) && s.center.y === Math.fround(y)) {
         return;
       }
       return s.center = {
@@ -5006,15 +5159,21 @@
       if (s.collision) {
         this.level.collision.update_dynamic_block(s.collision, this.dynamic_lines(block, s.collision.grip));
       }
-      return s.moved = true;
+      return this.set_moved(s);
     }
 
     // Draws a moved block (and its edges) where it is: the meshes are in level
     // coordinates, so they are rotated around (initial position + center) and
-    // moved to (position + center)
+    // moved to (position + center), between the last 2 steps
     apply_dynamic_transform(block) {
-      var len1, mesh, meshes, polygon, q, results1, s;
+      var len1, mesh, meshes, polygon, position, q, results1, rotation, s;
       s = block.dynamic_state;
+      position = s.position;
+      rotation = s.rotation;
+      if (s.previous.center === s.center && !Physics.jump(s.previous.position, position)) {
+        position = this.level.physics.between_points(s.previous.position, position);
+        rotation = this.level.physics.between_angles(s.previous.rotation, rotation);
+      }
       meshes = [block.graphics].concat((function() {
         var len1, q, ref1, results1;
         ref1 = block.edges.polygons;
@@ -5031,8 +5190,8 @@
       for (q = 0, len1 = meshes.length; q < len1; q++) {
         mesh = meshes[q];
         mesh.pivot.set(s.initial.x + s.center.x, -(s.initial.y + s.center.y));
-        mesh.position.set(s.position.x + s.center.x, -(s.position.y + s.center.y));
-        results1.push(mesh.rotation = -s.rotation);
+        mesh.position.set(position.x + s.center.x, -(position.y + s.center.y));
+        results1.push(mesh.rotation = -rotation);
       }
       return results1;
     }
@@ -5463,6 +5622,7 @@
         this.interactive = []; // entities touched by the bikes (strawberries, wreckers, end of level, checkpoints)
         this.by_id = {};
         this.wreckers = [];
+        this.moved = []; // moved by the script since the start
       }
 
       parse(xml) {
@@ -5757,16 +5917,16 @@
 
         // Back to the start of the level
       reset() {
-        var entity, len1, q, ref1, results1;
+        var entity, len1, q, ref1;
         ref1 = this.list;
-        results1 = [];
         for (q = 0, len1 = ref1.length; q < len1; q++) {
           entity = ref1[q];
           entity.alive = true;
           entity.draw_angle = entity.position.angle;
-          results1.push(this.set_position(entity, entity.initial_position.x, entity.initial_position.y));
+          this.set_position(entity, entity.initial_position.x, entity.initial_position.y);
+          entity.previous = null;
         }
-        return results1;
+        return this.moved = [];
       }
 
       // Taken or destroyed (Level::killEntity)
@@ -5798,9 +5958,33 @@
         return (ref1 = this.grid) != null ? ref1.add(entity) : void 0;
       }
 
+      set_moved(entity) {
+        if (entity.previous) {
+          return;
+        }
+        entity.previous = {
+          x: entity.position.x,
+          y: entity.position.y,
+          angle: entity.draw_angle
+        };
+        return this.moved.push(entity);
+      }
+
+      remember() {
+        var entity, len1, q, ref1;
+        ref1 = this.moved;
+        for (q = 0, len1 = ref1.length; q < len1; q++) {
+          entity = ref1[q];
+          entity.previous.x = entity.position.x;
+          entity.previous.y = entity.position.y;
+          entity.previous.angle = entity.draw_angle;
+        }
+      }
+
       // Scene::SetEntityPos
       set_position(entity, x, y) {
         var ref1;
+        this.set_moved(entity);
         entity.position.x = Math.fround(x);
         entity.position.y = Math.fround(y);
         if (entity.aabb) {
@@ -5838,16 +6022,27 @@
         return this.set_position(entity, Math.fround(entity.position.x + x), Math.fround(entity.position.y + y));
       }
 
+      turn(entity, angle) {
+        this.set_moved(entity);
+        return entity.draw_angle = Math.fround(entity.draw_angle + angle);
+      }
+
       update() {
-        var entity, len1, q, ref1;
+        var angle, entity, len1, position, q, ref1;
         if (!Constants.debug_physics) {
           ref1 = this.list;
           for (q = 0, len1 = ref1.length; q < len1; q++) {
             entity = ref1[q];
             if (entity.graphics) {
-              entity.graphics.x = entity.position.x;
-              entity.graphics.y = -entity.position.y;
-              entity.graphics.rotation = -entity.draw_angle;
+              position = entity.position;
+              angle = entity.draw_angle;
+              if (entity.previous) {
+                position = this.level.physics.between_points(entity.previous, position);
+                angle = this.level.physics.between_angles(entity.previous.angle, angle);
+              }
+              entity.graphics.x = position.x;
+              entity.graphics.y = -position.y;
+              entity.graphics.rotation = -angle;
               entity.graphics.visible = this.visible(entity);
               if (entity.graphics.visible && entity.frames_count) {
                 this.update_animation(entity);
@@ -6609,6 +6804,7 @@
           z: z,
           increment: INCREMENTS[type],
           last_time: 0, // m_lastParticleTime
+          period: INCREMENTS[type],
           last_sparkle: 0, // m_last_time of ParticlesSourceSparkle
           particles: [],
           visible: false
@@ -6807,6 +7003,7 @@
               i++;
             }
           }
+          source.period = Math.min(time - source.last_time, source.increment + 2);
           source.last_time = time;
           updated = true;
         } else if (time < source.last_time - source.increment) { // back in the past
@@ -6907,6 +7104,7 @@
             particle.vy = vy * factor + R(-0.2, 0.2);
             particle.size = R(0.02, 0.04);
         }
+        this.remember(particle);
         source.particles.push(particle);
         this.count++;
         if (this.back) { // (no sprites before init)
@@ -6915,9 +7113,17 @@
         return particle;
       }
 
+      remember(p) {
+        p.previous_x = p.x;
+        p.previous_y = p.y;
+        p.previous_ang = p.ang;
+        return p.previous_size = p.size;
+      }
+
       // EntityParticle::updateToTime and the updateToTime of the subclasses
       update_particle(p, time) {
         var R, a, b, c, factor, g, gravity;
+        this.remember(p);
         p.vx += p.ax * TIME_STEP;
         p.vy += p.ay * TIME_STEP;
         p.x += p.vx * TIME_STEP;
@@ -7026,11 +7232,12 @@
 
       // Once per frame
       render(alpha) {
-        var aabb, j1, l1, len1, len2, len3, len4, n1, particle, q, ref1, ref2, ref3, ref4, source, visible;
+        var aabb, j1, l1, len1, len2, len3, len4, n1, now, particle, q, ref1, ref2, ref3, ref4, source, visible;
         if (!this.back) {
           return;
         }
         this.update_star_texture();
+        now = this.level.scene.time - 1 + alpha; // (hundredths)
         aabb = this.level.camera.aabb;
         ref1 = this.sources;
         for (q = 0, len1 = ref1.length; q < len1; q++) {
@@ -7039,6 +7246,7 @@
             continue;
           }
           visible = this.near(source.position, aabb, RENDER_MARGIN + (source.entity.size.r || 0));
+          this.set_alpha(source, now);
           ref2 = source.particles;
           for (j1 = 0, len2 = ref2.length; j1 < len2; j1++) {
             particle = ref2[j1];
@@ -7048,6 +7256,7 @@
         ref3 = this.externals;
         for (l1 = 0, len3 = ref3.length; l1 < len3; l1++) {
           source = ref3[l1];
+          this.set_alpha(source, now);
           ref4 = source.particles;
           for (n1 = 0, len4 = ref4.length; n1 < len4; n1++) {
             particle = ref4[n1];
@@ -7071,13 +7280,22 @@
           return;
         }
         texture = sprite.texture;
-        size = particle.size * SQRT2;
-        sprite.x = particle.x;
-        sprite.y = -particle.y;
-        sprite.rotation = Math.PI / 4 - particle.ang * Math.PI / 180;
+        size = this.between(particle.previous_size, particle.size) * SQRT2;
+        sprite.x = this.between(particle.previous_x, particle.x);
+        sprite.y = -this.between(particle.previous_y, particle.y);
+        sprite.rotation = Math.PI / 4 - this.between(particle.previous_ang, particle.ang) * Math.PI / 180;
         sprite.scale.set(-size / texture.width, size / texture.height);
         sprite.tint = (particle.r << 16) | (particle.g << 8) | particle.b;
         return sprite.alpha = particle.a / 255;
+      }
+
+      // Each source has its own delay between 2 updates (most often 4 steps)
+      set_alpha(source, now) {
+        return this.alpha = Math.max(0, Math.min(1, (now - source.last_time) / source.period));
+      }
+
+      between(previous, current) {
+        return previous + (current - previous) * this.alpha;
       }
 
       // All the stars show the current frame of the "Star" animation
@@ -16779,6 +16997,15 @@
         return results1;
       }
 
+      remember() {
+        var ghost, len1, q, ref1;
+        ref1 = this.all_ghosts();
+        for (q = 0, len1 = ref1.length; q < len1; q++) {
+          ghost = ref1[q];
+          ghost.moto.remember();
+        }
+      }
+
       move() {
         var ghost, len1, q, ref1, results1;
         ref1 = this.all_ghosts();
@@ -16818,9 +17045,7 @@
         for (q = 0, len1 = ref1.length; q < len1; q++) {
           option_replay = ref1[q];
           if (!this.options.playable && option_replay.follow) {
-            this.player = new OfficialGhost(this.level, option_replay.official, false, {
-              teleports: true
-            });
+            this.player = new OfficialGhost(this.level, option_replay.official, false);
             results1.push(this.player.label = option_replay.label); // (in the bar: "Replay WR")
           } else {
             ghost = new OfficialGhost(this.level, option_replay.official);
@@ -17174,6 +17399,10 @@
       return this.init_physics(position, direction);
     }
 
+    remember() {
+      return this.previous = this.current;
+    }
+
     // One step of physics (1/100s). input: up, down, left, right, space.
     // The entities and the events of the step are managed by the GameScene
     // (except for the ghosts, which only replay a run)
@@ -17182,10 +17411,8 @@
       if (this.finished) {
         this.physics.update_change_dir(); // the direction change still animates
         this.current = this.render_state();
-        this.previous = this.current;
         return;
       }
-      this.previous = this.current;
       this.physics.step(this.level.scene.time);
       this.current = this.render_state();
       if (this === this.level.scene.player()) {
@@ -17467,31 +17694,30 @@
 
     // Knee of the rider (the camera follows it after a death), between the last 2 steps or not
     knee_position(interpolated = false) {
-      var a, alpha, b, ref1;
-      b = this.current.rider.knee;
-      if (!interpolated) {
+      var knee;
+      knee = this.current.rider.knee;
+      if (interpolated) {
+        return this.between_points(this.previous.rider.knee, knee);
+      } else {
         return {
-          x: b.x,
-          y: b.y
+          x: knee.x,
+          y: knee.y
         };
       }
-      alpha = (ref1 = this.level.physics.alpha) != null ? ref1 : 1;
-      a = this.previous.rider.knee;
-      return {
-        x: a.x + (b.x - a.x) * alpha,
-        y: a.y + (b.y - a.y) * alpha
-      };
     }
 
     // Center of the frame, between the last 2 steps (like the drawing)
     position() {
-      var a, alpha, b, ref1;
-      alpha = (ref1 = this.level.physics.alpha) != null ? ref1 : 1;
-      a = this.previous.center;
-      b = this.current.center;
+      return this.between_points(this.previous.center, this.current.center);
+    }
+
+    // (a fast bike isn't a jump: not Physics#between_points)
+    between_points(previous, current) {
+      var physics;
+      physics = this.level.physics;
       return {
-        x: a.x + (b.x - a.x) * alpha,
-        y: a.y + (b.y - a.y) * alpha
+        x: physics.between(previous.x, current.x),
+        y: physics.between(previous.y, current.y)
       };
     }
 
@@ -17572,64 +17798,77 @@
       };
     }
 
-    // State between the last 2 steps of physics (alpha: 0 to 1)
-    interpolated_state(alpha) {
-      var a, b, lerp, lerp_angle, lerp_point, name, rider;
+    interpolated_state() {
+      var a, angle, b, name, physics, point, rider;
+      physics = this.level.physics;
       a = this.previous;
       b = this.current;
-      if (alpha >= 1 || a.dir !== b.dir) {
+      if (physics.alpha >= 1) {
         return b;
       }
-      lerp = function(u, v) {
-        return u + (v - u) * alpha;
+      if (a.dir !== b.dir) { // (the other rider)
+        a = Moto.translated_state(b, a.center);
+      }
+      point = (name) => {
+        return this.between_points(a[name], b[name]);
       };
-      lerp_point = function(u, v) {
-        return {
-          x: lerp(u.x, v.x),
-          y: lerp(u.y, v.y)
-        };
-      };
-      lerp_angle = function(u, v) {
-        var d;
-        d = v - u;
-        while (d > Math.PI) {
-          d -= 2 * Math.PI;
-        }
-        while (d < -Math.PI) {
-          d += 2 * Math.PI;
-        }
-        return u + d * alpha;
+      angle = function(name) {
+        return physics.between_angles(a[name], b[name], Math.PI);
       };
       rider = {};
       for (name in b.rider) {
-        rider[name] = lerp_point(a.rider[name], b.rider[name]);
+        rider[name] = this.between_points(a.rider[name], b.rider[name]);
       }
       return {
         dir: b.dir,
-        change_dir_per: lerp(a.change_dir_per, b.change_dir_per),
-        center: lerp_point(a.center, b.center),
-        front_wheel: lerp_point(a.front_wheel, b.front_wheel),
-        rear_wheel: lerp_point(a.rear_wheel, b.rear_wheel),
-        swing_anchor: lerp_point(a.swing_anchor, b.swing_anchor),
-        swing_anchor2: lerp_point(a.swing_anchor2, b.swing_anchor2),
-        front_anchor: lerp_point(a.front_anchor, b.front_anchor),
-        front_anchor2: lerp_point(a.front_anchor2, b.front_anchor2),
-        frame_angle: lerp_angle(a.frame_angle, b.frame_angle),
-        front_wheel_angle: lerp_angle(a.front_wheel_angle, b.front_wheel_angle),
-        rear_wheel_angle: lerp_angle(a.rear_wheel_angle, b.rear_wheel_angle),
+        change_dir_per: physics.between(a.change_dir_per, b.change_dir_per),
+        center: point('center'),
+        front_wheel: point('front_wheel'),
+        rear_wheel: point('rear_wheel'),
+        swing_anchor: point('swing_anchor'),
+        swing_anchor2: point('swing_anchor2'),
+        front_anchor: point('front_anchor'),
+        front_anchor2: point('front_anchor2'),
+        frame_angle: angle('frame_angle'),
+        front_wheel_angle: angle('front_wheel_angle'),
+        rear_wheel_angle: angle('rear_wheel_angle'),
         render_front: b.render_front,
         rider: rider
       };
     }
 
+    static translated_state(state, center) {
+      var dx, dy, moved, name, point, ref1, value;
+      dx = center.x - state.center.x;
+      dy = center.y - state.center.y;
+      moved = {};
+      for (name in state) {
+        value = state[name];
+        moved[name] = value.x != null ? {
+          x: value.x + dx,
+          y: value.y + dy
+        } : value;
+      }
+      moved.rider = {};
+      ref1 = state.rider;
+      for (name in ref1) {
+        point = ref1[name];
+        moved.rider[name] = {
+          x: point.x + dx,
+          y: point.y + dy
+        };
+      }
+      return moved;
+    }
+
     update() {
-      var len1, q, quad, ref1, ref2, state, visible;
-      state = this.interpolated_state((ref1 = this.level.physics.alpha) != null ? ref1 : 1);
+      var len1, q, quad, ref1, state, visible;
+      state = this.interpolated_state();
       this.aabb = this.compute_aabb(state);
       visible = !Constants.debug_physics && this.visible();
-      ref2 = this.quads;
-      for (q = 0, len1 = ref2.length; q < len1; q++) {
-        quad = ref2[q];
+      ref1 = this.quads;
+      for (q = 0, len1 = ref1.length; q < len1; q++) {
+        quad = ref1[q];
         quad.set_visible(visible);
       }
       this.rider.set_visible(visible);
@@ -18654,20 +18893,21 @@
   ReplayBikePhysics = (function() {
     var INTERPOLATION_MAXIMUM_SPACE, INTERPOLATION_MAXIMUM_TIME, OTHER_RIDER, RIDER, RIDER_LEFT, name;
 
-    // A bike that follows an official X-Moto replay (OfficialReplay), like
-    // X-Moto's FileGhost (src/xmscene/BikeGhost.cpp): it reads the states of the
-    // replay and interpolates them (cubic interpolation between 4 states). It has
-    // the interface of BikePhysics that Moto, the camera and the scene use.
+    // A bike that follows an official X-Moto replay (OfficialReplay): the replay
+    // has 25 states per second, the steps in between are interpolated. It has the
+    // interface of BikePhysics that Moto, the camera and the scene use.
 
-    // X-Moto's ghost reads 2 states each time it moves its buffer forward
-    // (FileGhost::updateToTime calls Replay::loadState twice): it only uses 1
-    // state out of 2. all_states: true uses every state instead (the replay check,
-    // that needs the positions of the bike as precise as possible).
+    // Like X-Moto's FileGhost (src/xmscene/BikeGhost.cpp), but smoother: X-Moto
+    // only uses 1 state out of 2 and its cubic curve isn't regular (the bike
+    // slows down and speeds up 12 times per second, even at a constant speed).
+
+    // check: true (the replay check, test/replays): what the replay doesn't have is
+    // guessed too (the other rider, the speed).
     class ReplayBikePhysics {
       constructor(replay, options = {}) {
         var e, first;
         this.replay = replay;
-        this.all_states = options.all_states || false;
+        this.check = options.check || false;
         this.scene_penalties = options.penalties; // (replay check) the penalties of the scene played
         this.p = BikePhysics.float_settings(Constants.physics);
         this.controller = new BikeController();
@@ -18686,33 +18926,24 @@
         this.cursor = 0;
         this.eof = false;
         // The times of the teleportations of the script: the bike isn't
-        // interpolated through them (replay check). Watched (teleports: true), the
-        // bike jumps in the step where the event is applied, with the camera moves
-        // of the script (X-Moto's ghost jumps at the next state it reads: up to 8
-        // steps later, the camera looks at nothing meanwhile)
-        this.teleports = this.all_states ? (function() {
+        // interpolated through them, it jumps in the step of the event, with the
+        // camera (X-Moto's ghost jumps later)
+        this.teleports = (function() {
           var len1, q, ref1, ref2, results1;
           ref1 = replay.events;
           results1 = [];
           for (q = 0, len1 = ref1.length; q < len1; q++) {
             e = ref1[q];
             if ((ref2 = e.type) === 'SetPlayerPosition' || ref2 === 'SetPlayersPosition') {
-              results1.push(this.real_time(e.time));
+              if (this.check) {
+                results1.push(this.real_time(e.time));
+              } else {
+                results1.push(e.time);
+              }
             }
           }
           return results1;
-        }).call(this) : options.teleports ? (function() {
-          var len1, q, ref1, ref2, results1;
-          ref1 = replay.events;
-          results1 = [];
-          for (q = 0, len1 = ref1.length; q < len1; q++) {
-            e = ref1[q];
-            if ((ref2 = e.type) === 'SetPlayerPosition' || ref2 === 'SetPlayersPosition') {
-              results1.push(e.time);
-            }
-          }
-          return results1;
-        })() : [];
+        }).call(this);
         first = this.peek_state();
         this.buffer = [
           first,
@@ -18727,7 +18958,7 @@
         // (replay check) before its first step, the bike is at the start of the
         // level, facing right (PlayerLocalBiker::initToPosition): the first state
         // of the replay is after the first step (the player may have turned)
-        if (this.all_states && first.game_time <= 1) {
+        if (this.check && first.game_time <= 1) {
           this.create_rider_simulation(first.center);
           Object.assign(this.state, this.rider_simulation.state);
           this.dir = 1;
@@ -18756,7 +18987,7 @@
       // penalty of 0.9s at 6913, 4 steps later)
       states() {
         var s;
-        if (!this.all_states) {
+        if (!this.check) {
           return this.replay.states;
         }
         return this.real_states != null ? this.real_states : this.real_states = (function() {
@@ -18837,24 +19068,14 @@
               read = false;
             } else {
               b[3] = this.load_state();
-              if (!this.all_states) { // (X-Moto reads it again in its m_bikeState)
-                this.load_state();
-              }
               read = true;
             }
             if (!(b[2].game_time < time && read)) {
               break;
             }
           }
-          // (X-Moto shows the last state of the past here, up to 3 hundredths
-          // late: the replay check interpolates instead)
           this.set_state(b[1]);
-          if (this.all_states) {
-            this.interpolate(time);
-          }
-          if (!this.all_states && this.after_teleport(time)) {
-            this.set_state(b[2]);
-          }
+          this.interpolate(time);
           if (b[2].game_time - b[1].game_time > 0) {
             dx = F(b[2].center.x - b[1].center.x);
             dy = F(b[2].center.y - b[1].center.y);
@@ -18868,7 +19089,7 @@
         }
         this.teleported = false;
         this.update_velocities(previous_center);
-        if (this.all_states) {
+        if (this.check) {
           this.update_live_velocity();
           return this.simulate_other_rider();
         }
@@ -18876,26 +19097,16 @@
 
       // Between the 2 states around the time, if it doesn't look like a teleportation
       interpolate(time) {
-        var b, can, distance, dx, dy, points, t, teleport;
+        var b, can, distance, dx, dy, points, teleport;
         b = this.buffer;
         dx = F(b[2].center.x - b[1].center.x);
         dy = F(b[2].center.y - b[1].center.y);
         distance = F(Math.sqrt(F(F(dx * dx) + F(dy * dy))));
         can = b[2].game_time - b[1].game_time < INTERPOLATION_MAXIMUM_TIME && distance < INTERPOLATION_MAXIMUM_SPACE && !this.teleported;
-        if (!this.all_states && this.teleport_between(b[1], b[2])) {
-          if (this.after_teleport(time)) {
-            this.set_state(b[2]);
-          }
-          return;
-        }
-        // (replay check) a teleportation of the script between the 2 states:
-        // before it, the bike goes on (from the 2 states before); after it, the
-        // state after (a teleportation is a big move: X-Moto doesn't interpolate)
-        teleport = this.teleports.find(function(t) {
-          return t > b[1].game_time && t <= b[2].game_time;
-        });
+        teleport = this.teleport_between(b[1], b[2]);
         if (teleport != null) {
-          if (time < teleport) {
+          // (watched, the event is applied one step later: OfficialGhost#execute_events)
+          if (time < teleport || (time === teleport && !this.check)) {
             this.set_state(ReplayBikePhysics.extrapolate(b[0], b[1], time));
             this.guessed = true;
           } else {
@@ -18906,48 +19117,29 @@
         if (!can || b[2].game_time - b[1].game_time <= 0) {
           return;
         }
-        // (replay check) the direction changes between the 2 states: the state
-        // before goes on until the middle of the interval, then the state after
-        if (this.all_states && b[1].dir !== b[2].dir) {
+        if (b[1].dir !== b[2].dir) {
           this.guessed = true;
-          if (time - b[1].game_time < (b[2].game_time - b[1].game_time) / 2) {
-            this.set_state(b[0].dir === b[1].dir ? ReplayBikePhysics.extrapolate(b[0], b[1], time) : b[1]);
-          } else {
-            this.set_state(b[3].dir === b[2].dir ? ReplayBikePhysics.extrapolate(b[3], b[2], time) : b[2]);
-          }
-          return;
         }
-        // (a teleportation before or after the interval: the spline doesn't use
-        // the state on the other side of it)
+        // (the curve doesn't use the states on the other side of a teleportation)
         points = b.slice();
-        if (this.teleport_between(b[0], b[1])) {
+        if (this.cut_between(b[0], b[1])) {
           points[0] = b[1];
         }
-        if (this.teleport_between(b[2], b[3])) {
+        if (this.cut_between(b[2], b[3])) {
           points[3] = b[2];
         }
-        if (this.all_states && points[0].dir === points[1].dir && points[1].dir === points[2].dir && points[2].dir === points[3].dir) {
-          return this.set_state(ReplayBikePhysics.interpolate_hermite(points, time));
-        } else {
-          t = F((time - b[1].game_time) / F(b[2].game_time - b[1].game_time));
-          return this.set_state(ReplayBikePhysics.interpolate(points, t));
-        }
+        return this.set_state(ReplayBikePhysics.interpolate(points, time));
       }
 
+      cut_between(a, b) {
+        return (this.teleport_between(a, b) != null) || Math.hypot(b.center.x - a.center.x, b.center.y - a.center.y) >= INTERPOLATION_MAXIMUM_SPACE;
+      }
+
+      // The time of the teleportation between 2 states (a state saved at the same
+      // time is before it)
       teleport_between(a, b) {
-        return this.teleports.some(function(t) {
-          return t > a.game_time && t <= b.game_time;
-        });
-      }
-
-      // (watched) the time is after a teleportation between the 2 states around
-      // it: the event is applied in this step (GameScene#execute_events, the
-      // events of the step before)
-      after_teleport(time) {
-        var b;
-        b = this.buffer;
-        return this.teleports.some(function(t) {
-          return t > b[1].game_time && t <= b[2].game_time && time > t;
+        return this.teleports.find(function(t) {
+          return t >= a.game_time && t < b.game_time;
         });
       }
 
@@ -19029,7 +19221,7 @@
         var b, dt, dx, dy, speed;
         b = this.buffer;
         dt = b[2].game_time - b[1].game_time;
-        if (dt <= 0 || this.teleport_between(b[1], b[2])) {
+        if (dt <= 0 || (this.teleport_between(b[1], b[2]) != null)) {
           return;
         }
         dx = (b[2].rear_wheel.x + b[2].front_wheel.x) - (b[1].rear_wheel.x + b[1].front_wheel.x);
@@ -19145,16 +19337,6 @@
         return this.dead = false;
       }
 
-      // BikeState::interpolateGameState: cubic between the 4 states, linear between
-      // the 2 middle ones when the direction changes
-      static interpolate(b, t) {
-        if (b[0].dir === b[1].dir && b[1].dir === b[2].dir && b[2].dir === b[3].dir) {
-          return ReplayBikePhysics.interpolate_cubic(b, t);
-        } else {
-          return ReplayBikePhysics.interpolate_linear(b, t);
-        }
-      }
-
       // The state b moved to the time (a can be after b): each point at its own
       // speed between a and b, or at the speed of the frame if the direction
       // changes between them (the rider isn't the same)
@@ -19188,104 +19370,12 @@
         return p;
       }
 
-      static interpolate_linear(b, t) {
-        var a, c, i, len1, lerp, lerp_point, p, q, ref1;
-        a = b[1];
-        c = b[2];
-        p = Object.assign({}, a);
-        if (a.dir !== c.dir) {
-          return p;
-        }
-        lerp = function(u, v) {
-          return F(u + F(F(v - u) * t));
-        };
-        lerp_point = function(u, v) {
-          return {
-            x: lerp(u.x, v.x),
-            y: lerp(u.y, v.y)
-          };
-        };
-        p.center = lerp_point(a.center, c.center);
-        p.rear_wheel = lerp_point(a.rear_wheel, c.rear_wheel);
-        p.front_wheel = lerp_point(a.front_wheel, c.front_wheel);
-        if (t <= 1.0) {
-          p.engine_rpm = lerp(a.engine_rpm, c.engine_rpm);
-        }
-        p.frame_rot = (function() {
-          var q, results1;
-          results1 = [];
-          for (i = q = 0; q < 4; i = ++q) {
-            results1.push(lerp(a.frame_rot[i], c.frame_rot[i]));
-          }
-          return results1;
-        })();
-        p.front_wheel_rot = c.front_wheel_rot;
-        p.rear_wheel_rot = c.rear_wheel_rot;
-        ref1 = (a.dir === 1 ? RIDER : RIDER_LEFT);
-        for (q = 0, len1 = ref1.length; q < len1; q++) {
-          name = ref1[q];
-          if (a[name] && c[name]) {
-            p[name] = lerp_point(a[name], c[name]);
-          }
-        }
-        p.game_time = a.game_time + Math.trunc(F((c.game_time - a.game_time) * t));
-        return p;
-      }
-
-      static interpolate_cubic(b, t) {
-        var a, c, cubic, cubic_point, d, i, len1, p, pb, q, ref1;
-        [a, pb, c, d] = b;
-        p = Object.assign({}, pb);
-        cubic = function(u, v, w, x) {
-          return ReplayBikePhysics.cubic(u, v, w, x, t);
-        };
-        cubic_point = function(u, v, w, x) {
-          return {
-            x: cubic(u.x, v.x, w.x, x.x),
-            y: cubic(u.y, v.y, w.y, x.y)
-          };
-        };
-        p.center = cubic_point(a.center, pb.center, c.center, d.center);
-        p.rear_wheel = cubic_point(a.rear_wheel, pb.rear_wheel, c.rear_wheel, d.rear_wheel);
-        p.front_wheel = cubic_point(a.front_wheel, pb.front_wheel, c.front_wheel, d.front_wheel);
-        p.engine_rpm = cubic(a.engine_rpm, pb.engine_rpm, c.engine_rpm, d.engine_rpm);
-        p.frame_rot = (function() {
-          var q, results1;
-          results1 = [];
-          for (i = q = 0; q < 4; i = ++q) {
-            results1.push(cubic(a.frame_rot[i], pb.frame_rot[i], c.frame_rot[i], d.frame_rot[i]));
-          }
-          return results1;
-        })();
-        ref1 = (pb.dir === 1 ? RIDER : RIDER_LEFT);
-        for (q = 0, len1 = ref1.length; q < len1; q++) {
-          name = ref1[q];
-          if (a[name] && pb[name] && c[name] && d[name]) {
-            p[name] = cubic_point(a[name], pb[name], c[name], d[name]);
-          }
-        }
-        p.game_time = pb.game_time + Math.trunc(F((c.game_time - pb.game_time) * t));
-        return p;
-      }
-
-      // interpolation_cubic (helpers/VMath.cpp): from b (t = 0) to c (t = 1)
-      static cubic(a, b, c, d, t) {
-        var t2, x0, x1, x2;
-        t2 = F(t * t);
-        x0 = F(F(F(d - c) - a) + b); // (float, then double)
-        x1 = F(a - b) - x0;
-        x2 = F(c - a);
-        return F(x0 * t * t2 + x1 * t2 + x2 * t + b);
-      }
-
-      // (replay check) the positions between b[1] and b[2] at the time, on a
-      // Hermite spline that uses the times of the states (the last state of a
-      // replay is often 1 to 3 hundredths after the one before): X-Moto's cubic is
-      // ahead of the bike in the first half of an interval and late in the second
-      // one, even at a constant speed. At the start and at the end of the replay
+      // The positions between b[1] and b[2] at the time, on a Hermite curve that
+      // uses the times of the states (the last state of a replay is often 1 to 3
+      // hundredths after the one before). At the start and at the end of the replay
       // (a state repeated), the tangent is the speed of the interval.
-      static interpolate_hermite(b, time) {
-        var c, d, h, h00, h01, h10, h11, l, len1, p, point, q, ref1, s, s0, s1, s2, s3, t0, t1, t2, t3, value;
+      static interpolate(b, time) {
+        var c, d, h, h00, h01, h10, h11, l, len1, nearest, p, point, q, ref1, s, s0, s1, s2, s3, same_dir, t0, t1, t2, t3, value;
         [s0, s1, s2, s3] = b;
         t0 = s0.game_time;
         t1 = s1.game_time;
@@ -19297,19 +19387,26 @@
         h10 = s * s * s - 2 * s * s + s;
         h01 = -2 * s * s * s + 3 * s * s;
         h11 = s * s * s - s * s;
-        value = function(v0, v1, v2, v3) {
+        value = function(v0, v1, v2, v3, before = true, after = true) {
           var m1, m2;
-          m1 = t2 > t0 && t1 > t0 ? (v2 - v0) / (t2 - t0) * h : v2 - v1;
-          m2 = t3 > t1 && t3 > t2 ? (v3 - v1) / (t3 - t1) * h : v2 - v1;
+          m1 = before && t2 > t0 && t1 > t0 ? (v2 - v0) / (t2 - t0) * h : v2 - v1;
+          m2 = after && t3 > t1 && t3 > t2 ? (v3 - v1) / (t3 - t1) * h : v2 - v1;
           return h00 * v1 + h10 * m1 + h01 * v2 + h11 * m2;
         };
-        point = function(name) {
+        point = function(name, before, after) {
+          var a, d;
+          a = s0[name] || s1[name];
+          d = s3[name] || s2[name];
           return {
-            x: value(s0[name].x, s1[name].x, s2[name].x, s3[name].x),
-            y: value(s0[name].y, s1[name].y, s2[name].y, s3[name].y)
+            x: value(a.x, s1[name].x, s2[name].x, d.x, before, after),
+            y: value(a.y, s1[name].y, s2[name].y, d.y, before, after)
           };
         };
-        p = Object.assign({}, s1);
+        // The direction changes: the rider of the state before goes on until the
+        // middle of the interval, then the one of the state after
+        same_dir = s1.dir === s2.dir;
+        nearest = same_dir ? s1 : s < 0.5 ? ReplayBikePhysics.extrapolate((s0.dir === s1.dir ? s0 : s1), s1, time) : ReplayBikePhysics.extrapolate((s3.dir === s2.dir ? s3 : s2), s2, time);
+        p = Object.assign({}, nearest);
         p.center = point('center');
         p.rear_wheel = point('rear_wheel');
         p.front_wheel = point('front_wheel');
@@ -19319,15 +19416,37 @@
         d = value(s0.frame_rot[2], s1.frame_rot[2], s2.frame_rot[2], s3.frame_rot[2]);
         l = Math.sqrt(c * c + d * d) || 1;
         p.frame_rot = [c / l, -d / l, d / l, c / l];
-        ref1 = (s1.dir === 1 ? RIDER : RIDER_LEFT);
+        p.rear_wheel_rot = ReplayBikePhysics.turn_between(s1.rear_wheel_rot, s2.rear_wheel_rot, s);
+        p.front_wheel_rot = ReplayBikePhysics.turn_between(s1.front_wheel_rot, s2.front_wheel_rot, s);
+        ref1 = (nearest.dir === 1 ? RIDER : RIDER_LEFT);
         for (q = 0, len1 = ref1.length; q < len1; q++) {
           name = ref1[q];
-          if (s0[name] && s1[name] && s2[name] && s3[name]) {
-            p[name] = point(name);
+          if (nearest[name]) {
+            p[name] = same_dir && s1[name] && s2[name] ? point(name, s0.dir === s1.dir, s3.dir === s2.dir) : {
+              x: nearest[name].x + p.center.x - nearest.center.x,
+              y: nearest[name].y + p.center.y - nearest.center.y
+            };
           }
         }
         p.game_time = time;
         return p;
+      }
+
+      // A wheel between 2 rotations (matrices), by the shortest way
+      static turn_between(a, b, s) {
+        var angle, c, d, diff, from;
+        from = Math.atan2(a[2], a[0]);
+        diff = Math.atan2(b[2], b[0]) - from;
+        if (diff > Math.PI) {
+          diff -= 2 * Math.PI;
+        }
+        if (diff < -Math.PI) {
+          diff += 2 * Math.PI;
+        }
+        angle = from + diff * s;
+        c = Math.cos(angle);
+        d = Math.sin(angle);
+        return [c, -d, d, c];
       }
 
     };
@@ -19363,18 +19482,17 @@
 
     // A ghost (or the watched bike) from an official X-Moto replay
     class OfficialGhost {
-      constructor(level, replay, transparent = true, options = {}) {
+      constructor(level, replay, transparent = true) {
         this.level = level;
         this.replay = replay;
         this.official = true;
         this.transparent = transparent;
-        this.options = options;
         this.moto = this.new_moto();
       }
 
       new_moto() {
         return new Moto(this.level, this.transparent, () => {
-          return new ReplayBikePhysics(this.replay, this.options);
+          return new ReplayBikePhysics(this.replay);
         });
       }
 
@@ -22911,7 +23029,7 @@
           level.entities.translate(entity, add_x, add_y);
         }
         if (angle !== 0) {
-          return entity.draw_angle = F(add_angle + entity.draw_angle);
+          return level.entities.turn(entity, add_angle);
         }
       }
     }
