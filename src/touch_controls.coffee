@@ -57,6 +57,10 @@ class TouchControls
     @pointers = {} # pointerId => zone under the finger
     @pressed  = {} # key => pressed by a finger
 
+  # The × that leaves a watched replay, in the corner (a computer: ReplayPlayer)
+  @close_button: ->
+    "<button class=\"tc-button tc-close\" type=\"button\" title=\"Exit the replay (Esc)\">#{ICONS.close}</button>"
+
   # A level played on a phone (a watched replay has the player of ReplayPlayer)
   active: ->
     !!@level.options.mobile && !!@level.options.playable
@@ -89,7 +93,7 @@ class TouchControls
     corner = if @active()
       "<button class=\"tc-button tc-restart\" type=\"button\" title=\"Restart\">#{ICONS.restart}</button>"
     else if @level.options.exit_replay
-      "<button class=\"tc-button tc-close\" type=\"button\" title=\"Exit the replay\">#{ICONS.close}</button>"
+      TouchControls.close_button()
     else
       ''
     top = """

@@ -531,6 +531,34 @@ html:not(.mobile) #levels-block .level-favorite-button:hover {
   position: static;
 }
 
+/* (a replay watched on a computer: the × of the phones in the corner, as high
+   as the level, that leaves it the room; hidden with the bar too) */
+.rp-player > .tc-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  min-width: 0;
+  height: 36px;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity 0.3s, background-color 0.15s;
+}
+
+.rp-player > .tc-close:hover {
+  background: #3a96cc;
+}
+
+.rp-player.rp-idle > .tc-close {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#xmoto:has(.rp-player > .tc-close) #levels-block {
+  right: 54px;
+}
+
 html:not(.mobile) #content:has(.rp-player.rp-idle) #levels-block {
   opacity: 0;
   pointer-events: none;
@@ -2362,6 +2390,11 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
 
 .tc-button.tc-active {
   background: #1ea7f0;
+}
+
+/* (the × of a watched replay: the blue of "Replay WR", what it leaves) */
+.tc-close {
+  background: #2b7fb3;
 }
 
 /* (the gear: blue as soon as it's touched, the color of its open menu) */

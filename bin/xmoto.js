@@ -2126,7 +2126,8 @@
     // the fullscreen. Space plays or pauses, ← and → move by 5 seconds. In the
     // middle of the bar, "Replay WR" (the label of the replay, or its player)
     // blinks slowly, with a × that leaves the replay: the level is played
-    // (options.exit_replay).
+    // (options.exit_replay). The same × as on a phone is in the top right corner
+    // (TouchControls.close_button), beside the level; Escape does it too.
 
     // Moving in time: the level is played again without drawing nor sound, from
     // the start (back in time) or from now (forward). Watched, the level only
@@ -2255,12 +2256,16 @@
           chip.append($('<span class="rp-ghost-name"></span>').text(label));
         }
         if (this.level.options.exit_replay) {
-          chip.append($('<button class="rp-ghost-action rp-exit" type="button" title="Exit the replay"></button>').html(ICONS.close));
+          chip.append($('<button class="rp-ghost-action rp-exit" type="button" title="Exit the replay (Esc)"></button>').html(ICONS.close));
         }
         if (chip.children().length) {
           this.element.find('.rp-ghosts').append(chip);
         }
-        return this.element.find('.rp-center').toggleClass('rp-alone', !chip.children().length);
+        this.element.find('.rp-center').toggleClass('rp-alone', !chip.children().length);
+        if (this.level.options.exit_replay && !this.level.options.mobile) {
+          // (a phone: with the buttons of TouchControls)
+          return this.element.append(TouchControls.close_button());
+        }
       }
 
       bind() {
@@ -2373,7 +2378,7 @@
           this.toggle(false);
           return event.currentTarget.blur();
         });
-        element.find('.rp-exit').on('click', () => {
+        element.find('.rp-exit, .tc-close').on('click', () => {
           var base1;
           return typeof (base1 = this.level.options).exit_replay === "function" ? base1.exit_replay() : void 0;
         });
@@ -2449,6 +2454,13 @@
             case 'ArrowRight':
               this.seek(this.level.scene.time + JUMP);
               break;
+            case 'Escape':
+              // (not the repetition of the key that closed the list of levels)
+              if (event.repeat || !this.level.options.exit_replay || this.level.preview()) {
+                return;
+              }
+              event.preventDefault(); // (the fullscreen stays: XMotoFullscreen.escape_key)
+              return this.level.options.exit_replay();
             default:
               return;
           }
@@ -2720,7 +2732,12 @@
       }
 
       
-        // A level played on a phone (a watched replay has the player of ReplayPlayer)
+        // The × that leaves a watched replay, in the corner (a computer: ReplayPlayer)
+      static close_button() {
+        return `<button class=\"tc-button tc-close\" type=\"button\" title=\"Exit the replay (Esc)\">${ICONS.close}</button>`;
+      }
+
+      // A level played on a phone (a watched replay has the player of ReplayPlayer)
       active() {
         return !!this.level.options.mobile && !!this.level.options.playable;
       }
@@ -2759,7 +2776,7 @@
         // (the buttons at the top right, the same played and watched: in the
         // corner, restart, or a watched replay is left)
         fullscreen = document.fullscreenEnabled || document.webkitFullscreenEnabled;
-        corner = this.active() ? `<button class=\"tc-button tc-restart\" type=\"button\" title=\"Restart\">${ICONS.restart}</button>` : this.level.options.exit_replay ? `<button class=\"tc-button tc-close\" type=\"button\" title=\"Exit the replay\">${ICONS.close}</button>` : '';
+        corner = this.active() ? `<button class=\"tc-button tc-restart\" type=\"button\" title=\"Restart\">${ICONS.restart}</button>` : this.level.options.exit_replay ? TouchControls.close_button() : '';
         top = `<div class="tc-top">
   <span class="tc-group">
     ${fullscreen ? '<button class="tc-button tc-fullscreen" type="button" title="Fullscreen"></button>' : ''}

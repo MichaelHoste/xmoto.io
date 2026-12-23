@@ -100,13 +100,14 @@
       }).catch(function() { return false; });
     },
 
-    // Escape in the game leaves the fullscreen (the list of levels, open,
-    // keeps its keys: it closes; not the repetition of the key that closed it)
+    // Escape in the game leaves the fullscreen, if nothing else took it: the
+    // list of levels, open, closes; a watched replay is left (ReplayPlayer).
+    // Not the repetition of the key that did it. (on the window: after them)
     escape_key: function(event) {
-      if (event.key !== 'Escape' || event.repeat || !document.fullscreenElement) return;
+      if (event.key !== 'Escape' || event.repeat || event.defaultPrevented || !document.fullscreenElement) return;
       document.exitFullscreen().catch(function() {}); // (the browser already did)
     }
   };
 
-  document.addEventListener('keydown', XMotoFullscreen.escape_key);
+  window.addEventListener('keydown', XMotoFullscreen.escape_key);
 })();
