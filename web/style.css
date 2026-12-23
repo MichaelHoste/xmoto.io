@@ -531,34 +531,6 @@ html:not(.mobile) #levels-block .level-favorite-button:hover {
   position: static;
 }
 
-/* (a replay watched on a computer: the × of the phones in the corner, as high
-   as the level, that leaves it the room; hidden with the bar too) */
-.rp-player > .tc-close {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 36px;
-  min-width: 0;
-  height: 36px;
-  padding: 0;
-  cursor: pointer;
-  pointer-events: auto;
-  transition: opacity 0.3s, background-color 0.15s;
-}
-
-.rp-player > .tc-close:hover {
-  background: #55bff7;
-}
-
-.rp-player.rp-idle > .tc-close {
-  opacity: 0;
-  pointer-events: none;
-}
-
-#xmoto:has(.rp-player > .tc-close) #levels-block {
-  right: 54px;
-}
-
 html:not(.mobile) #content:has(.rp-player.rp-idle) #levels-block {
   opacity: 0;
   pointer-events: none;
@@ -1251,7 +1223,7 @@ html.lp-no-scroll {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 26px 10px 10px; /* (as far from the edges as the level and the × at the top) */
+  padding: 26px 10px 10px; /* (as far from the edges as the level at the top) */
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.55));
   transition: opacity 0.3s ease;
 }
@@ -1378,7 +1350,7 @@ html:not(.mobile) .rp-button:hover {
   transform: translate(-50%, -50%);
 }
 
-/* (a watched replay: the same pill, blue like the timeline and the ×: it's on) */
+/* (a watched replay: the same pill, blue like the timeline: it's on) */
 .rp-player:not(.rp-game) .rp-center {
   background: #1ea7f0;
 }
@@ -1590,7 +1562,7 @@ html.mobile .rp-exit svg {
 /* Pressed (a computer: :active; a phone: a class, mobile.js, some browsers
    keep :active after the tap): smaller, like the heart (the wide ones a
    little), and lit. The level is only lit: in its pill, it can't shrink */
-html:not(.mobile) :is(.rp-button, .rp-ghost-action, .tc-close, .lp-close):active,
+html:not(.mobile) :is(.rp-button, .rp-ghost-action, .lp-close):active,
 :is(.rp-button, .rp-ghost-action).tc-pressed {
   scale: 0.9;
   filter: brightness(1.25);
@@ -1612,7 +1584,7 @@ html:not(.mobile) :is(#prev-level, #next-level):active {
   color: #555555;
 }
 
-html:not(.mobile) :is(.rp-button, .rp-ghost-action, .rp-ghost-toggle, .tc-close, .lp-close, .level-picker-button, .fp-button, .page-links a) {
+html:not(.mobile) :is(.rp-button, .rp-ghost-action, .rp-ghost-toggle, .lp-close, .level-picker-button, .fp-button, .page-links a) {
   transition: scale 0.1s, filter 0.1s, background 0.15s, box-shadow 0.15s, color 0.15s, opacity 0.3s;
 }
 
@@ -2453,13 +2425,6 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
 
 .tc-button.tc-active {
   background: #1ea7f0;
-}
-
-/* (the × of a watched replay: the blue of its timeline, with a white
-   outline to be seen on a blue sky) */
-.tc-close {
-  background: #1ea7f0;
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
 }
 
 /* (the speed of a replay: blue while its menu is open, like the gear) */

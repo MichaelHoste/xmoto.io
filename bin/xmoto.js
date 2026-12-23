@@ -1833,7 +1833,7 @@
         // Replays (official X-Moto replays, OfficialReplay)
         replays: [], // [ { official: , follow: , name: , label: (the text under the ghost) }, ... ]
         playable: true, // if false, just watch the replay that is followed
-        exit_replay: null, // function: the × and the square of a watched replay (ReplayPlayer)
+        exit_replay: null, // function: the square of a watched replay (ReplayPlayer), the × of a phone (TouchControls)
         mobile: false, // a phone or a tablet: the whole screen, touch controls (TouchControls, mobile.js)
         levels_block: null, // element: the level played and the list of levels (index.html, #levels-block), at the top right of a phone (TouchControls)
         local_records: true, // best runs of the player kept in the browser (LocalRecords), with their ghost
@@ -2126,8 +2126,8 @@
     // the fullscreen. Space plays or pauses, ← and → move by 5 seconds. In the
     // middle of the bar, "Replay WR" (the label of the replay, or its player)
     // blinks slowly, with a square (in the place of the ▶ that started it) that
-    // leaves the replay: the level is played (options.exit_replay). The same × as on a phone is in the top right corner
-    // (TouchControls.close_button), beside the level; Escape does it too.
+    // leaves the replay: the level is played (options.exit_replay). Escape does it too, and on
+    // a phone the × in the top right corner (TouchControls: it stays when the bar is hidden).
 
     // Moving in time: the level is played again without drawing nor sound, from
     // the start (back in time) or from now (forward). Watched, the level only
@@ -2261,11 +2261,7 @@
         if (chip.children().length) {
           this.element.find('.rp-ghosts').append(chip);
         }
-        this.element.find('.rp-center').toggleClass('rp-alone', !chip.children().length);
-        if (this.level.options.exit_replay && !this.level.options.mobile) {
-          // (a phone: with the buttons of TouchControls)
-          return this.element.append(TouchControls.close_button());
-        }
+        return this.element.find('.rp-center').toggleClass('rp-alone', !chip.children().length);
       }
 
       bind() {
@@ -2391,7 +2387,7 @@
           this.toggle(false);
           return event.currentTarget.blur();
         });
-        element.find('.rp-exit, .tc-close').on('click', () => {
+        element.find('.rp-exit').on('click', () => {
           var base1;
           return typeof (base1 = this.level.options).exit_replay === "function" ? base1.exit_replay() : void 0;
         });
@@ -2768,12 +2764,7 @@
       }
 
       
-        // The × that leaves a watched replay, in the corner (a computer: ReplayPlayer)
-      static close_button() {
-        return `<button class=\"tc-button tc-close\" type=\"button\" title=\"Exit the replay (Esc)\">${ICONS.close}</button>`;
-      }
-
-      // A level played on a phone (a watched replay has the player of ReplayPlayer)
+        // A level played on a phone (a watched replay has the player of ReplayPlayer)
       active() {
         return !!this.level.options.mobile && !!this.level.options.playable;
       }
@@ -2812,7 +2803,7 @@
         // (the buttons at the top right, the same played and watched: in the
         // corner, restart, or a watched replay is left)
         fullscreen = document.fullscreenEnabled || document.webkitFullscreenEnabled;
-        corner = this.active() ? `<button class=\"tc-button tc-restart\" type=\"button\" title=\"Restart\">${ICONS.restart}</button>` : this.level.options.exit_replay ? TouchControls.close_button() : '';
+        corner = this.active() ? `<button class=\"tc-button tc-restart\" type=\"button\" title=\"Restart\">${ICONS.restart}</button>` : this.level.options.exit_replay ? `<button class=\"tc-button tc-close\" type=\"button\" title=\"Exit the replay\">${ICONS.close}</button>` : '';
         top = `<div class="tc-top">
   <span class="tc-group">
     ${fullscreen ? '<button class="tc-button tc-fullscreen" type="button" title="Fullscreen"></button>' : ''}

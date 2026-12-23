@@ -13,8 +13,8 @@
 # the fullscreen. Space plays or pauses, ← and → move by 5 seconds. In the
 # middle of the bar, "Replay WR" (the label of the replay, or its player)
 # blinks slowly, with a square (in the place of the ▶ that started it) that
-# leaves the replay: the level is played (options.exit_replay). The same × as on a phone is in the top right corner
-# (TouchControls.close_button), beside the level; Escape does it too.
+# leaves the replay: the level is played (options.exit_replay). Escape does it too, and on
+# a phone the × in the top right corner (TouchControls: it stays when the bar is hidden).
 #
 # Moving in time: the level is played again without drawing nor sound, from
 # the start (back in time) or from now (forward). Watched, the level only
@@ -143,9 +143,6 @@ class ReplayPlayer
     @element.find('.rp-ghosts').append(chip) if chip.children().length
     @element.find('.rp-center').toggleClass('rp-alone', !chip.children().length)
 
-    # (a phone: with the buttons of TouchControls)
-    @element.append(TouchControls.close_button()) if @level.options.exit_replay && !@level.options.mobile
-
   bind: ->
     element = @element
 
@@ -233,7 +230,7 @@ class ReplayPlayer
       @hide_bar() if $(event.target).is('.rp-bar, .rp-controls, .rp-time, .rp-spacer')
     )
     element.find('.rp-play').on('click', (event) => @toggle(false); event.currentTarget.blur())
-    element.find('.rp-exit, .tc-close').on('click', => @level.options.exit_replay?())
+    element.find('.rp-exit').on('click', => @level.options.exit_replay?())
 
     # the timeline: a click or a drag moves in time, the time under the cursor.
     # Held, the replay waits at the time of the cursor (no sound: the engine
