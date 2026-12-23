@@ -1600,13 +1600,28 @@
       return this.bind_fullscreen_change();
     }
 
+    // A double click on the game, not on what is over it (the buttons, the bar,
+    // the panel of the end...). Its first click too: a button that closes what it's
+    // on (Try again, Click to play) leaves the second one to the game, sometimes in
+    // another level (Level.game_clicked)
     bind_fullscreen_double_click() {
-      $(this.options.container).off('dblclick'); // unbind if level changed to avoid binding several times
+      var on_game;
+      $(this.options.container).off('.double-click'); // unbind if level changed to avoid binding several times
       if (this.options.mobile) { // (2 taps on the controls)
         return;
       }
-      return $(this.options.container).on('dblclick', () => {
-        return this.toggle_fullscreen();
+      on_game = function(event) {
+        return $(event.target).is('canvas, .rp-player, .rp-screen'); // (the layers of ReplayPlayer over it)
+      };
+      return $(this.options.container).on('click.double-click', function(event) {
+        var ref1;
+        if (((ref1 = event.originalEvent) != null ? ref1.detail : void 0) === 1) {
+          return Level.game_clicked = on_game(event);
+        }
+      }).on('dblclick.double-click', (event) => {
+        if (Level.game_clicked && on_game(event)) {
+          return this.toggle_fullscreen();
+        }
       });
     }
 

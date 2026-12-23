@@ -375,10 +375,19 @@ class Level
     @bind_fullscreen_double_click()
     @bind_fullscreen_change()
 
+  # A double click on the game, not on what is over it (the buttons, the bar,
+  # the panel of the end...). Its first click too: a button that closes what it's
+  # on (Try again, Click to play) leaves the second one to the game, sometimes in
+  # another level (Level.game_clicked)
   bind_fullscreen_double_click: ->
-    $(@options.container).off('dblclick') # unbind if level changed to avoid binding several times
+    $(@options.container).off('.double-click') # unbind if level changed to avoid binding several times
     return if @options.mobile # (2 taps on the controls)
-    $(@options.container).on('dblclick', => @toggle_fullscreen())
+    on_game = (event) -> $(event.target).is('canvas, .rp-player, .rp-screen') # (the layers of ReplayPlayer over it)
+    $(@options.container).on('click.double-click', (event) ->
+      Level.game_clicked = on_game(event) if event.originalEvent?.detail == 1
+    ).on('dblclick.double-click', (event) =>
+      @toggle_fullscreen() if Level.game_clicked && on_game(event)
+    )
 
   # In fullscreen, the game fills the screen; the window is resized (the
   # zoom of the browser changes the size of the screen in pixels of the page):
