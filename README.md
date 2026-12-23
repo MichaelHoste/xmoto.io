@@ -8,7 +8,7 @@ replays. Written in [CoffeeScript](https://coffeescript.org), drawn with
 
 ▶ **[Play on xmoto.io](https://xmoto.io)**, on a computer or a phone
 
-[![XMoto.io](web/images/image.jpg)](https://xmoto.io)
+[![Green Hill Zone Act 1 (level 943) on a phone](web/images/demo.webp)](https://xmoto.io/?level=943)
 
 The bike, the camera, the Lua scripts of the levels, the physics blocks and the
 replays are ports of the original game (C++): they behave like in X-Moto, and
