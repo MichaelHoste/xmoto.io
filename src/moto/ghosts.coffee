@@ -5,9 +5,9 @@
 #
 # The level played has a switch for the ghost of the world record and for
 # the one of the best run (the "WR" and "Your best" of the bar, ReplayPlayer):
-# kept by the browser (Ghosts.enabled), both on at first. Their replays are
-# kept (@replays): a switch turned on shows the ghost at once, where it is at
-# this time of its run.
+# kept by the browser (Ghosts.enabled), at first only the best run is on.
+# Their replays are kept (@replays): a switch turned on shows the ghost at
+# once, where it is at this time of its run.
 #
 # The ghosts raced against have a label under them (GhostLabels): "Your
 # best", "WR" or the label of their replay (options.replays).
@@ -17,9 +17,9 @@ class Ghosts
   RECORD_LABEL   = 'WR'        # (the room of the world records)
   ENABLED_KEY    = 'xmoto-ghosts' # (localStorage)
 
-  # The switches: { record: true, personal: true }
+  # The switches (the choices of the player, else these defaults)
   @enabled: do ->
-    enabled = { record: true, personal: true }
+    enabled = { record: false, personal: true }
     try Object.assign(enabled, JSON.parse(localStorage.getItem(ENABLED_KEY) || '{}'))
     enabled
 

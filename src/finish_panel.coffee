@@ -4,8 +4,8 @@
 # the time of the run, "New World Record!" or "New Personal Record!" (X-Moto:
 # "New highscore!", "New personal highscore!"), and the run compared with the
 # best run of the player before it and with the world record (green: earlier,
-# red: later, like the times of the strawberries; the world record only when
-# its ghost is on, Ghosts.enabled). Its buttons:
+# red: later, like the times of the strawberries; the world record even when
+# its ghost is off). Its buttons:
 # - try again (the default one, Enter: Input, like X-Moto's TRYAGAIN_BUTTON);
 # - the next level (→), in the order of the list of levels, like the arrows
 #   of the page (options.next_level, only if there is one: has_next_level).
@@ -37,7 +37,7 @@ class FinishPanel
 
     time      = recorder.finish_time
     best      = previous_best
-    record    = if Ghosts.enabled.record then options.world_record else null # (its ghost off: not raced)
+    record    = options.world_record
     kept      = recorder.savable()
     @has_next = !!options.has_next_level?()
 

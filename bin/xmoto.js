@@ -759,8 +759,8 @@
     // the time of the run, "New World Record!" or "New Personal Record!" (X-Moto:
     // "New highscore!", "New personal highscore!"), and the run compared with the
     // best run of the player before it and with the world record (green: earlier,
-    // red: later, like the times of the strawberries; the world record only when
-    // its ghost is on, Ghosts.enabled). Its buttons:
+    // red: later, like the times of the strawberries; the world record even when
+    // its ghost is off). Its buttons:
     // - try again (the default one, Enter: Input, like X-Moto's TRYAGAIN_BUTTON);
     // - the next level (→), in the order of the list of levels, like the arrows
     //   of the page (options.next_level, only if there is one: has_next_level).
@@ -795,7 +795,7 @@
         this.hide();
         time = recorder.finish_time;
         best = previous_best;
-        record = Ghosts.enabled.record ? options.world_record : null; // (its ghost off: not raced)
+        record = options.world_record;
         kept = recorder.savable();
         this.has_next = !!(typeof options.has_next_level === "function" ? options.has_next_level() : void 0);
         caption = !kept ? '' : record && time < record.time ? '<div class="fp-caption fp-world">New World Record!</div>' : (best == null) || time < best ? '<div class="fp-caption">New Personal Record!</div>' : '';
@@ -16893,9 +16893,9 @@
 
     // The level played has a switch for the ghost of the world record and for
     // the one of the best run (the "WR" and "Your best" of the bar, ReplayPlayer):
-    // kept by the browser (Ghosts.enabled), both on at first. Their replays are
-    // kept (@replays): a switch turned on shows the ghost at once, where it is at
-    // this time of its run.
+    // kept by the browser (Ghosts.enabled), at first only the best run is on.
+    // Their replays are kept (@replays): a switch turned on shows the ghost at
+    // once, where it is at this time of its run.
 
     // The ghosts raced against have a label under them (GhostLabels): "Your
     // best", "WR" or the label of their replay (options.replays).
@@ -17107,11 +17107,11 @@
     ENABLED_KEY = 'xmoto-ghosts'; // (localStorage)
 
     
-    // The switches: { record: true, personal: true }
+    // The switches (the choices of the player, else these defaults)
     Ghosts.enabled = (function() {
       var enabled;
       enabled = {
-        record: true,
+        record: false,
         personal: true
       };
       try {
