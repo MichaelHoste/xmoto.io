@@ -1,7 +1,9 @@
 # Events of the game that go beyond the bike: sounds, end of the level
 class Listeners
 
-  VIBRATION_CRASH = [90, 40, 160] # (ms: a phone, the rider crashed: a jolt, then a longer shake)
+  # (ms: on, off, on. A phone, the rider crashed: the two thuds of Headcrash.ogg,
+  # the hit at 0-60ms and the rebound at 110-155ms)
+  VIBRATION_CRASH = [60, 50, 45]
 
   constructor: (level) ->
     @level  = level
