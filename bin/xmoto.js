@@ -1833,7 +1833,7 @@
         // Replays (official X-Moto replays, OfficialReplay)
         replays: [], // [ { official: , follow: , name: , label: (the text under the ghost) }, ... ]
         playable: true, // if false, just watch the replay that is followed
-        exit_replay: null, // function: the × of the bar of a watched replay (ReplayPlayer)
+        exit_replay: null, // function: the × and the square of a watched replay (ReplayPlayer)
         mobile: false, // a phone or a tablet: the whole screen, touch controls (TouchControls, mobile.js)
         levels_block: null, // element: the level played and the list of levels (index.html, #levels-block), at the top right of a phone (TouchControls)
         local_records: true, // best runs of the player kept in the browser (LocalRecords), with their ghost
@@ -2125,8 +2125,8 @@
     // moves in time), play/pause, the time, the speed (×0.5 to ×3), the sound and
     // the fullscreen. Space plays or pauses, ← and → move by 5 seconds. In the
     // middle of the bar, "Replay WR" (the label of the replay, or its player)
-    // blinks slowly, with a × that leaves the replay: the level is played
-    // (options.exit_replay). The same × as on a phone is in the top right corner
+    // blinks slowly, with a square (in the place of the ▶ that started it) that
+    // leaves the replay: the level is played (options.exit_replay). The same × as on a phone is in the top right corner
     // (TouchControls.close_button), beside the level; Escape does it too.
 
     // Moving in time: the level is played again without drawing nor sound, from
@@ -2248,7 +2248,7 @@
         this.time = this.element.find('.rp-time');
         this.show_speed();
         // the chip of the replay, like those of the ghosts of a level played: its
-        // name, and × (instead of ▶) to leave it
+        // name, and a square (instead of ▶) to leave it
         ghost = this.level.ghosts.player;
         label = ghost.label || ghost.replay.player;
         chip = $('<span class="rp-ghost"></span>');
@@ -2256,7 +2256,7 @@
           chip.append($('<span class="rp-ghost-name"></span>').text(label));
         }
         if (this.level.options.exit_replay) {
-          chip.append($('<button class="rp-ghost-action rp-exit" type="button" title="Exit the replay (Esc)"></button>').html(ICONS.close));
+          chip.append($('<button class="rp-ghost-action rp-exit" type="button" title="Stop the replay (Esc)"></button>').html(ICONS.stop));
         }
         if (chip.children().length) {
           this.element.find('.rp-ghosts').append(chip);
@@ -2665,7 +2665,7 @@
       sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6"/><path d="M18.3 6.3a8.2 8.2 0 0 1 0 11.4"/></svg>',
       muted: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5"/><path d="M21 9.5l-5 5"/></svg>',
       watch: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
-      close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+      stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.8" fill="currentColor"/></svg>',
       exit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>'
     };
 

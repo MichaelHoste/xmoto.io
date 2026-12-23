@@ -251,7 +251,7 @@
               $.xmoto(file, level_options(file, {
                 playable:    !watch,
                 replays:     [{ official: replay, follow: watch, name: replay.player, label: label }],
-                exit_replay: function() { load_level(file) } // (the × of the bar: the level played)
+                exit_replay: function() { load_level(file) } // (the × and the square of the replay: the level played)
               }))
             })
           }).catch(function(error) { alert('This replay can\'t be read: ' + error.message) })

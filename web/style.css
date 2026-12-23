@@ -1251,7 +1251,7 @@ html.lp-no-scroll {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 26px 14px 4px;
+  padding: 26px 10px 10px; /* (as far from the edges as the level and the × at the top) */
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.55));
   transition: opacity 0.3s ease;
 }
@@ -1344,40 +1344,62 @@ html.lp-no-scroll {
   display: flex;
   align-items: center;
   position: relative;
-  height: 38px;
-  margin: 0 -9px; /* (the icons at the ends of the timeline, not their buttons) */
+  height: 36px;
 }
 
-/* "Replay WR" and the × that leaves the replay, in the middle of the bar:
-   a pill, the text breathes slowly */
+/* (a computer: as high, as dark and as round as the level at the top right,
+   each button on its own, so nothing behind them when the level is played;
+   a watched replay keeps the shade behind its timeline) */
+html:not(.mobile) .rp-game .rp-bar {
+  background: none;
+}
+
+html:not(.mobile) .rp-timeline {
+  margin-bottom: 6px;
+}
+
+html:not(.mobile) .rp-button {
+  border-radius: 18px;
+  background: rgba(0, 0, 0, var(--xm-dark));
+  opacity: 1;
+}
+
+html:not(.mobile) .rp-button:hover {
+  box-shadow: inset 0 0 0 18px rgba(255, 255, 255, 0.14); /* (lit over the dark, like the level) */
+}
+
+/* "Replay WR" and the square that leaves the replay, in the middle of the
+   bar: a pill, the text breathes slowly */
 .rp-center {
   position: absolute;
   left: 50%;
   top: 50%;
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 26px;
-  padding: 0 3px 0 12px;
-  border-radius: 13px;
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  gap: 8px;
+  height: 36px;
+  padding: 0 4px 0 14px;
+  border-radius: 18px;
+  background: rgba(0, 0, 0, var(--xm-dark));
   transform: translate(-50%, -50%);
 }
 
-/* (a watched replay: blue, like the timeline, it's on) */
+/* (a watched replay: the same pill, blue like the timeline and the ×: it's on) */
 .rp-player:not(.rp-game) .rp-center {
-  background: #2b7fb3; /* (the blue of the timeline, calmer: solid, the same on any level) */
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  background: #1ea7f0;
+}
+
+.rp-player:not(.rp-game) .rp-ghost, .rp-player:not(.rp-game) .rp-exit:not(:hover) {
+  background: rgba(255, 255, 255, 0.22);
 }
 
 /* (no chip: the same space on both sides of the word) */
 .rp-center.rp-alone {
-  padding-right: 12px;
+  padding-right: 14px;
 }
 
 .rp-mode {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -1407,12 +1429,12 @@ html.lp-no-scroll {
 
 /* A chip, the same in both modes: a name, then a round button. Played: the
    ghost of the world record or of the best run (its name with a dot, on or
-   off, shows or hides it; ▶ watches it). Watched: the replay (× leaves it) */
+   off, shows or hides it; ▶ watches it). Watched: the replay (a square leaves it) */
 .rp-ghost {
   display: inline-flex;
   align-items: center;
-  height: 20px;
-  border-radius: 10px;
+  height: 28px;
+  border-radius: 14px;
   background: rgba(255, 255, 255, 0.14);
   transition: background 0.15s;
 }
@@ -1420,21 +1442,21 @@ html.lp-no-scroll {
 .rp-ghost-name {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 20px;
-  padding: 0 6px 0 8px;
+  gap: 7px;
+  height: 28px;
+  padding: 0 8px 0 11px;
   border: none;
   background: transparent;
   color: #ffffff;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   transition: opacity 0.15s;
 }
 
 .rp-ghost-name:only-child {
-  padding-right: 8px;
+  padding-right: 11px;
 }
 
 .rp-ghost-toggle {
@@ -1472,8 +1494,8 @@ html.lp-no-scroll {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border: none;
   border-radius: 50%;
@@ -1490,8 +1512,8 @@ html.lp-no-scroll {
 }
 
 .rp-ghost-action svg {
-  width: 11px;
-  height: 11px;
+  width: 13px;
+  height: 13px;
 }
 
 .rp-ghost-watch svg {
@@ -1502,8 +1524,8 @@ html.lp-no-scroll {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 34px;
-  min-width: 34px;
+  height: 36px;
+  min-width: 36px;
   padding: 0 6px;
   border: none;
   border-radius: 6px;
@@ -1543,7 +1565,17 @@ html.lp-no-scroll {
 
 /* (the buttons on the right: apart, on a computer; a phone has its own sizes) */
 html:not(.mobile) .rp-spacer ~ * + * {
-  margin-left: 6px;
+  margin-left: 8px;
+}
+
+html:not(.mobile) .rp-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+html:not(.mobile) .rp-fullscreen svg {
+  width: 18px;
+  height: 18px;
 }
 
 .rp-speed {
@@ -1560,7 +1592,7 @@ html:not(.mobile) .rp-spacer ~ * + * {
 .rp-speed-menu {
   position: absolute;
   right: 0;
-  bottom: 42px;
+  bottom: 44px;
   display: none;
   flex-direction: column;
   min-width: 90px;
@@ -1997,39 +2029,18 @@ html.mobile .rp-game .rp-center {
   box-shadow: none;
 }
 
-html.mobile .rp-center:not(.rp-alone) {
-  height: 34px;
-  border-radius: 17px;
-  padding-right: 4px;
-}
-
 html.mobile .rp-game .rp-center.rp-alone {
   display: none; /* (nothing to race against) */
 }
 
-html.mobile .rp-ghost {
-  height: 26px;
-  border-radius: 13px;
-}
-
-html.mobile .rp-ghost-name {
-  height: 26px;
-  font-size: 13px;
-}
-
-html.mobile .rp-ghost-action {
-  width: 26px;
-  height: 26px;
-}
-
-html.mobile .rp-ghost-action svg {
-  width: 13px;
-  height: 13px;
-}
-
 /* (a phone: the bar of the replays and its buttons bigger for the fingers) */
+html.mobile .rp-bar {
+  padding: 26px 14px 4px;
+}
+
 html.mobile .rp-controls {
   height: 50px;
+  margin: 0 -9px; /* (the icons at the ends of the timeline, not their buttons) */
 }
 
 html.mobile .rp-button {
@@ -2051,8 +2062,19 @@ html.mobile .rp-handle {
 }
 
 html.mobile .rp-center:not(.rp-alone) {
+  gap: 6px;
   height: 40px;
+  padding: 0 4px 0 12px;
   border-radius: 20px;
+}
+
+html.mobile .rp-mode {
+  font-size: 13px;
+}
+
+html.mobile .rp-ghost-name {
+  gap: 5px;
+  padding: 0 6px 0 8px;
 }
 
 html.mobile .rp-ghost, html.mobile .rp-ghost-name {

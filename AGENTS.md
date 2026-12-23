@@ -171,7 +171,8 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   "Race" with the chips "Your best" and "WR" (`Ghosts#toggle`; localStorage
   `xmoto-ghosts`; the record is only downloaded when its switch is
   on), their ▶ watches the run (`options.watch_replay`). Watched: a player
-  like a video (timeline, speed, Space and ←/→), a × that plays the level
+  like a video (timeline, speed, Space and ←/→), a × at the top right and a
+  square in the pill "Replay" that play the level
   (`options.exit_replay`). Moving in time plays the steps without drawing nor
   sound (`Level#silent`), from the start when going back. The sound button
   mutes everything (`Sounds.muted`, localStorage `xmoto-muted`).
