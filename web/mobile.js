@@ -149,6 +149,11 @@
         if (!document.activeElement || !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) play();
       };
       start.addEventListener('click', play);
+      // (the button looks pressed, a finger or the mouse)
+      start.addEventListener('pointerdown', function() { start.classList.add('start-pressed'); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(type) {
+        start.addEventListener(type, function() { start.classList.remove('start-pressed'); });
+      });
       if (!this.enabled) document.addEventListener('keydown', key, true);
     },
 
