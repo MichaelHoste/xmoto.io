@@ -1855,6 +1855,7 @@ html.mobile #loading {
   position: fixed;
   left: 50%;
   top: 50%;
+  width: max-content; /* (on one line: not the half of the screen, left: 50%) */
   z-index: 40;
   padding: 10px 18px;
   border-radius: 20px;
