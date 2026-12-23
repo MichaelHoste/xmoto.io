@@ -547,7 +547,7 @@ html:not(.mobile) #levels-block .level-favorite-button:hover {
 }
 
 .rp-player > .tc-close:hover {
-  background: #3a96cc;
+  background: #55bff7;
 }
 
 .rp-player.rp-idle > .tc-close {
@@ -2392,9 +2392,11 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
   background: #1ea7f0;
 }
 
-/* (the × of a watched replay: the blue of "Replay WR", what it leaves) */
+/* (the × of a watched replay: the blue of its timeline, with a white
+   outline to be seen on a blue sky) */
 .tc-close {
-  background: #2b7fb3;
+  background: #1ea7f0;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
 }
 
 /* (the gear: blue as soon as it's touched, the color of its open menu) */
