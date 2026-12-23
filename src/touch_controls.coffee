@@ -300,6 +300,7 @@ class TouchControls
     @level.paused = true
     @renderer_settings = @renderer_key()
     @show_settings()
+    @container.find('.rp-speed-menu').removeClass('rp-open') # (a watched replay: one menu at a time)
     @element.find('.tc-menu').addClass('tc-menu-open')
     @element.addClass('tc-menu-shown')
     @element.find('.tc-settings').addClass('tc-active').attr('aria-expanded', 'true')

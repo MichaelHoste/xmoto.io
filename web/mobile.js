@@ -68,6 +68,19 @@
       document.addEventListener('fullscreenchange', layout);
       document.addEventListener('webkitfullscreenchange', layout);
       this.layout();
+
+      // The button under the finger is lit (the bar of the game, the panel of
+      // the end; TouchControls has its own): not :active, which some phone
+      // browsers keep after the tap
+      document.addEventListener('pointerdown', function(event) {
+        var button = event.target.closest && event.target.closest('.rp-player button, .fp-panel button');
+        if (button) button.classList.add('tc-pressed');
+      }, true);
+      ['pointerup', 'pointercancel'].forEach(function(type) {
+        document.addEventListener(type, function() {
+          document.querySelectorAll('.rp-player .tc-pressed, .fp-panel .tc-pressed').forEach(function(button) { button.classList.remove('tc-pressed'); });
+        }, true);
+      });
     },
 
     // The size of the game (CSS variables of <html>): the screen, or the

@@ -253,7 +253,7 @@ class GameScene
   # Scene::entityDestroyed ("update timediff") and DisplayDiffFromGhost: the
   # time of the strawberry is compared with the same strawberry (the 1st, the
   # 2nd...) of the ghosts raced against (the world record, the best run),
-  # the biggest difference is shown ("+0.25": later than the ghost, in
+  # the biggest difference is shown ("+0:25": later than the ghost, in
   # seconds) for half the time of a message: green when earlier than the
   # ghost, red when later (white in X-Moto)
   show_ghost_time_diff: ->
@@ -268,9 +268,11 @@ class GameScene
     color = if diff < 0 then DIFF_AHEAD else if diff > 0 then DIFF_BEHIND else 0xFFFFFF
     @messages.add(GameScene.format_diff(diff), MESSAGE_DURATION / 2, true, 'time', color)
 
-  # "%+.2f" of the difference in hundredths
+  # A difference in hundredths, written like the times: "+5:00", "-1:05:00"
+  # (X-Moto: "%+.2f" of the seconds)
   @format_diff: (diff) ->
-    "#{if diff < 0 then '-' else '+'}#{(Math.abs(diff) / 100).toFixed(2)}"
+    time = TimePanel.format(Math.abs(diff)).replace(/^0:0?/, '')
+    "#{if diff < 0 then '-' else '+'}#{time}"
 
   # Scene::_KillEntity
   kill_entity: (entity) ->

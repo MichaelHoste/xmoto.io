@@ -83,7 +83,7 @@ class FinishPanel
     $(options.container).append(@element)
     $(document).on('keydown.finish-panel', @keydown)
 
-  # "Your best 00:12:34 +0.42": the time compared with the run
+  # "Your best 0:12:34 +0:42": the time compared with the run
   line: (label, reference, time) ->
     diff  = time - reference
     klass = if diff < 0 then 'fp-ahead' else if diff > 0 then 'fp-behind' else ''

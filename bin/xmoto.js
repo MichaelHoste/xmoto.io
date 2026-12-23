@@ -850,7 +850,7 @@
         return $(document).on('keydown.finish-panel', this.keydown);
       }
 
-      // "Your best 00:12:34 +0.42": the time compared with the run
+      // "Your best 0:12:34 +0:42": the time compared with the run
       line(label, reference, time) {
         var diff, klass;
         diff = time - reference;
@@ -2317,7 +2317,7 @@
       }
 
       show_ghosts() {
-        var chip, chips, ghosts, key, kind, kinds, on_, ref1;
+        var chip, ghosts, key, kind, kinds, len1, on_, q, ref1;
         ghosts = this.level.ghosts;
         kinds = [];
         if (ghosts.replays.personal) {
@@ -2339,14 +2339,27 @@
           return;
         }
         this.ghosts_key = key;
+        if (kinds.join(' ') !== this.ghosts_kinds) {
+          this.build_ghosts(kinds);
+        }
+        for (q = 0, len1 = kinds.length; q < len1; q++) {
+          kind = kinds[q];
+          on_ = Ghosts.enabled[kind];
+          chip = this.element.find(`.rp-ghost[data-kind=${kind}]`).toggleClass('rp-off', !on_);
+          chip.find('.rp-ghost-toggle').attr('title', `${on_ ? 'Hide' : 'Show'} the ghost of ${GHOSTS[kind].title}`).attr('aria-pressed', String(on_));
+        }
+      }
+
+      build_ghosts(kinds) {
+        var chip, chips, kind;
+        this.ghosts_kinds = kinds.join(' ');
         chips = (function() {
           var len1, q, results1;
           results1 = [];
           for (q = 0, len1 = kinds.length; q < len1; q++) {
             kind = kinds[q];
-            on_ = Ghosts.enabled[kind];
-            chip = $('<span class="rp-ghost"></span>').attr('data-kind', kind).toggleClass('rp-off', !on_);
-            chip.append($('<button class="rp-ghost-name rp-ghost-toggle" type="button"></button>').text(GHOSTS[kind].name).attr('title', `${on_ ? 'Hide' : 'Show'} the ghost of ${GHOSTS[kind].title}`).attr('aria-pressed', String(on_)));
+            chip = $('<span class="rp-ghost"></span>').attr('data-kind', kind).toggleClass('rp-off', !Ghosts.enabled[kind]);
+            chip.append($('<button class="rp-ghost-name rp-ghost-toggle" type="button"><span class="rp-switch"></span></button>').append(document.createTextNode(GHOSTS[kind].name)));
             chip.append($('<button class="rp-ghost-action rp-ghost-watch" type="button"></button>').html(ICONS.watch).attr('title', `Watch ${GHOSTS[kind].title}`));
             results1.push(chip);
           }
@@ -2436,7 +2449,8 @@
         element.find('.rp-speed-option').on('click', (event) => {
           this.level.speed = parseFloat($(event.currentTarget).data('speed'));
           menu.removeClass('rp-open');
-          return this.show_speed();
+          this.show_speed();
+          return this.confirm_speed();
         });
         // the keys (not when the list of levels or a field has them)
         this.keys = (event) => {
@@ -2563,14 +2577,19 @@
         ratio = this.duration > 0 ? time / this.duration : 0;
         this.progress.css('width', `${ratio * 100}%`);
         this.handle.css('left', `${ratio * 100}%`);
-        return this.time.text(`${ReplayPlayer.format(time)} / ${ReplayPlayer.format(this.duration)}`);
+        return this.time.text(`${TimePanel.format(this.round(time))} / ${TimePanel.format(this.round(this.duration))}`);
+      }
+
+      // (a time under the cursor: between 2 hundredths)
+      round(time) {
+        return Math.max(0, Math.round(time));
       }
 
       show_tooltip(time, event) {
         var half, length, x;
         [x, length] = ReplayPlayer.along(event, this.element.find('.rp-timeline')[0]);
         this.hover.css('width', `${Math.max(0, Math.min(length, x))}px`);
-        this.tooltip.text(ReplayPlayer.format(time)).addClass('rp-shown');
+        this.tooltip.text(TimePanel.format(this.round(time))).addClass('rp-shown');
         half = this.tooltip.outerWidth() / 2;
         return this.tooltip.css('left', `${Math.max(half, Math.min(length - half, x))}px`);
       }
@@ -2582,12 +2601,38 @@
       }
 
       show_speed() {
-        var speed;
-        speed = this.level.speed;
-        this.element.find('.rp-speed-button').text(ReplayPlayer.speed_label(speed));
-        return this.element.find('.rp-speed-option').each(function() {
-          return $(this).toggleClass('rp-current', parseFloat($(this).data('speed')) === speed);
-        });
+        return this.element.find('.rp-speed-button').text(ReplayPlayer.speed_label(this.level.speed));
+      }
+
+      // The speed is chosen: its button pops, blue, a ring leaves it
+      confirm_speed() {
+        var button;
+        button = this.element.find('.rp-speed-button')[0];
+        return typeof button.animate === "function" ? button.animate([
+          {
+            scale: 1,
+            background: '#1ea7f0',
+            boxShadow: '0 0 0 0 rgba(30, 167, 240, 0.9)'
+          },
+          {
+            scale: 1.22,
+            background: '#1ea7f0',
+            boxShadow: '0 0 0 5px rgba(30, 167, 240, 0.5)',
+            offset: 0.35
+          },
+          {
+            scale: 0.96,
+            background: '#1ea7f0',
+            boxShadow: '0 0 0 11px rgba(30, 167, 240, 0)',
+            offset: 0.7
+          },
+          {
+            scale: 1
+          }
+        ], {
+          duration: 520,
+          easing: 'ease-out'
+        }) : void 0;
       }
 
       show_sound() {
@@ -2634,16 +2679,6 @@
         }
       }
 
-      // "1:05.10": minutes, seconds and hundredths
-      static format(time) {
-        var cents, minutes, seconds;
-        time = Math.max(0, Math.round(time));
-        minutes = Math.floor(time / 6000);
-        seconds = Math.floor(time / 100) % 60;
-        cents = time % 100;
-        return `${minutes}:${String(seconds).padStart(2, '0')}.${String(cents).padStart(2, '0')}`;
-      }
-
       static speed_label(speed) {
         return `×${speed}`;
       }
@@ -2669,8 +2704,9 @@
       exit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>'
     };
 
-    // The chips of the ghosts (in the middle of the bar of a level played),
-    // built again when they change (ex. a first finished run: "Your best")
+    // The chips of the ghosts (in the middle of the bar of a level played), each
+    // with its switch: built again when there is a new one (ex. a first finished
+    // run: "Your best"), not when it's switched (its animation)
     GHOSTS = {
       record: {
         name: 'WR',
@@ -3084,6 +3120,7 @@
         this.level.paused = true;
         this.renderer_settings = this.renderer_key();
         this.show_settings();
+        this.container.find('.rp-speed-menu').removeClass('rp-open'); // (a watched replay: one menu at a time)
         this.element.find('.tc-menu').addClass('tc-menu-open');
         this.element.addClass('tc-menu-shown');
         return this.element.find('.tc-settings').addClass('tc-active').attr('aria-expanded', 'true');
@@ -9406,11 +9443,11 @@
   }).call(this);
 
   TimePanel = (function() {
-    var FONT_SIZE, HIGHSCORE_NONE, MARGIN, RECORD_WIDTH, ROOM_NAME, SMALL_FONT_SIZE, STATUS_X1, STATUS_X2, STATUS_Y1, STATUS_Y2;
+    var DIGIT, FONT_SIZE, HIGHSCORE_NONE, MARGIN, RECORD_WIDTH, ROOM_NAME, SMALL_FONT_SIZE, STATUS_X1, STATUS_X2, STATUS_Y1, STATUS_Y2;
 
     // Time of the game drawn in the canvas, like X-Moto's GameRenderer::renderTimePanel:
     // top left corner, medium font (DejaVu Sans, 22px), white with a black copy
-    // one pixel up-left ("shadow effect"), "mm:ss:cc". The time of the bike
+    // one pixel up-left ("shadow effect"), "m:ss:cc". The time of the bike
     // followed by the camera stops when it dies or finishes.
     // On its right, the strawberries left (GameRenderer::_RenderGameStatus).
     // Under it, in the small font (StateScene::setScoresTimes): the best time of
@@ -9486,7 +9523,7 @@
         return this.init_status(style);
       }
 
-      // The bitmap font of the time ("mm:ss:cc" and "--:--:--"), at the resolution
+      // The bitmap font of the time ("m:ss:cc"), at the resolution
       // of the renderer (a phone: 2 pixels per pixel, sharp), installed once
       time_font(style) {
         var name, ref1, resolution;
@@ -9573,7 +9610,7 @@
       // flower (Level::flowerSprite) when they are all taken, and the number
       // left: small font, yellow, centered on the sprite
       init_status(style) {
-        var item, len1, q, ref1, results1;
+        var item, len1, q, ref1;
         this.strawberry = this.status_sprite(this.sprite_params('Strawberry'));
         this.flower = this.status_sprite(this.sprite_params('Flower'));
         this.count = new PIXI.Text({
@@ -9583,15 +9620,15 @@
             fontSize: SMALL_FONT_SIZE
           })
         });
+        this.status = new PIXI.Container();
         ref1 = [this.strawberry, this.flower, this.count];
-        results1 = [];
         for (q = 0, len1 = ref1.length; q < len1; q++) {
           item = ref1[q];
           if (item) {
-            results1.push(this.container.addChild(item));
+            this.status.addChild(item);
           }
         }
-        return results1;
+        return this.container.addChild(this.status);
       }
 
       status_sprite(params) {
@@ -9669,6 +9706,7 @@
 
       render_status() {
         var frame, item, left, len1, q, ref1, sprite, text;
+        this.status.x = this.text.text.length > 7 ? 0 : -DIGIT;
         left = this.level.scene.remaining_strawberries(); // Level::countToTakeEntities
         sprite = left > 0 ? this.strawberry : this.flower;
         ref1 = [this.strawberry, this.flower];
@@ -9701,8 +9739,8 @@
         }
       }
 
-      // formatTime (helpers/Text.cpp): hundredths => "mm:ss:cc", like X-Moto 0.6.3
-      // ("%02d:%02d:%02d"; "mm:ss.cc" in the later sources)
+      // Every time of the game: hundredths => "1:26:25" (formatTime,
+      // helpers/Text.cpp: "01:26:25" in X-Moto 0.6.3, "01:26.25" in the later sources)
       static format(time) {
         var cents, minutes, pad, seconds;
         minutes = Math.floor(time / 6000);
@@ -9711,12 +9749,12 @@
         pad = function(n) {
           return String(n).padStart(2, '0');
         };
-        return `${pad(minutes)}:${pad(seconds)}:${pad(cents)}`;
+        return `${minutes}:${pad(seconds)}:${pad(cents)}`;
       }
 
     };
 
-    HIGHSCORE_NONE = '--:--:--'; // GAMETEXT_HIGHSCORE_NONE (X-Moto 0.6.3; "--:--" in the later sources)
+    HIGHSCORE_NONE = '-:--:--'; // GAMETEXT_HIGHSCORE_NONE (X-Moto 0.6.3: "--:--:--")
 
     ROOM_NAME = 'WR'; // the room of the world records
 
@@ -9738,6 +9776,8 @@
     STATUS_X2 = 100;
 
     STATUS_Y2 = 27;
+
+    DIGIT = 14; // (px: closer to the time by the digit that X-Moto has more, under 10 minutes)
 
     return TimePanel;
 
@@ -21725,7 +21765,7 @@
       // Scene::entityDestroyed ("update timediff") and DisplayDiffFromGhost: the
       // time of the strawberry is compared with the same strawberry (the 1st, the
       // 2nd...) of the ghosts raced against (the world record, the best run),
-      // the biggest difference is shown ("+0.25": later than the ghost, in
+      // the biggest difference is shown ("+0:25": later than the ghost, in
       // seconds) for half the time of a message: green when earlier than the
       // ghost, red when later (white in X-Moto)
       show_ghost_time_diff() {
@@ -21747,9 +21787,12 @@
         return this.messages.add(GameScene.format_diff(diff), MESSAGE_DURATION / 2, true, 'time', color);
       }
 
-      // "%+.2f" of the difference in hundredths
+      // A difference in hundredths, written like the times: "+5:00", "-1:05:00"
+      // (X-Moto: "%+.2f" of the seconds)
       static format_diff(diff) {
-        return `${diff < 0 ? '-' : '+'}${(Math.abs(diff) / 100).toFixed(2)}`;
+        var time;
+        time = TimePanel.format(Math.abs(diff)).replace(/^0:0?/, '');
+        return `${diff < 0 ? '-' : '+'}${time}`;
       }
 
       // Scene::_KillEntity

@@ -185,8 +185,9 @@ class ReplayPlayer
     )
     @show_ghosts()
 
-  # The chips of the ghosts (in the middle of the bar of a level played),
-  # built again when they change (ex. a first finished run: "Your best")
+  # The chips of the ghosts (in the middle of the bar of a level played), each
+  # with its switch: built again when there is a new one (ex. a first finished
+  # run: "Your best"), not when it's switched (its animation)
   GHOSTS =
     record:   { name: 'WR',        title: 'the world record' }
     personal: { name: 'Your best', title: 'your best run' }
@@ -200,12 +201,19 @@ class ReplayPlayer
     return if key == @ghosts_key
     @ghosts_key = key
 
+    @build_ghosts(kinds) if kinds.join(' ') != @ghosts_kinds
+    for kind in kinds
+      on_  = Ghosts.enabled[kind]
+      chip = @element.find(".rp-ghost[data-kind=#{kind}]").toggleClass('rp-off', !on_)
+      chip.find('.rp-ghost-toggle').attr('title', "#{if on_ then 'Hide' else 'Show'} the ghost of #{GHOSTS[kind].title}")
+                                   .attr('aria-pressed', String(on_))
+    return
+
+  build_ghosts: (kinds) ->
+    @ghosts_kinds = kinds.join(' ')
     chips = for kind in kinds
-      on_   = Ghosts.enabled[kind]
-      chip  = $('<span class="rp-ghost"></span>').attr('data-kind', kind).toggleClass('rp-off', !on_)
-      chip.append($('<button class="rp-ghost-name rp-ghost-toggle" type="button"></button>').text(GHOSTS[kind].name)
-                    .attr('title', "#{if on_ then 'Hide' else 'Show'} the ghost of #{GHOSTS[kind].title}")
-                    .attr('aria-pressed', String(on_)))
+      chip = $('<span class="rp-ghost"></span>').attr('data-kind', kind).toggleClass('rp-off', !Ghosts.enabled[kind])
+      chip.append($('<button class="rp-ghost-name rp-ghost-toggle" type="button"><span class="rp-switch"></span></button>').append(document.createTextNode(GHOSTS[kind].name)))
       chip.append($('<button class="rp-ghost-action rp-ghost-watch" type="button"></button>').html(ICONS.watch)
                     .attr('title', "Watch #{GHOSTS[kind].title}"))
       chip
@@ -270,6 +278,7 @@ class ReplayPlayer
       @level.speed = parseFloat($(event.currentTarget).data('speed'))
       menu.removeClass('rp-open')
       @show_speed()
+      @confirm_speed()
     )
 
     # the keys (not when the list of levels or a field has them)
@@ -354,12 +363,16 @@ class ReplayPlayer
     ratio = if @duration > 0 then time / @duration else 0
     @progress.css('width', "#{ratio * 100}%")
     @handle.css('left', "#{ratio * 100}%")
-    @time.text("#{ReplayPlayer.format(time)} / #{ReplayPlayer.format(@duration)}")
+    @time.text("#{TimePanel.format(@round(time))} / #{TimePanel.format(@round(@duration))}")
+
+  # (a time under the cursor: between 2 hundredths)
+  round: (time) ->
+    Math.max(0, Math.round(time))
 
   show_tooltip: (time, event) ->
     [x, length] = ReplayPlayer.along(event, @element.find('.rp-timeline')[0])
     @hover.css('width', "#{Math.max(0, Math.min(length, x))}px")
-    @tooltip.text(ReplayPlayer.format(time)).addClass('rp-shown')
+    @tooltip.text(TimePanel.format(@round(time))).addClass('rp-shown')
     half  = @tooltip.outerWidth() / 2
     @tooltip.css('left', "#{Math.max(half, Math.min(length - half, x))}px")
 
@@ -369,11 +382,17 @@ class ReplayPlayer
     @feedback.addClass('rp-show')
 
   show_speed: ->
-    speed = @level.speed
-    @element.find('.rp-speed-button').text(ReplayPlayer.speed_label(speed))
-    @element.find('.rp-speed-option').each(->
-      $(this).toggleClass('rp-current', parseFloat($(this).data('speed')) == speed)
-    )
+    @element.find('.rp-speed-button').text(ReplayPlayer.speed_label(@level.speed))
+
+  # The speed is chosen: its button pops, blue, a ring leaves it
+  confirm_speed: ->
+    button = @element.find('.rp-speed-button')[0]
+    button.animate?([
+      { scale: 1,    background: '#1ea7f0', boxShadow: '0 0 0 0 rgba(30, 167, 240, 0.9)' }
+      { scale: 1.22, background: '#1ea7f0', boxShadow: '0 0 0 5px rgba(30, 167, 240, 0.5)', offset: 0.35 }
+      { scale: 0.96, background: '#1ea7f0', boxShadow: '0 0 0 11px rgba(30, 167, 240, 0)',  offset: 0.7 }
+      { scale: 1 }
+    ], { duration: 520, easing: 'ease-out' })
 
   show_sound: ->
     @element.find('.rp-sound').html(if Sounds.muted then ICONS.muted else ICONS.sound)
@@ -406,14 +425,6 @@ class ReplayPlayer
       [event.clientY - rect.top, rect.height]
     else
       [event.clientX - rect.left, rect.width]
-
-  # "1:05.10": minutes, seconds and hundredths
-  @format: (time) ->
-    time    = Math.max(0, Math.round(time))
-    minutes = Math.floor(time / 6000)
-    seconds = Math.floor(time / 100) % 60
-    cents   = time % 100
-    "#{minutes}:#{String(seconds).padStart(2, '0')}.#{String(cents).padStart(2, '0')}"
 
   @speed_label: (speed) ->
     "×#{speed}"

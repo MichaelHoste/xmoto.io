@@ -1,6 +1,6 @@
 # Time of the game drawn in the canvas, like X-Moto's GameRenderer::renderTimePanel:
 # top left corner, medium font (DejaVu Sans, 22px), white with a black copy
-# one pixel up-left ("shadow effect"), "mm:ss:cc". The time of the bike
+# one pixel up-left ("shadow effect"), "m:ss:cc". The time of the bike
 # followed by the camera stops when it dies or finishes.
 # On its right, the strawberries left (GameRenderer::_RenderGameStatus).
 # Under it, in the small font (StateScene::setScoresTimes): the best time of
@@ -15,7 +15,7 @@
 # change rarely: PIXI.Text.
 class TimePanel
 
-  HIGHSCORE_NONE = '--:--:--' # GAMETEXT_HIGHSCORE_NONE (X-Moto 0.6.3; "--:--" in the later sources)
+  HIGHSCORE_NONE = '-:--:--' # GAMETEXT_HIGHSCORE_NONE (X-Moto 0.6.3: "--:--:--")
   ROOM_NAME      = 'WR'    # the room of the world records
 
   FONT_SIZE       = 22
@@ -29,6 +29,7 @@ class TimePanel
   STATUS_Y1 = 2
   STATUS_X2 = 100
   STATUS_Y2 = 27
+  DIGIT     = 14 # (px: closer to the time by the digit that X-Moto has more, under 10 minutes)
 
   constructor: (level) ->
     @level = level
@@ -63,7 +64,7 @@ class TimePanel
 
     @init_status(style)
 
-  # The bitmap font of the time ("mm:ss:cc" and "--:--:--"), at the resolution
+  # The bitmap font of the time ("m:ss:cc"), at the resolution
   # of the renderer (a phone: 2 pixels per pixel, sharp), installed once
   time_font: (style) ->
     resolution = @level.renderer?.resolution || 1
@@ -118,8 +119,9 @@ class TimePanel
     @flower     = @status_sprite(@sprite_params('Flower'))
     @count      = new PIXI.Text({ text: '', style: Object.assign({}, style, { fill: 0xFFFF00, fontSize: SMALL_FONT_SIZE }) })
 
-    for item in [@strawberry, @flower, @count] when item
-      @container.addChild(item)
+    @status = new PIXI.Container()
+    @status.addChild(item) for item in [@strawberry, @flower, @count] when item
+    @container.addChild(@status)
 
   status_sprite: (params) ->
     return null if !params
@@ -169,6 +171,7 @@ class TimePanel
     @render_scores()
 
   render_status: ->
+    @status.x = if @text.text.length > 7 then 0 else -DIGIT
     left   = @level.scene.remaining_strawberries() # Level::countToTakeEntities
     sprite = if left > 0 then @strawberry else @flower
 
@@ -194,12 +197,12 @@ class TimePanel
     else
       @level.scene.time
 
-  # formatTime (helpers/Text.cpp): hundredths => "mm:ss:cc", like X-Moto 0.6.3
-  # ("%02d:%02d:%02d"; "mm:ss.cc" in the later sources)
+  # Every time of the game: hundredths => "1:26:25" (formatTime,
+  # helpers/Text.cpp: "01:26:25" in X-Moto 0.6.3, "01:26.25" in the later sources)
   @format: (time) ->
     minutes  = Math.floor(time / 6000)
     seconds  = Math.floor((time - minutes * 6000) / 100)
     cents    = time - minutes * 6000 - seconds * 100
     pad      = (n) -> String(n).padStart(2, '0')
 
-    "#{pad(minutes)}:#{pad(seconds)}:#{pad(cents)}"
+    "#{minutes}:#{pad(seconds)}:#{pad(cents)}"

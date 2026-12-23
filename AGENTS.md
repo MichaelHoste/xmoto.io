@@ -180,7 +180,8 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   `StateFinished`): `FinishPanel` (time, records, Try again, Next level).
   Each strawberry shows the difference with the ghosts
   (`GameScene#show_ghost_time_diff`, X-Moto's `DisplayDiffFromGhost`). The
-  times are written like X-Moto 0.6.3 ("00:12:34"); the time panel uses a
+  times are written "0:12:34", the differences "+5:00" (`TimePanel.format`; X-Moto
+  0.6.3: "00:12:34", "+5.00"); the time panel uses a
   `PIXI.BitmapText` (a `PIXI.Text` changed at each frame was drawn again and
   sent to the graphics chip).
 - `web/fullscreen.js` (computers and phones): the start screen and the
