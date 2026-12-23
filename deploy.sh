@@ -153,10 +153,16 @@ while IFS= read -r dir; do
   fi
 done < <(ssh "$host" "cd '$target' 2>/dev/null && find . -mindepth 1 -maxdepth 1 -type d -printf '%P\n'")
 
+# index.html is sent last: it gives the new version of the scripts and styles. Sent
+# first, a browser opening the page during the deploy would get the old ones and keep
+# them under the new version (for years: a reload wouldn't fix it)
 rsync -r --checksum --delete --stats --progress $dry_run \
+  --exclude /index.html \
   --exclude /src --exclude /.gitignore --exclude /deploy.sh --exclude /web/images/demo.webp \
   ${keep[@]+"${keep[@]}"} \
   "$build/" "$host:$target"
+
+rsync -r --checksum $dry_run --include /index.html --exclude '*' "$build/" "$host:$target"
 
 if [ -z "$dry_run" ]; then
   ssh "$host" "chmod -R a+rX '$target'" # readable files, readable and traversable directories
