@@ -23617,9 +23617,8 @@
     var FILES, SOUNDS;
 
     // The sounds of the interface (the page, the bar, the list of levels), short
-    // and dry: the clicks of X-Moto's buttons (Button1, and Button3 for the lists),
-    // lower or higher, and a few notes made here. Nothing when the sound of the
-    // game is off.
+    // and dry: the clicks of X-Moto's buttons (Button1, and Button3 for the lists)
+    // and a few notes made here. Nothing when the sound of the game is off.
 
     //   InterfaceSounds.play('arrow')
     class InterfaceSounds {
@@ -23694,7 +23693,6 @@
         source = context.createBufferSource();
         gain = context.createGain();
         source.buffer = buffer;
-        source.playbackRate.value = click.rate || 1;
         gain.gain.value = click.volume;
         source.connect(gain);
         gain.connect(context.destination);
@@ -23723,7 +23721,7 @@
 
     FILES = ['Button1', 'Button3'];
 
-    // clicks: a file (rate: its speed, so its pitch)
+    // clicks: a file
     // notes:  [Hz, delay (s)], each one with its length (s), its slide (the
     //         pitch at its end) and its soft octave (a bell)
     SOUNDS = {
@@ -23743,23 +23741,19 @@
           }
         ]
       },
-      switch_on: {
-        clicks: [
-          {
-            file: 'Button1',
-            volume: 0.45,
-            rate: 1.4
-          }
-        ]
+      switch_on: { // the ghosts: 1 soft knock, a bit higher when on
+        notes: [[720, 0]],
+        type: 'sine',
+        length: 0.04,
+        slide: 0.9,
+        volume: 0.06
       },
       switch_off: {
-        clicks: [
-          {
-            file: 'Button1',
-            volume: 0.45,
-            rate: 0.8
-          }
-        ]
+        notes: [[600, 0]],
+        type: 'sine',
+        length: 0.04,
+        slide: 0.9,
+        volume: 0.06
       },
       open: { // the list of levels: 2 small knocks, going up
         notes: [[620, 0], [820, 0.06]],

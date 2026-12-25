@@ -179,7 +179,7 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   mutes everything (`Sounds.muted`, localStorage `xmoto-muted`).
 - The sounds of the interface: `InterfaceSounds.play('arrow')`
   (`src/services/interface_sounds.coffee`, all of them in `SOUNDS`), short and
-  dry: X-Moto's clicks (`Button1`, `Button3`), lower or higher, and a few notes
+  dry: X-Moto's clicks (`Button1`, `Button3`) and a few notes
   made with Web Audio. They play in the AudioContext of the game and follow its
   sound button (`Sounds.muted`). Used by the arrows (and "Next level", and
   their "bonk" after the last level), the list of levels (opened, closed
