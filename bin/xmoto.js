@@ -4,7 +4,7 @@
   // of the bike in its direction, swings faster when the bike changes direction,
   // zooms out at high speed ("active zoom"), and follows the knee of the rider
   // when he dies, while the screen gets darker.
-  var AABB, Assets, BikeController, BikePhysics, Blocks, CP_BIAS_COEF, CP_CIRCLE_SHAPE, CP_COLLISION_SLOP, CP_CONTACT_PERSISTENCE, CP_INFINITY, CP_JOINT_BIAS_COEF, CP_NUM_SHAPES, CP_POLY_SHAPE, CP_PRIMES, CP_SEGMENT_SHAPE, Camera, CanvasMeshPipe, CanvasTilingPipe, CollisionSystem, Constants, CpArbiter, CpBody, CpHashSet, CpPinJoint, CpPivotJoint, CpShape, CpSpace, CpSpaceHash, Edges, EngineSound, Entities, EntityGrid, F, F32, FinishPanel, GameMessages, GameScene, GameSettings, GhostLabels, Ghosts, Infos, Input, Layers, Level, Limits, Listeners, LocalRecords, LuaBox, LuaClosure, LuaCompiler, LuaError, LuaFrame, LuaFunction, LuaGameApi, LuaLexer, LuaNativeFunction, LuaParser, LuaProto, LuaRandom, LuaSite, LuaStdlib, LuaTable, LuaTableEntry, LuaUserdata, LuaVM, LuaValue, Math2D, Moto, NotSoRandom, OdeBody, OdeContact, OdeHinge, OdeJoint, OdeRow, OdeWorld, OfficialGhost, OfficialReplay, ParticleSources, Physics, PhysicsBlocks, PhysicsBlocksBSP, PhysicsDrawingService, PngDecoder, Replacements, ReplayBikePhysics, ReplayPlayer, ReplayReader, ReplayRecorder, ReplayWriter, Rider, SDynamicObject, SDynamicRotation, SDynamicSelfRotation, SDynamicTranslation, SPhysicBlockMove, SPhysicBlockSelfRotation, SPhysicBlockTranslation, Script, ScriptArrow, Sky, SomersaultCounter, Sounds, SpriteAnimations, TexturedQuad, Theme, TimePanel, TouchControls, Zones, bind_delete_params_buttons, bind_normal_button, cpBBNew, cpBBintersects, cpCollideShapes, cpContactNew, cpMomentForCircle, cpMomentForPoly, cp_circle2circle, cp_circle2circle_query, cp_circle2poly, cp_circle2segment, cp_contact_hash, cp_find_msa, cp_find_points_behind_seg, cp_find_verts, cp_float_to_int, cp_next_prime, cp_poly2poly, cp_seg2poly, cp_seg_value_on_axis, cpfmax, cpfmin, cpv, cpvadd, cpvcross, cpvdot, cpvforangle, cpvlength, cpvlengthsq, cpvmult, cpvneg, cpvnormalize, cpvperp, cpvrotate, cpvsub, cpvunrotate, cpvzero, create_form_with_url_params, display_constants, override_constants_by_url_params,
+  var AABB, Assets, BikeController, BikePhysics, Blocks, CP_BIAS_COEF, CP_CIRCLE_SHAPE, CP_COLLISION_SLOP, CP_CONTACT_PERSISTENCE, CP_INFINITY, CP_JOINT_BIAS_COEF, CP_NUM_SHAPES, CP_POLY_SHAPE, CP_PRIMES, CP_SEGMENT_SHAPE, Camera, CanvasMeshPipe, CanvasTilingPipe, CollisionSystem, Constants, CpArbiter, CpBody, CpHashSet, CpPinJoint, CpPivotJoint, CpShape, CpSpace, CpSpaceHash, Edges, EngineSound, Entities, EntityGrid, F, F32, FinishPanel, GameMessages, GameScene, GameSettings, GhostLabels, Ghosts, Infos, Input, InterfaceSounds, Layers, Level, Limits, Listeners, LocalRecords, LuaBox, LuaClosure, LuaCompiler, LuaError, LuaFrame, LuaFunction, LuaGameApi, LuaLexer, LuaNativeFunction, LuaParser, LuaProto, LuaRandom, LuaSite, LuaStdlib, LuaTable, LuaTableEntry, LuaUserdata, LuaVM, LuaValue, Math2D, Moto, NotSoRandom, OdeBody, OdeContact, OdeHinge, OdeJoint, OdeRow, OdeWorld, OfficialGhost, OfficialReplay, ParticleSources, Physics, PhysicsBlocks, PhysicsBlocksBSP, PhysicsDrawingService, PngDecoder, Replacements, ReplayBikePhysics, ReplayPlayer, ReplayReader, ReplayRecorder, ReplayWriter, Rider, SDynamicObject, SDynamicRotation, SDynamicSelfRotation, SDynamicTranslation, SPhysicBlockMove, SPhysicBlockSelfRotation, SPhysicBlockTranslation, Script, ScriptArrow, Sky, SomersaultCounter, Sounds, SpriteAnimations, TexturedQuad, Theme, TimePanel, TouchControls, Zones, bind_delete_params_buttons, bind_normal_button, cpBBNew, cpBBintersects, cpCollideShapes, cpContactNew, cpMomentForCircle, cpMomentForPoly, cp_circle2circle, cp_circle2circle_query, cp_circle2poly, cp_circle2segment, cp_contact_hash, cp_find_msa, cp_find_points_behind_seg, cp_find_verts, cp_float_to_int, cp_next_prime, cp_poly2poly, cp_seg2poly, cp_seg_value_on_axis, cpfmax, cpfmin, cpv, cpvadd, cpvcross, cpvdot, cpvforangle, cpvlength, cpvlengthsq, cpvmult, cpvneg, cpvnormalize, cpvperp, cpvrotate, cpvsub, cpvunrotate, cpvzero, create_form_with_url_params, display_constants, override_constants_by_url_params,
     indexOf = [].indexOf,
     hasProp = {}.hasOwnProperty;
 
@@ -2318,7 +2318,10 @@
           return event.currentTarget.blur(); // (Space flips the bike: it would press the button)
         });
         this.element.on('click', '.rp-ghost-toggle', (event) => {
-          this.level.ghosts.toggle($(event.currentTarget).closest('.rp-ghost').data('kind'));
+          var kind;
+          kind = $(event.currentTarget).closest('.rp-ghost').data('kind');
+          this.level.ghosts.toggle(kind);
+          InterfaceSounds.play(Ghosts.enabled[kind] ? 'switch_on' : 'switch_off');
           event.currentTarget.blur();
           return this.show_ghosts();
         });
@@ -9200,6 +9203,7 @@
         this.level = level;
         this.assets = level.assets;
         Sounds.apply_muted();
+        InterfaceSounds.load(this.assets.data_path);
         this.engine = new EngineSound(level);
         this.list = {}; // sounds of the level, from the theme (event name => theme sound)
       }
@@ -23271,7 +23275,7 @@
       // one for the whole page. A second one (it was the engine's own) is a second
       // stream of sound on a phone, and they crackle. (Without Web Audio in
       // pixi-sound: an own one, shared by the levels)
-      audio_context() {
+      static audio_context() {
         var Context, context, ref1, ref2;
         context = (ref1 = PIXI.sound) != null ? (ref2 = ref1.context) != null ? ref2.audioContext : void 0 : void 0;
         if (context && !PIXI.sound.useLegacy) {
@@ -23282,7 +23286,7 @@
       }
 
       init() {
-        this.ctx = this.audio_context();
+        this.ctx = EngineSound.audio_context();
         this.build_graph();
         return EngineSound.unlock(this.ctx);
       }
@@ -23613,10 +23617,192 @@
 
   }).call(this);
 
+  InterfaceSounds = (function() {
+    var FILES, SOUNDS;
+
+    // The sounds of the interface (the page, the bar, the list of levels), short
+    // and dry: the clicks of X-Moto's buttons (Button1, and Button3 for the lists),
+    // lower or higher, and a few notes made here. Nothing when the sound of the
+    // game is off.
+
+    //   InterfaceSounds.play('arrow')
+    class InterfaceSounds {
+      
+        // Before the first click (each level calls it, only the first one loads)
+      static load(data_path) {
+        var context, file, len1, q;
+        if (InterfaceSounds.buffers) {
+          return;
+        }
+        InterfaceSounds.buffers = {};
+        context = EngineSound.audio_context();
+        for (q = 0, len1 = FILES.length; q < len1; q++) {
+          file = FILES[q];
+          (function(file) {
+            return fetch(`${data_path}/Textures/Sounds/${file}.ogg`).then(function(response) {
+              return response.arrayBuffer();
+            }).then(function(data) {
+              return new Promise(function(resolve, reject) {
+                return context.decodeAudioData(data, resolve, reject);
+              });
+            }).then(function(buffer) {
+              return InterfaceSounds.buffers[file] = buffer;
+            }).catch(function() {}); // (no click)
+          })(file);
+        }
+      }
+
+      // (a sound that fails never stops the action of its button)
+      static play(name) {
+        var error;
+        if (Sounds.muted) {
+          return;
+        }
+        try {
+          InterfaceSounds.play_sound(name);
+        } catch (error1) {
+          error = error1;
+          console.error(`XMoto error: interface sound \"${name}\" failed: ${error.message}`);
+        }
+      }
+
+      static play_sound(name) {
+        var click, context, delay, j1, len1, len2, now, pitch, q, ref1, ref2, sound;
+        sound = SOUNDS[name];
+        context = EngineSound.audio_context();
+        if (context.state === 'suspended') { // (a click: the browser allows it)
+          context.resume();
+        }
+        now = context.currentTime + 0.005;
+        ref1 = sound.clicks || [];
+        for (q = 0, len1 = ref1.length; q < len1; q++) {
+          click = ref1[q];
+          InterfaceSounds.play_click(context, click, now);
+        }
+        ref2 = sound.notes || [];
+        for (j1 = 0, len2 = ref2.length; j1 < len2; j1++) {
+          [pitch, delay] = ref2[j1];
+          InterfaceSounds.play_note(context, sound, pitch, sound.volume, now + delay);
+          if (sound.octave) {
+            InterfaceSounds.play_note(context, sound, pitch * 2, sound.volume * sound.octave, now + delay);
+          }
+        }
+      }
+
+      static play_click(context, click, now) {
+        var buffer, gain, ref1, source;
+        buffer = (ref1 = InterfaceSounds.buffers) != null ? ref1[click.file] : void 0;
+        if (!buffer) {
+          return;
+        }
+        source = context.createBufferSource();
+        gain = context.createGain();
+        source.buffer = buffer;
+        source.playbackRate.value = click.rate || 1;
+        gain.gain.value = click.volume;
+        source.connect(gain);
+        gain.connect(context.destination);
+        return source.start(now);
+      }
+
+      static play_note(context, {type, length, slide}, pitch, volume, time) {
+        var gain, oscillator;
+        oscillator = context.createOscillator();
+        gain = context.createGain();
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(pitch, time);
+        if (slide) {
+          oscillator.frequency.exponentialRampToValueAtTime(pitch * slide, time + length);
+        }
+        gain.gain.setValueAtTime(0.0001, time);
+        gain.gain.exponentialRampToValueAtTime(volume, time + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + length);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(time);
+        return oscillator.stop(time + length + 0.02);
+      }
+
+    };
+
+    FILES = ['Button1', 'Button3'];
+
+    // clicks: a file (rate: its speed, so its pitch)
+    // notes:  [Hz, delay (s)], each one with its length (s), its slide (the
+    //         pitch at its end) and its soft octave (a bell)
+    SOUNDS = {
+      arrow: {
+        clicks: [
+          {
+            file: 'Button1',
+            volume: 0.5 // (previous / next level)
+          }
+        ]
+      },
+      tick: {
+        clicks: [
+          {
+            file: 'Button3',
+            volume: 0.6 // (the list of levels: its sort, only the favorites)
+          }
+        ]
+      },
+      switch_on: {
+        clicks: [
+          {
+            file: 'Button1',
+            volume: 0.45,
+            rate: 1.4
+          }
+        ]
+      },
+      switch_off: {
+        clicks: [
+          {
+            file: 'Button1',
+            volume: 0.45,
+            rate: 0.8
+          }
+        ]
+      },
+      no_level: { // the end of the list: a soft low "bonk", going down
+        notes: [[196, 0], [146.8, 0.1]],
+        type: 'triangle',
+        length: 0.14,
+        slide: 0.85,
+        volume: 0.3
+      },
+      favorite: { // 3 bright notes going up
+        notes: [[880, 0], [1318.5, 0.07], [1760, 0.14]],
+        type: 'triangle',
+        length: 0.42,
+        octave: 0.18,
+        volume: 0.16
+      },
+      not_favorite: { // 2 soft notes going down
+        notes: [[659.3, 0], [493.9, 0.09]],
+        type: 'sine',
+        length: 0.26,
+        octave: 0.18,
+        volume: 0.12
+      }
+    };
+
+    InterfaceSounds.buffers = null; // (file => its decoded sound)
+
+    return InterfaceSounds;
+
+  }).call(this);
+
+  if (typeof window !== 'undefined') { // (index.html, web/)
+    window.InterfaceSounds = InterfaceSounds;
+  }
+
   PhysicsDrawingService = (function() {
     var BACKGROUND_COLOR, BIKE_COLOR, DYNAMIC_LINE_COLOR, ENTITY_COLORS, FILL_ALPHA, JOINT_COLOR, LINE_COLOR, RIDER_COLOR;
 
-    // Debug drawing of the physics (?debug=true&debug_physics=true), like the
+    
+      // Debug drawing of the physics (?debug=true&debug_physics=true), like the
     // debug mode of X-Moto (Renderer.cpp): the lines touched by the wheels
     // (CollisionSystem, the dynamic blocks where they are now), the circles of the
     // entities touched by the bike, and the bikes ("ugly mode")

@@ -43,14 +43,14 @@ class EngineSound
   # one for the whole page. A second one (it was the engine's own) is a second
   # stream of sound on a phone, and they crackle. (Without Web Audio in
   # pixi-sound: an own one, shared by the levels)
-  audio_context: ->
+  @audio_context: ->
     context = PIXI.sound?.context?.audioContext
     return context if context && !PIXI.sound.useLegacy
     Context = window.AudioContext || window.webkitAudioContext
     window.__xmoto_audio_ctx ?= new Context()
 
   init: ->
-    @ctx = @audio_context()
+    @ctx = EngineSound.audio_context()
     @build_graph()
     EngineSound.unlock(@ctx)
 

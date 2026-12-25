@@ -86,99 +86,6 @@
     setTimeout(function() { layer.remove(); }, 900);
   }
 
-  // ... and chimes: 3 bright notes going up (favorite), 2 soft notes going
-  // down (no more favorite). Web Audio, no file to load
-  var audio_context = null;
-
-  // (null: no Web Audio, or the sound button of the game is off: Sounds.muted).
-  // The AudioContext of the game (pixi-sound's): one for the page, a second
-  // one is a second stream of sound on a phone, and they crackle
-  function sound_context() {
-    var AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContext) return null;
-    try { if (localStorage.getItem('xmoto-muted') === 'true') return null; } catch (e) {}
-    try {
-      var game = window.PIXI && PIXI.sound && !PIXI.sound.useLegacy && PIXI.sound.context && PIXI.sound.context.audioContext;
-      audio_context = audio_context || game || new AudioContext();
-      if (audio_context.state === 'suspended') audio_context.resume();
-      return audio_context;
-    } catch (e) { return null; }
-  }
-
-  function heart_sound(favorite) {
-    if (!sound_context()) return;
-    try {
-      var start  = audio_context.currentTime + 0.01;
-      var output = audio_context.createGain();
-      output.gain.value = favorite ? 0.16 : 0.12;
-      output.connect(audio_context.destination);
-
-      var notes = favorite ? [[880, 0], [1318.5, 0.07], [1760, 0.14]] : [[659.3, 0], [493.9, 0.09]];
-      notes.forEach(function(note) {
-        var time = start + note[1], length = favorite ? 0.42 : 0.26;
-        [[1, 1], [2, 0.18]].forEach(function(partial) { // (the note and a soft octave: a bell)
-          var oscillator = audio_context.createOscillator(), gain = audio_context.createGain();
-          oscillator.type = favorite ? 'triangle' : 'sine';
-          oscillator.frequency.value = note[0] * partial[0];
-          gain.gain.setValueAtTime(0.0001, time);
-          gain.gain.exponentialRampToValueAtTime(partial[1], time + 0.008);
-          gain.gain.exponentialRampToValueAtTime(0.0001, time + length);
-          oscillator.connect(gain);
-          gain.connect(output);
-          oscillator.start(time);
-          oscillator.stop(time + length + 0.02);
-        });
-      });
-    } catch (e) {}
-  }
-
-  // The arrows of the game (previous / next level): the click of the buttons
-  // of X-Moto (Button1, UIButton::mouseLUp)
-  var button_sound = null; // (the decoding of Button1.ogg)
-
-  function switch_sound() {
-    var context = sound_context();
-    if (!context) return;
-    try {
-      button_sound = button_sound || fetch('data/Textures/Sounds/Button1.ogg')
-        .then(function(response) { return response.arrayBuffer(); })
-        .then(function(data) { return new Promise(function(resolve, reject) { context.decodeAudioData(data, resolve, reject); }); })
-        .catch(function() { return null; });
-      button_sound.then(function(buffer) {
-        if (!buffer) return;
-        var source = context.createBufferSource(), gain = context.createGain();
-        source.buffer = buffer;
-        gain.gain.value = 0.5;
-        source.connect(gain);
-        gain.connect(context.destination);
-        source.start();
-      });
-    } catch (e) {}
-  }
-
-  // ... and when there's no level that way (the end of the list): a soft
-  // low "bonk", 2 notes going down
-  function no_level_sound() {
-    var context = sound_context();
-    if (!context) return;
-    try {
-      var start = context.currentTime + 0.01;
-      [[196, 0], [146.8, 0.1]].forEach(function(note) {
-        var time = start + note[1], oscillator = context.createOscillator(), gain = context.createGain();
-        oscillator.type = 'triangle';
-        oscillator.frequency.setValueAtTime(note[0], time);
-        oscillator.frequency.exponentialRampToValueAtTime(note[0] * 0.85, time + 0.12);
-        gain.gain.setValueAtTime(0.0001, time);
-        gain.gain.exponentialRampToValueAtTime(0.3, time + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.14);
-        oscillator.connect(gain);
-        gain.connect(context.destination);
-        oscillator.start(time);
-        oscillator.stop(time + 0.16);
-      });
-    } catch (e) {}
-  }
-
   // The favorite levels, kept by the browser (apart from the other versions
   // of the site). A change sends "xmoto-favorites" ({ file, favorite }) on window.
   // A browser that never had favorites starts with one (the first level of a
@@ -207,7 +114,7 @@
       var files = this.load(), favorite = !files[file];
       if (element) {
         heart_animation(element, favorite);
-        heart_sound(favorite);
+        InterfaceSounds.play(favorite ? 'favorite' : 'not_favorite');
       }
       if (favorite) files[file] = true; else delete files[file];
       try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(Object.keys(files))); } catch (e) {}
@@ -362,6 +269,7 @@
     el.querySelectorAll('.lp-col').forEach(function(button) {
       button.addEventListener('click', function() {
         self.sort(button.getAttribute('data-sort'));
+        InterfaceSounds.play('tick');
         self.focus_filter();
       });
     });
@@ -405,7 +313,8 @@
     this.favorites_button.addEventListener('click', function(event) {
       event.preventDefault(); // (in the label: not a click on the input)
       self.favorites_only = !self.favorites_only;
-      heart_animation(self.favorites_button, self.favorites_only); // (without sound)
+      heart_animation(self.favorites_button, self.favorites_only);
+      InterfaceSounds.play('tick');
       self.favorites_button.classList.toggle('lp-favorite', self.favorites_only);
       self.favorites_button.setAttribute('aria-pressed', String(self.favorites_only));
       self.query = null; // (filtered again)
@@ -755,7 +664,5 @@
     this.options.choose(level.file, mode);
   };
 
-  LevelPicker.switch_sound   = switch_sound;
-  LevelPicker.no_level_sound = no_level_sound;
   window.LevelPicker = LevelPicker;
 })();

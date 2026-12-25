@@ -184,7 +184,9 @@ class ReplayPlayer
       event.currentTarget.blur() # (Space flips the bike: it would press the button)
     )
     @element.on('click', '.rp-ghost-toggle', (event) =>
-      @level.ghosts.toggle($(event.currentTarget).closest('.rp-ghost').data('kind'))
+      kind = $(event.currentTarget).closest('.rp-ghost').data('kind')
+      @level.ghosts.toggle(kind)
+      InterfaceSounds.play(if Ghosts.enabled[kind] then 'switch_on' else 'switch_off')
       event.currentTarget.blur()
       @show_ghosts()
     )

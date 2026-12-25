@@ -177,6 +177,13 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   (`options.exit_replay`). Moving in time plays the steps without drawing nor
   sound (`Level#silent`), from the start when going back. The sound button
   mutes everything (`Sounds.muted`, localStorage `xmoto-muted`).
+- The sounds of the interface: `InterfaceSounds.play('arrow')`
+  (`src/services/interface_sounds.coffee`, all of them in `SOUNDS`), short and
+  dry: X-Moto's clicks (`Button1`, `Button3`), lower or higher, and a few notes
+  made with Web Audio. They play in the AudioContext of the game and follow its
+  sound button (`Sounds.muted`). Used by the arrows (and "Next level"), the end
+  of the list, its sort and its favorites filter, the hearts and the switches
+  of the ghosts.
 - At the flower the level doesn't start again by itself (X-Moto's
   `StateFinished`): `FinishPanel` (time, records, Try again, Next level).
   Each strawberry shows the difference with the ghosts
@@ -208,12 +215,9 @@ upright (`mobile-turned`; the touch zones follow with `elementFromPoint`).
 
 - "Tap to play" first: the browsers only go fullscreen and lock the landscape
   after a tap. A phone held upright shows the game upright until Android has
-  turned the screen: it turns only once. Tried and rejected: the game turned by
-  the page from the start (it seems to turn twice), no landscape lock (the
-  keyboard of the filter of the levels is sideways), a turn when the list of
-  levels opens. "Click to play" on a computer: the game fullscreen. Behind the
-  start screen (one layout for all), the level is a preview (`Level#preview`):
-  closer, only the bike, at the center.
+  turned the screen: it turns only once. "Click to play" on a computer:
+  the game fullscreen. Behind the start screen (one layout for all), the level
+  is a preview (`Level#preview`): closer, only the bike, at the center.
 - The sound starts at the end of a tap (`EngineSound.unlock`: a
   touchstart/pointerdown isn't a gesture for the browser), in the
   AudioContext of pixi-sound. Its buffer is bigger on a phone, or the sound
@@ -232,8 +236,7 @@ upright (`mobile-turned`; the touch zones follow with `elementFromPoint`).
   `tc-riding`, the registered CSS properties `--xm-dark`, `--xm-pad`,
   `--xm-content`).
 - The phone vibrates for a strawberry and a crash, in time with their sound
-  (`TouchControls#vibrate`, Chrome on Android only). Tried and rejected: a
-  vibration for the landings, leaning by tilting the phone (too difficult).
+  (`TouchControls#vibrate`, Chrome on Android only).
 - The renderer of the previous level is destroyed at each new level (its WebGL
   context). Installable on the home screen (`web/manifest.json`, the `apple-*`
   tags, no service worker needed), opened with `?app=true`: class

@@ -26,6 +26,7 @@ class Sounds
     @assets = level.assets
     Sounds.apply_muted()
 
+    InterfaceSounds.load(@assets.data_path)
     @engine = new EngineSound(level)
     @list   = {} # sounds of the level, from the theme (event name => theme sound)
 
