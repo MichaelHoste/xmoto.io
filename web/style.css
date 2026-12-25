@@ -1977,6 +1977,7 @@ html.mobile #xmoto {
   overflow: hidden;
   box-shadow: none;
   background: #000000;
+  -webkit-tap-highlight-color: transparent; /* (no square of the browser on a button pressed) */
 }
 
 /* (the page upright: the game turned clockwise, its top on the right) */
@@ -2145,7 +2146,6 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   cursor: pointer;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
   transition: opacity 0.35s ease;
 }
 
@@ -2264,7 +2264,6 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .tc-zone {

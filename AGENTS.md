@@ -231,6 +231,9 @@ upright (`mobile-turned`; the touch zones follow with `elementFromPoint`).
   transform, the glow is a layer painted once (repainting the buttons made the
   game drop frames). Restart is lit by a class (`tc-pressed`), not `:active`,
   which some phone browsers keep after the tap.
+- The buttons over the game are clicked when the finger leaves the screen
+  (`touchend`, mobile.js): the browser sends no click while another finger is
+  on the screen (the throttle).
 - Stopped (before the first key, dead, at the flower) the buttons are clear;
   riding they get lighter in 2.5s, back at once (`Moto#riding`, class
   `tc-riding`, the registered CSS properties `--xm-dark`, `--xm-pad`,

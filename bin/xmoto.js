@@ -2923,10 +2923,6 @@
             }
           });
         }
-        layer.addEventListener('contextmenu', function(event) {
-          return event.preventDefault(); // (a long press)
-        });
-        
         // (pressed: lit while the finger is on it, see style.css)
         // (the buttons of the level too: they stay from a level to the next)
         pressable = this.element.find('.tc-top button, .tc-option');

@@ -148,7 +148,6 @@ class TouchControls
       layer.addEventListener('click', (event) =>
         @close_menu() if @menu_open && !event.target.closest('.tc-top')
       )
-    layer.addEventListener('contextmenu', (event) -> event.preventDefault()) # (a long press)
 
     # (pressed: lit while the finger is on it, see style.css)
     # (the buttons of the level too: they stay from a level to the next)

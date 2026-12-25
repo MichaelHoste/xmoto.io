@@ -81,6 +81,19 @@
           document.querySelectorAll('.rp-player .tc-pressed, .fp-panel .tc-pressed').forEach(function(button) { button.classList.remove('tc-pressed'); });
         }, true);
       });
+      // A tap on a button always clicks: the browser sends no click while
+      // another finger is on the screen (the throttle)
+      document.addEventListener('touchend', function(event) {
+        var button = event.target.closest && event.target.closest('.rp-player button, .fp-panel button, .tc-top button');
+        if (!button || !event.cancelable) return;
+        event.preventDefault(); // (not the click of the browser too)
+        button.click();
+      }, { passive: false });
+      // (a long press: no menu of the browser, it would take the tap; the
+      // filter of the levels keeps it, to paste)
+      document.addEventListener('contextmenu', function(event) {
+        if (event.target.tagName !== 'INPUT') event.preventDefault();
+      });
     },
 
     // The size of the game (CSS variables of <html>): the screen, or the
