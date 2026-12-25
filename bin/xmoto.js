@@ -23743,6 +23743,24 @@
           }
         ]
       },
+      open: {
+        clicks: [
+          {
+            file: 'Button1',
+            volume: 0.5,
+            rate: 1.2 // (the list of levels)
+          }
+        ]
+      },
+      close: {
+        clicks: [
+          {
+            file: 'Button1',
+            volume: 0.5,
+            rate: 0.9
+          }
+        ]
+      },
       switch_on: {
         clicks: [
           {

@@ -14,6 +14,8 @@ class InterfaceSounds
   SOUNDS =
     arrow:      { clicks: [{ file: 'Button1', volume: 0.5 }] } # (previous / next level)
     tick:       { clicks: [{ file: 'Button3', volume: 0.6 }] } # (the list of levels: its sort, only the favorites)
+    open:       { clicks: [{ file: 'Button1', volume: 0.5, rate: 1.2 }] } # (the list of levels)
+    close:      { clicks: [{ file: 'Button1', volume: 0.5, rate: 0.9 }] }
     switch_on:  { clicks: [{ file: 'Button1', volume: 0.45, rate: 1.4 }] }
     switch_off: { clicks: [{ file: 'Button1', volume: 0.45, rate: 0.8 }] }
     no_level:     # the end of the list: a soft low "bonk", going down

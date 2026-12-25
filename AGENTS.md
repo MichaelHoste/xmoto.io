@@ -181,8 +181,9 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   (`src/services/interface_sounds.coffee`, all of them in `SOUNDS`), short and
   dry: X-Moto's clicks (`Button1`, `Button3`), lower or higher, and a few notes
   made with Web Audio. They play in the AudioContext of the game and follow its
-  sound button (`Sounds.muted`). Used by the arrows (and "Next level"), the end
-  of the list, its sort and its favorites filter, the hearts and the switches
+  sound button (`Sounds.muted`). Used by the arrows (and "Next level", and
+  their "bonk" after the last level), the list of levels (opened, closed
+  without a choice, sorted, only the favorites), the hearts and the switches
   of the ghosts.
 - At the flower the level doesn't start again by itself (X-Moto's
   `StateFinished`): `FinishPanel` (time, records, Try again, Next level).

@@ -256,7 +256,7 @@
       if (Date.now() < (self.ignore_dblclick_until || 0)) { event.stopPropagation(); event.preventDefault(); }
     }, true);
 
-    el.addEventListener('mousedown', function(event) { if (event.target === el) self.close(); });
+    el.addEventListener('mousedown', function(event) { if (event.target === el) self.dismiss(); });
     el.addEventListener('dblclick', function(event) { event.stopPropagation(); });
     // (a filter takes a few ms, up to ~100 ms on a phone for the first letters,
     // when most levels match: after a short pause in the typing)
@@ -264,7 +264,7 @@
       clearTimeout(self.filter_timer);
       self.filter_timer = setTimeout(function() { self.filter_now(); }, FILTER_DELAY);
     });
-    el.querySelector('.lp-close').addEventListener('click', function() { self.close(); });
+    el.querySelector('.lp-close').addEventListener('click', function() { self.dismiss(); });
     el.querySelector('.lp-open-button').addEventListener('click', function() { self.choose(self.selected, 'play'); });
     el.querySelectorAll('.lp-col').forEach(function(button) {
       button.addEventListener('click', function() {
@@ -394,6 +394,7 @@
     if (!this.el) this.build();
     if (this.is_open) return;
     this.is_open = true;
+    InterfaceSounds.play('open');
     ['keydown', 'keyup', 'keypress'].forEach(function(type) { document.addEventListener(type, this.trap, true); }, this);
     this.el.classList.add('lp-open');
     document.documentElement.classList.add('lp-no-scroll');
@@ -440,6 +441,12 @@
     columns.style.paddingRight = '';
     var scrollbar = this.list.offsetWidth - this.list.clientWidth;
     if (scrollbar > 0) columns.style.paddingRight = (parseFloat(getComputedStyle(columns).paddingRight) + scrollbar) + 'px';
+  };
+
+  // Closed without choosing a level (×, Escape, a click beside the list)
+  LevelPicker.prototype.dismiss = function() {
+    InterfaceSounds.play('close');
+    this.close();
   };
 
   LevelPicker.prototype.close = function() {
@@ -636,7 +643,7 @@
     switch (event.key) {
       case 'Escape': // (first the filter, then the list)
         if (this.input.value) { this.input.value = ''; this.filter(); this.input.focus(); }
-        else this.close();
+        else this.dismiss();
         break;
       case 'Tab': // (the focus stays in the dialog)
         var focusable = Array.prototype.filter.call(this.dialog.querySelectorAll('input, button:not([tabindex="-1"])'), function(b) { return !b.disabled; });
