@@ -81,8 +81,8 @@
           document.querySelectorAll('.rp-player .tc-pressed, .fp-panel .tc-pressed').forEach(function(button) { button.classList.remove('tc-pressed'); });
         }, true);
       });
-      // A tap on a button always clicks: the browser sends no click while
-      // another finger is on the screen (the throttle)
+      // A tap on a button always clicks: the browser sends no click while another
+      // finger is on the screen (the throttle), nor after a long press (Firefox)
       document.addEventListener('touchend', function(event) {
         var button = event.target.closest && event.target.closest('.rp-player button, .fp-panel button, .tc-top button');
         if (!button || !event.cancelable) return;
