@@ -14,10 +14,12 @@ class InterfaceSounds
   SOUNDS =
     arrow:      { clicks: [{ file: 'Button1', volume: 0.5 }] } # (previous / next level)
     tick:       { clicks: [{ file: 'Button3', volume: 0.6 }] } # (the list of levels: its sort, only the favorites)
-    open:       { clicks: [{ file: 'Button1', volume: 0.5, rate: 1.2 }] } # (the list of levels)
-    close:      { clicks: [{ file: 'Button1', volume: 0.5, rate: 0.9 }] }
     switch_on:  { clicks: [{ file: 'Button1', volume: 0.45, rate: 1.4 }] }
     switch_off: { clicks: [{ file: 'Button1', volume: 0.45, rate: 0.8 }] }
+    open:         # the list of levels: 2 small knocks, going up
+      notes:  [[620, 0], [820, 0.06]], type: 'sine', length: 0.04, slide: 0.9, volume: 0.12
+    close:        # ... and going down
+      notes:  [[820, 0], [620, 0.06]], type: 'sine', length: 0.04, slide: 0.9, volume: 0.12
     no_level:     # the end of the list: a soft low "bonk", going down
       notes:  [[196, 0], [146.8, 0.1]], type: 'triangle', length: 0.14, slide: 0.85, volume: 0.3
     favorite:     # 3 bright notes going up
@@ -81,7 +83,7 @@ class InterfaceSounds
     oscillator.frequency.setValueAtTime(pitch, time)
     oscillator.frequency.exponentialRampToValueAtTime(pitch * slide, time + length) if slide
     gain.gain.setValueAtTime(0.0001, time)
-    gain.gain.exponentialRampToValueAtTime(volume, time + 0.008)
+    gain.gain.exponentialRampToValueAtTime(volume, time + Math.min(0.008, length / 10))
     gain.gain.exponentialRampToValueAtTime(0.0001, time + length)
     oscillator.connect(gain)
     gain.connect(context.destination)
