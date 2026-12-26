@@ -130,6 +130,13 @@ The world-record replays of xmoto.org are in `records/` (not in git,
 
     rsync -r --progress records/ deploy@xmoto.io:/home/deploy/apps/xmoto_io/records/
 
+### Video of this README
+
+`web/images/demo.webp` is a run of level 943 on a phone, played from the keys
+of `test/demo_video/run.json` (needs the web server, ffmpeg and img2webp):
+
+    node test/demo_video/record.js
+
 ### Deployment
 
 `deploy.sh` uploads a commit to a server with rsync (over SSH):
