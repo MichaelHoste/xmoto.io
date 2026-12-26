@@ -1084,6 +1084,15 @@
               return event.preventDefault();
             }
           }
+          break;
+        case 84: // t: the game in the window or in the page (the key is left to a script that uses it)
+          if (!$(':input').is(':focus') && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            if (!this.level.scene.key_hooks.some(function(hook) {
+              return hook.key === 'T';
+            })) {
+              return this.level.toggle_wide();
+            }
+          }
       }
     }
 
@@ -1314,10 +1323,13 @@
       this.time_panel.init();
       this.replay_player.init();
       this.touch_controls.init();
-      if (Level.fullscreen_element() || this.options.mobile) {
-        // (a level loaded in fullscreen: × or ▶ of the bar; a phone: the whole screen)
+      if (this.fills_window()) {
         this.enter_fullscreen();
       }
+      if (Level.arrived) { // (another level)
+        Level.end_welcome();
+      }
+      Level.arrived = true;
       this.hide_loading();
       return this.show_level_name();
     }
@@ -1476,7 +1488,10 @@
       this.scene.arrow.render();
       this.time_panel.render();
       this.replay_player.update();
-      return this.touch_controls.update();
+      this.touch_controls.update();
+      if (!Level.welcomed && this.options.playable && this.moto.riding()) {
+        return Level.end_welcome();
+      }
     }
 
     show_loading() {
@@ -1595,6 +1610,25 @@
       return document.fullscreenElement || document.webkitFullscreenElement;
     }
 
+    // The logo and the keys over the game of a visitor who arrives (a computer,
+    // fullscreen.js) leave for good: the first ride, another level
+    static end_welcome() {
+      Level.welcomed = true;
+      return document.documentElement.classList.add('welcomed');
+    }
+
+    // A computer: the game in the window or in the page (fullscreen.js)
+    toggle_wide() {
+      var ref1;
+      return (ref1 = window.XMotoFullscreen) != null ? ref1.toggle_wide() : void 0;
+    }
+
+    // The game fills the window: in fullscreen, on a phone, or "wide" on a computer
+    fills_window() {
+      var ref1;
+      return !!(Level.fullscreen_element() || this.options.mobile || ((ref1 = window.XMotoFullscreen) != null ? ref1.wide : void 0));
+    }
+
     bind_fullscreen() {
       this.bind_fullscreen_double_click();
       return this.bind_fullscreen_change();
@@ -1602,7 +1636,7 @@
 
     // A double click on the game, not on what is over it (the buttons, the bar,
     // the panel of the end...). Its first click too: a button that closes what it's
-    // on (Try again, Click to play) leaves the second one to the game, sometimes in
+    // on (Try again) leaves the second one to the game, sometimes in
     // another level (Level.game_clicked)
     bind_fullscreen_double_click() {
       var on_game;
@@ -1625,23 +1659,22 @@
       });
     }
 
-    // In fullscreen, the game fills the screen; the window is resized (the
-    // zoom of the browser changes the size of the screen in pixels of the page):
-    // the game follows
+    // The game fills the window or goes back in the page (the fullscreen, t on
+    // a computer); the window is resized (the zoom of the browser changes the
+    // size of the screen in pixels of the page): the game follows
     bind_fullscreen_change() {
-      $(document).off('fullscreenchange webkitfullscreenchange mozfullscreenchange MSFullscreenChange').on('fullscreenchange webkitfullscreenchange mozfullscreenchange MSFullscreenChange', () => { // unbind if level changed to avoid binding several times
-        if (Level.fullscreen_element()) {
+      var fit_window;
+      fit_window = () => {
+        if (this.fills_window()) {
           return this.enter_fullscreen();
         } else {
           return this.exit_fullscreen();
         }
-      });
-      // (a phone: mobile.js lays out the page again, turned or not)
-      return $(window).off('resize.xmoto xmoto-layout').on('resize.xmoto xmoto-layout', () => {
-        if (this.fullscreen) {
-          return this.fit_fullscreen();
-        }
-      });
+      };
+      $(document).off('fullscreenchange webkitfullscreenchange mozfullscreenchange MSFullscreenChange').on('fullscreenchange webkitfullscreenchange mozfullscreenchange MSFullscreenChange', fit_window); // unbind if level changed to avoid binding several times
+      // (xmoto-layout: mobile.js lays out the page again, turned or not;
+      // fullscreen.js, the game in the window or in the page)
+      return $(window).off('.xmoto').on('resize.xmoto xmoto-layout.xmoto', fit_window);
     }
 
     enter_fullscreen() {
@@ -2114,7 +2147,8 @@
     // The bar at the bottom of the game (hidden after a while without moving the
     // mouse), the same for a level played and a watched replay.
 
-    // Played: restart (like Enter), the sound and the fullscreen. In the middle,
+    // Played: restart (like Enter), the sound, the game in the window or in the
+    // page (a computer, not in fullscreen) and the fullscreen. In the middle,
     // "Race" and a chip for the ghost of the best run of the player ("Your best")
     // and for the one of the world record ("WR"), when they exist: a click on
     // its name shows or hides the ghost (Ghosts#toggle, kept by the browser), its
@@ -2184,7 +2218,8 @@
         }
         this.container.append(this.element);
         this.element.find('.rp-fullscreen').html(document.fullscreenElement ? ICONS.exit : ICONS.fullscreen);
-        return this.show_sound();
+        this.show_sound();
+        return this.show_wide();
       }
 
       // A level played: restart, the sound and the fullscreen
@@ -2199,6 +2234,7 @@
       </div>
       <span class="rp-spacer"></span>
       <button class="rp-button rp-sound" type="button"></button>
+      <button class="rp-button rp-wide" type="button"></button>
       <button class="rp-button rp-fullscreen" type="button" title="Fullscreen (f)"></button>
     </div>
   </div>
@@ -2239,6 +2275,7 @@
         <div class="rp-speed-menu">${speeds}</div>
       </div>
       <button class="rp-button rp-sound" type="button"></button>
+      <button class="rp-button rp-wide" type="button"></button>
       <button class="rp-button rp-fullscreen" type="button" title="Fullscreen (f)"></button>
     </div>
   </div>
@@ -2278,6 +2315,13 @@
         element.find('.rp-fullscreen').on('click', (event) => {
           this.level.toggle_fullscreen();
           return event.currentTarget.blur();
+        });
+        element.find('.rp-wide').on('click', (event) => {
+          this.level.toggle_wide();
+          return event.currentTarget.blur();
+        });
+        $(window).off('.rp').on('xmoto-layout.rp', () => {
+          return this.show_wide(); // (t too)
         });
         $(document).off('fullscreenchange.rp').on('fullscreenchange.rp', () => {
           var ref1;
@@ -2664,6 +2708,13 @@
         return this.element.find('.rp-sound').html(Sounds.muted ? ICONS.muted : ICONS.sound).attr('title', Sounds.muted ? 'Sound off' : 'Sound on').toggleClass('rp-off', Sounds.muted);
       }
 
+      // (a computer: the game in the window or in the page, fullscreen.js)
+      show_wide() {
+        var ref1, ref2, wide;
+        wide = !!((ref1 = window.XMotoFullscreen) != null ? ref1.wide : void 0);
+        return (ref2 = this.element) != null ? ref2.find('.rp-wide').html(wide ? ICONS.windowed : ICONS.wide).attr('title', wide ? 'Show the page (t)' : 'Fill the window (t)') : void 0;
+      }
+
       idle() {
         var ref1;
         return !!((ref1 = this.element) != null ? ref1.hasClass('rp-idle') : void 0);
@@ -2746,6 +2797,9 @@
       muted: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5"/><path d="M21 9.5l-5 5"/></svg>',
       watch: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
       stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.8" fill="currentColor"/></svg>',
+      // (the game in the window: the page with a small game; in the page: a wide game)
+      windowed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="8" y="8.5" width="8" height="6" rx="0.8" fill="currentColor" stroke-width="1.2"/></svg>',
+      wide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/></svg>',
       exit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>'
     };
 

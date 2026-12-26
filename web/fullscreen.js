@@ -1,32 +1,57 @@
-// The start screen and the fullscreen of XMoto.io (index.html), on a computer
-// and on a phone (XMotoMobile, mobile.js: loaded after this file).
+// The start screen of a phone, the fullscreen, and the game in the window or in
+// the page on a computer (index.html; XMotoMobile, mobile.js: loaded after
+// this file).
 //
-// The browsers only go fullscreen (and lock the landscape, Android) after a
-// click, a tap or a key: "Click to play" (a computer: the game fullscreen) or
-// "Tap to play" (a phone: the whole page) over the game, the level starts
-// again from there
+// A phone: the browsers only go fullscreen (and lock the landscape, Android)
+// after a tap: "Tap to play" over the game, the level starts again from there.
+//
+// A computer has no start screen, the level is played at once, in 3 modes
+// (like a video of YouTube):
+// - wide (the default, class "wide" of <html>): the game fills the window,
+//   with the logo and the keys over it until the first ride or another
+//   level (class "welcomed", Level.end_welcome);
+// - windowed: the game in the page, with the links, the arrows, the keys.
+//   t or the button of the bar goes from one to the other (toggle_wide),
+//   kept by the browser (localStorage xmoto-windowed);
+// - fullscreen: f, the button of the bar, a double click, from both
 (function() {
   var XMotoFullscreen = window.XMotoFullscreen = {
     starting: false, // the start screen is shown: the level is a preview (Level#preview)
+    wide:     false, // a computer: the game fills the window
 
-    // "Tap to play" over the game: the tap goes fullscreen (the whole page,
-    // with the controls and the list of levels), then on_start(), once the
-    // screen has turned (a phone held upright: the game stays upright until
-    // then, it turns only once).
-    // A computer: "Click to play", the click or a key (both are gestures for
-    // the browser) puts the game (the container) fullscreen. Escape leaves
-    // it, the button of the bar (or f) returns to it
+    // (called by mobile.js, in the <head>: the layout is ready before the page
+    // shows. ?debug=true, ?width=, ?height=: the game in the page, at its size)
+    setup_wide: function() {
+      var windowed = /[?&](debug=true|width=|height=)/.test(location.search);
+      try { windowed = windowed || localStorage.getItem('xmoto-windowed') === 'true'; } catch (e) {}
+      this.wide = !windowed;
+      document.documentElement.classList.toggle('wide', this.wide);
+    },
+
+    // The game in the window or in the page (not in fullscreen: it has no
+    // page). The game fits itself (Level#fit_window, on "xmoto-layout")
+    toggle_wide: function() {
+      if (XMotoMobile.enabled || document.fullscreenElement || document.webkitFullscreenElement) return;
+      this.wide = !this.wide;
+      document.documentElement.classList.toggle('wide', this.wide);
+      try { localStorage.setItem('xmoto-windowed', String(!this.wide)); } catch (e) {}
+      window.dispatchEvent(new Event('xmoto-layout'));
+    },
+
+    // "Tap to play" over the game (a phone): the tap goes fullscreen (the whole
+    // page, with the controls and the list of levels), then on_start(), once
+    // the screen has turned (a phone held upright: the game stays upright
+    // until then, it turns only once)
     show_start_screen: function(container, on_start) {
-      var mobile = XMotoMobile.enabled;
-      var start  = document.createElement('div');
+      var start = document.createElement('div');
       start.className = 'start-screen';
       start.innerHTML =
-        // (the logo of the page, #site-logo; a computer: it's above the game)
-        (mobile ? '<div class="start-logo"><img src="web/images/logo.svg" alt="XMoto.io"><span class="site-logo-dot" aria-hidden="true"></span></div>' : '') +
+        // (the logo of the page, #site-logo)
+        '<div class="start-logo"><img src="web/images/logo.svg" alt="XMoto.io"><span class="site-logo-dot" aria-hidden="true"></span></div>' +
         '<button class="start-play" type="button">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>' +
         '</button>' +
-        '<div class="start-text">' + (mobile ? 'Tap' : 'Click') + ' to play</div>';
+        '<div class="start-text">Tap to play</div>';
       container.appendChild(start);
       this.starting = true;
       document.documentElement.classList.add('starting'); // (the name of the level waits)
@@ -34,7 +59,7 @@
       var self = this;
       var show = function() {
         self.starting = false;
-        if (mobile) XMotoMobile.layout();
+        XMotoMobile.layout();
         start.classList.add('start-hidden');
         document.documentElement.classList.remove('starting');
         setTimeout(function() { start.remove(); }, 400);
@@ -42,9 +67,8 @@
       };
       var play = function() {
         start.removeEventListener('click', play);
-        document.removeEventListener('keydown', key, true);
-        var ready = self.request(mobile ? null : container);
-        if (!mobile || window.innerWidth > window.innerHeight) return show();
+        var ready = self.request();
+        if (window.innerWidth > window.innerHeight) return show();
         // (until the page has its new size; 1.5s at most, if the browser
         // doesn't answer; at once if it can't turn the screen: an iPhone)
         start.classList.add('start-turning');
@@ -56,20 +80,12 @@
         };
         wait();
       };
-      // (the key goes on to the game too: ↑ starts riding. Not Escape nor
-      // a shortcut of the browser: no gesture)
-      var key = function(event) {
-        if (event.key === 'Escape' || event.key === 'Tab' || event.ctrlKey || event.metaKey || event.altKey) return;
-        if (/^(Shift|Control|Alt|Meta|CapsLock|Fn)$/.test(event.key)) return;
-        if (!document.activeElement || !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) play();
-      };
       start.addEventListener('click', play);
-      // (the button looks pressed, a finger or the mouse)
+      // (the button looks pressed)
       start.addEventListener('pointerdown', function() { start.classList.add('start-pressed'); });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(type) {
         start.addEventListener(type, function() { start.classList.remove('start-pressed'); });
       });
-      if (!mobile) document.addEventListener('keydown', key, true);
     },
 
     // Goes fullscreen (element: the game on a computer, else the whole page, in

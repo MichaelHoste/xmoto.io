@@ -8,8 +8,8 @@
 //   quarter (class "mobile-turned"): turning the phone shows it the right
 //   way, the touch controls follow (elementFromPoint). Not before "Tap to
 //   play": the page upright shows the game upright;
-// - the start screen ("Tap to play") and the fullscreen: fullscreen.js, for the
-//   computers too;
+// - the start screen ("Tap to play") and the fullscreen: fullscreen.js (the
+//   fullscreen: for the computers too);
 // - installed on the home screen (manifest.json, the apple-* tags of
 //   index.html): opened fullscreen (class "mobile-app"), no fullscreen to ask,
 //   only the landscape; opened "standalone" (a shortcut: the status bar
@@ -121,4 +121,5 @@
   };
 
   XMotoMobile.setup();
+  if (!XMotoMobile.enabled) XMotoFullscreen.setup_wide(); // (a computer: the game fills the window)
 })();

@@ -196,8 +196,18 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   0.6.3: "00:12:34", "+5.00"); the time panel uses a
   `PIXI.BitmapText` (a `PIXI.Text` changed at each frame was drawn again and
   sent to the graphics chip).
-- `web/fullscreen.js` (computers and phones): the start screen and the
-  fullscreen. In fullscreen on a computer, Escape is left to the page
+- A computer has no start screen: the level is played at once, in 3 modes like
+  a video of YouTube (`web/fullscreen.js`). Wide (the default, class `wide`
+  on `<html>`): the game fills the window, laid out like on a phone, with the
+  logo and the keys of the page over it until the first ride or another level
+  (class `welcomed`, `Level.end_welcome`). Windowed: the game in the page, with the links, the arrows
+  and the keys; `t` (left to a level script that uses the key) or the button
+  of the bar switches (`XMotoFullscreen.toggle_wide`, localStorage
+  `xmoto-windowed`; `?debug=true`, `?width=`, `?height=`: windowed).
+  Fullscreen: `f`, the button, a double click. The game fits the window in
+  the 3 of them, and on a phone (`Level#fills_window`).
+- `web/fullscreen.js` (computers and phones): the start screen of a phone and
+  the fullscreen. In fullscreen on a computer, Escape is left to the page
   (`keyboardLock` in Firefox and Safari, the Keyboard Lock API in Chrome): it
   closes the list of levels if it's open, else leaves a watched replay
   (`ReplayPlayer`), else the fullscreen (`escape_key`).
@@ -207,7 +217,7 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   on a computer only (a phone: speed first), no meter, the resolution of the
   screen (`devicePixelRatio` between 1 and 2). Changing the antialiasing or the
   resolution starts the level again (`$.xmoto.reload`).
-- The page (not on a phone): the logo `web/images/logo.svg` with X-Moto's
+- The page (windowed, not on a phone): the logo `web/images/logo.svg` with X-Moto's
   strawberry turning in its dot (`web/images/strawberry.png`), a "Fork me" pill.
 
 ## Phones and tablets
@@ -219,8 +229,7 @@ upright (`mobile-turned`; the touch zones follow with `elementFromPoint`).
 
 - "Tap to play" first: the browsers only go fullscreen and lock the landscape
   after a tap. A phone held upright shows the game upright until Android has
-  turned the screen: it turns only once. "Click to play" on a computer:
-  the game fullscreen. Behind the start screen (one layout for all), the level
+  turned the screen: it turns only once. Behind the start screen, the level
   is a preview (`Level#preview`): closer, only the bike, at the center.
 - The sound starts at the end of a tap (`EngineSound.unlock`: a
   touchstart/pointerdown isn't a gesture for the browser), in the

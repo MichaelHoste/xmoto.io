@@ -71,6 +71,9 @@ class Input
           if !event.ctrlKey && !event.metaKey && !event.altKey
             @level.toggle_fullscreen()
             event.preventDefault()
+      when 84 # t: the game in the window or in the page (the key is left to a script that uses it)
+        if !$(':input').is(':focus') && !event.ctrlKey && !event.metaKey && !event.altKey
+          @level.toggle_wide() if !@level.scene.key_hooks.some((hook) -> hook.key == 'T')
 
   keyup: (event) =>
     switch(event.which || event.keyCode)

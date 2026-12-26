@@ -1,7 +1,8 @@
 # The bar at the bottom of the game (hidden after a while without moving the
 # mouse), the same for a level played and a watched replay.
 #
-# Played: restart (like Enter), the sound and the fullscreen. In the middle,
+# Played: restart (like Enter), the sound, the game in the window or in the
+# page (a computer, not in fullscreen) and the fullscreen. In the middle,
 # "Race" and a chip for the ghost of the best run of the player ("Your best")
 # and for the one of the world record ("WR"), when they exist: a click on
 # its name shows or hides the ghost (Ghosts#toggle, kept by the browser), its
@@ -39,6 +40,9 @@ class ReplayPlayer
     muted:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5"/><path d="M21 9.5l-5 5"/></svg>'
     watch:      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>'
     stop:       '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.8" fill="currentColor"/></svg>'
+    # (the game in the window: the page with a small game; in the page: a wide game)
+    windowed:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="8" y="8.5" width="8" height="6" rx="0.8" fill="currentColor" stroke-width="1.2"/></svg>'
+    wide:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/></svg>'
     exit:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>'
 
   constructor: (level) ->
@@ -76,6 +80,7 @@ class ReplayPlayer
     @container.append(@element)
     @element.find('.rp-fullscreen').html(if document.fullscreenElement then ICONS.exit else ICONS.fullscreen)
     @show_sound()
+    @show_wide()
 
   # A level played: restart, the sound and the fullscreen
   build_game: ->
@@ -90,6 +95,7 @@ class ReplayPlayer
             </div>
             <span class="rp-spacer"></span>
             <button class="rp-button rp-sound" type="button"></button>
+            <button class="rp-button rp-wide" type="button"></button>
             <button class="rp-button rp-fullscreen" type="button" title="Fullscreen (f)"></button>
           </div>
         </div>
@@ -122,6 +128,7 @@ class ReplayPlayer
               <div class="rp-speed-menu">#{speeds}</div>
             </div>
             <button class="rp-button rp-sound" type="button"></button>
+            <button class="rp-button rp-wide" type="button"></button>
             <button class="rp-button rp-fullscreen" type="button" title="Fullscreen (f)"></button>
           </div>
         </div>
@@ -159,6 +166,11 @@ class ReplayPlayer
       @level.toggle_fullscreen()
       event.currentTarget.blur()
     )
+    element.find('.rp-wide').on('click', (event) =>
+      @level.toggle_wide()
+      event.currentTarget.blur()
+    )
+    $(window).off('.rp').on('xmoto-layout.rp', => @show_wide()) # (t too)
     $(document).off('fullscreenchange.rp').on('fullscreenchange.rp', =>
       @element?.find('.rp-fullscreen').html(if document.fullscreenElement then ICONS.exit else ICONS.fullscreen)
     )
@@ -414,6 +426,12 @@ class ReplayPlayer
     @element.find('.rp-sound').html(if Sounds.muted then ICONS.muted else ICONS.sound)
                               .attr('title', if Sounds.muted then 'Sound off' else 'Sound on')
                               .toggleClass('rp-off', Sounds.muted)
+
+  # (a computer: the game in the window or in the page, fullscreen.js)
+  show_wide: ->
+    wide = !!window.XMotoFullscreen?.wide
+    @element?.find('.rp-wide').html(if wide then ICONS.windowed else ICONS.wide)
+                              .attr('title', if wide then 'Show the page (t)' else 'Fill the window (t)')
 
   idle: ->
     !!@element?.hasClass('rp-idle')

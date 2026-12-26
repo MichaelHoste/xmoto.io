@@ -170,8 +170,9 @@ class Level
     @time_panel.init()
     @replay_player.init()
     @touch_controls.init()
-    # (a level loaded in fullscreen: × or ▶ of the bar; a phone: the whole screen)
-    @enter_fullscreen() if Level.fullscreen_element() || @options.mobile
+    @enter_fullscreen() if @fills_window()
+    Level.end_welcome() if Level.arrived # (another level)
+    Level.arrived = true
 
     @hide_loading()
     @show_level_name()
@@ -285,6 +286,8 @@ class Level
     @replay_player.update()
     @touch_controls.update()
 
+    Level.end_welcome() if !Level.welcomed && @options.playable && @moto.riding()
+
   show_loading: ->
     $(@options.loading).show()
 
@@ -371,13 +374,27 @@ class Level
   @fullscreen_element: ->
     document.fullscreenElement || document.webkitFullscreenElement
 
+  # The logo and the keys over the game of a visitor who arrives (a computer,
+  # fullscreen.js) leave for good: the first ride, another level
+  @end_welcome: ->
+    Level.welcomed = true
+    document.documentElement.classList.add('welcomed')
+
+  # A computer: the game in the window or in the page (fullscreen.js)
+  toggle_wide: ->
+    window.XMotoFullscreen?.toggle_wide()
+
+  # The game fills the window: in fullscreen, on a phone, or "wide" on a computer
+  fills_window: ->
+    !!(Level.fullscreen_element() || @options.mobile || window.XMotoFullscreen?.wide)
+
   bind_fullscreen: ->
     @bind_fullscreen_double_click()
     @bind_fullscreen_change()
 
   # A double click on the game, not on what is over it (the buttons, the bar,
   # the panel of the end...). Its first click too: a button that closes what it's
-  # on (Try again, Click to play) leaves the second one to the game, sometimes in
+  # on (Try again) leaves the second one to the game, sometimes in
   # another level (Level.game_clicked)
   bind_fullscreen_double_click: ->
     $(@options.container).off('.double-click') # unbind if level changed to avoid binding several times
@@ -389,16 +406,16 @@ class Level
       @toggle_fullscreen() if Level.game_clicked && on_game(event)
     )
 
-  # In fullscreen, the game fills the screen; the window is resized (the
-  # zoom of the browser changes the size of the screen in pixels of the page):
-  # the game follows
+  # The game fills the window or goes back in the page (the fullscreen, t on
+  # a computer); the window is resized (the zoom of the browser changes the
+  # size of the screen in pixels of the page): the game follows
   bind_fullscreen_change: ->
+    fit_window = => if @fills_window() then @enter_fullscreen() else @exit_fullscreen()
     $(document).off('fullscreenchange webkitfullscreenchange mozfullscreenchange MSFullscreenChange') # unbind if level changed to avoid binding several times
-               .on('fullscreenchange webkitfullscreenchange mozfullscreenchange MSFullscreenChange', =>
-      if Level.fullscreen_element() then @enter_fullscreen() else @exit_fullscreen()
-    )
-    # (a phone: mobile.js lays out the page again, turned or not)
-    $(window).off('resize.xmoto xmoto-layout').on('resize.xmoto xmoto-layout', => @fit_fullscreen() if @fullscreen)
+               .on('fullscreenchange webkitfullscreenchange mozfullscreenchange MSFullscreenChange', fit_window)
+    # (xmoto-layout: mobile.js lays out the page again, turned or not;
+    # fullscreen.js, the game in the window or in the page)
+    $(window).off('.xmoto').on('resize.xmoto xmoto-layout.xmoto', fit_window)
 
   enter_fullscreen: ->
     if !@fullscreen

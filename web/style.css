@@ -1937,7 +1937,7 @@ html.mobile .fps-meter {
 /* MOBILE: a phone or a tablet (mobile.js, src/touch_controls.coffee). The
    game fills the screen (turned a quarter when the page stays upright), the
    rest of the page is hidden */
-html.mobile, html.mobile body {
+html:is(.mobile, .wide), html:is(.mobile, .wide) body {
   height: 100%;
   margin: 0;
   overflow: hidden;
@@ -1945,18 +1945,25 @@ html.mobile, html.mobile body {
   background: #000000;
 }
 
-html.mobile body {
+html:is(.mobile, .wide) body {
   display: block;
   -webkit-text-size-adjust: 100%;
 }
 
-html.mobile body::before, html.mobile body::after, html.mobile #deploy-info,
-html.mobile .page-links, html.mobile #site-logo, html.mobile #content > *:not(#xmoto):not(#loading) {
+html:is(.mobile, .wide) body::before, html:is(.mobile, .wide) body::after,
+html:is(.mobile, .wide) :is(#deploy-info, .page-links),
+html.mobile #content > *:not(#xmoto):not(#loading),
+html.wide #content > *:not(#xmoto):not(#loading):not(#site-logo):not(#hint):not(#level-name) {
   display: none !important;
 }
 
+/* (not "display": its animation would start again, back in the page) */
+html.wide #level-name {
+  visibility: hidden !important;
+}
+
 /* (a level loading: in the middle of the screen) */
-html.mobile #loading {
+html:is(.mobile, .wide) #loading {
   position: fixed;
   left: 50%;
   top: 50%;
@@ -1972,12 +1979,12 @@ html.mobile #loading {
   pointer-events: none;
 }
 
-html.mobile #content {
+html:is(.mobile, .wide) #content {
   width: auto;
   margin: 0;
 }
 
-html.mobile #xmoto {
+html:is(.mobile, .wide) #xmoto {
   position: fixed;
   left: 0;
   top: 0;
@@ -1998,6 +2005,92 @@ html.mobile-turned #xmoto {
 html.mobile #xmoto canvas {
   display: block;
   touch-action: none;
+}
+
+html.wide #xmoto canvas {
+  display: block;
+}
+
+/* WIDE: a computer, the game fills the window like on a phone (class "wide"
+   of <html>, fullscreen.js; t or the button of the bar: the game in the
+   page). Over the game until the first ride or another level (class "welcomed", Level.end_welcome):
+   the logo of the page, white and bigger like on the start screen of a
+   phone, and the keys under it. Not over a watched replay nor the list of
+   levels */
+html.wide #site-logo {
+  --unit: calc(100vmin / 950);
+  position: fixed;
+  top: 7vh;
+  bottom: auto;
+  z-index: 1;
+  opacity: 1;
+  filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+
+html.wide #site-logo img {
+  filter: brightness(0) invert(1);
+}
+
+html.wide .site-logo-dot {
+  animation-play-state: running;
+}
+
+/* (hidden, it would go on turning during the game) */
+html.wide.welcomed .site-logo-dot {
+  animation-play-state: paused;
+}
+
+html.wide #hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(7vh + 100vmin * 107 / 950 + 22px);
+  z-index: 1;
+  min-height: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+html.wide #hint .hint-item .key-cap {
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.38);
+  box-shadow: none;
+  color: #ffffff;
+}
+
+html.wide #hint .hint-item .hint-label {
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+/* (behind them, the shade at the top of the start screen of a phone: white
+   letters over a cloud. Round, the time in the corner stays clear. In the
+   game, under its buttons; it leaves with them) */
+html.wide #xmoto::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 50%;
+  z-index: 3;
+  background: radial-gradient(ellipse 55% 100% at 50% 0, rgba(5, 12, 22, 0.85), rgba(5, 12, 22, 0.5) 50%, rgba(5, 12, 22, 0));
+  pointer-events: none;
+}
+
+html.wide :is(#site-logo, #hint), html.wide #xmoto::before {
+  transition: opacity 0.6s, visibility 0s;
+}
+
+html.wide.welcomed :is(#site-logo, #hint),
+html.wide #content:has(#xmoto.rp-active, .lp-open) :is(#site-logo, #hint),
+html.wide.welcomed #xmoto::before, html.wide #xmoto:is(.rp-active, :fullscreen)::before {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s, visibility 0s 0.6s;
+}
+
+/* (the button of the bar: a computer, not in fullscreen) */
+html.mobile .rp-wide, #xmoto:fullscreen .rp-wide {
+  display: none;
 }
 
 /* The bar of a level played: the touch controls have its buttons, only its
@@ -2138,9 +2231,9 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
   display: none !important;
 }
 
-/* "Tap to play" (the first tap: fullscreen, landscape), "Click to play" on a
-   computer: over the level, with the bike at the center (Level#preview): the
-   logo (a phone) above it, the button and its text below */
+/* "Tap to play" (a phone, the first tap: fullscreen, landscape): over the
+   level, with the bike at the center (Level#preview): the logo above it, the
+   button and its text below */
 .start-screen {
   position: absolute;
   inset: 0;

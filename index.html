@@ -10,7 +10,7 @@
     <meta name="author" content="Michaël Hoste">
 
     <link href="web/style.css" type="text/css" rel="stylesheet" >
-    <script src="web/fullscreen.js" type="text/javascript"></script> <!-- (the start screen, the fullscreen) -->
+    <script src="web/fullscreen.js" type="text/javascript"></script> <!-- (the start screen, the fullscreen, the game in the window or in the page) -->
     <script src="web/mobile.js" type="text/javascript"></script> <!-- (a phone: the whole screen, before the page shows) -->
 
     <link rel="canonical" href="https://xmoto.io/">
@@ -157,10 +157,8 @@
           levels_block: document.getElementById('levels-block') // (a phone: at the top right, TouchControls)
         }
         // (a phone: "Tap to play", fullscreen and landscape, the level or the
-        // replay from the start; a computer: "Click to play", the game
-        // fullscreen, if the browser can)
-        var can_fullscreen = document.fullscreenEnabled || document.webkitFullscreenEnabled
-        if(mobile || can_fullscreen) XMotoFullscreen.show_start_screen(document.getElementById('xmoto'), function() {
+        // replay from the start; a computer: played at once, in the window)
+        if(mobile) XMotoFullscreen.show_start_screen(document.getElementById('xmoto'), function() {
           var level = window.xmoto_level
           if(!level || !level.scene) return
           level.show_level_name() // (hidden by the start screen)
