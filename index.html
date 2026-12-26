@@ -183,6 +183,10 @@
           var pad = function(n) { return (n < 10 ? '0' : '') + n }
           return minutes + ':' + pad(seconds) + ':' + pad(cents)
         }
+        // A difference: "+5:49" (GameScene.format_diff)
+        var format_diff = function(diff) {
+          return (diff < 0 ? '-' : '+') + format_time(Math.abs(diff)).replace(/^0:0?/, '')
+        }
 
         var level_number = function(file) { return file.replace(/\D/g, '') }
 
@@ -364,6 +368,7 @@
             records:     records,
             bests:       bests,
             format_time: format_time,
+            format_diff: format_diff,
             choose:      function(file, how) { how == 'watch-best' ? watch_best(file) : load_level(file, how) },
             // (the keys held when the list opens: released, the list keeps their keyup)
             opened:      function() {

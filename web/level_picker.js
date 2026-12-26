@@ -9,6 +9,7 @@
 //     records:     { 'l1.lvl': { player, time } }, // records/records.json
 //     bests:       { 'l1.lvl': { time } },         // (optional) the best times of the player (LocalRecords)
 //     format_time: function(hundredths) { ... },
+//     format_diff: function(hundredths) { ... },   // '+5:49'
 //     choose:      function(file, mode) { ... },   // mode: 'play', 'watch' (the world record) or 'watch-best' (the best run of the player)
 //     opened:      function() { ... },             // (optional) the list is shown
 //     closed:      function() { ... },             // (optional) the list is hidden
@@ -516,14 +517,15 @@
   };
 
   LevelPicker.prototype.show_best = function(level) {
-    var best = this.bests[level.file];
+    var best = this.bests[level.file], record = this.records[level.file];
+    // (the cursor on the time: the difference with the world record)
+    var diff = best && record ? this.options.format_diff(best.time - record.time) : '';
     level.best_el.innerHTML = best
       ? '<button class="lp-watch lp-watch-best" type="button" tabindex="-1" title="Watch your best run" aria-label="Watch your best run">' + ICONS.watch + '</button>' +
-        '<span class="lp-best-time">' + escape_html(this.options.format_time(best.time)) + '</span>'
+        '<span class="lp-best-time" title="' + escape_html(diff) + '">' + escape_html(this.options.format_time(best.time)) + '</span>'
       : '&mdash;';
     level.best_el.classList.toggle('lp-none', !best);
     // (better than the world record)
-    var record = this.records[level.file];
     level.best_el.classList.toggle('lp-beaten', !!(best && record && best.time <= record.time));
   };
 
