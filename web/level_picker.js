@@ -125,7 +125,7 @@
   };
   window.LevelFavorites = LevelFavorites;
 
-  var ROW_HEIGHT   = 32;  // (style.css: .lp-row; measured once shown)
+  var ROW_HEIGHT   = 32;  // (style.css: --lp-row-height; measured once shown)
   var FILTER_DELAY = 50; // ms without typing before the list is filtered
 
   var escape_html = function(text) {

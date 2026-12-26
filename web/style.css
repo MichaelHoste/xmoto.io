@@ -585,6 +585,7 @@ html.lp-no-scroll {
 }
 
 .lp-overlay {
+  --lp-row-height: 32px;
   position: fixed;
   inset: 0;
   z-index: 10;
@@ -824,8 +825,16 @@ html.lp-no-scroll {
   }
 }
 
+/* every other row a little lighter, to follow a line up to its times (painted
+   behind the rows: only those near the view are in the list, :nth-child would
+   change while scrolling) */
+.lp-list > div {
+  background: repeating-linear-gradient(transparent 0 var(--lp-row-height),
+                                        rgba(255, 255, 255, 0.025) var(--lp-row-height) calc(2 * var(--lp-row-height)));
+}
+
 .lp-row {
-  height: 32px;
+  height: var(--lp-row-height);
   border-radius: 8px;
   font-size: 15px;
   cursor: default;
@@ -2522,6 +2531,7 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
 /* The list of levels on a phone: over the game (in its container), almost
    the whole screen, slides up; bigger rows and play buttons; a tap opens */
 .lp-overlay.lp-mobile {
+  --lp-row-height: 34px;
   position: absolute;
   z-index: 20;
   padding: 10px;
@@ -2574,7 +2584,6 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
 }
 
 .lp-mobile .lp-row {
-  height: 34px;
   font-size: 14px;
 }
 
