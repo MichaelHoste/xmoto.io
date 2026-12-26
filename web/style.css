@@ -442,7 +442,7 @@ body.debug #debug hr {
    button of the list) and the heart. The same element on a computer (at the
    top right of the game, in it when it's fullscreen) and on a phone (in the
    buttons at the top of TouchControls, options.levels_block): as dark as
-   them, lighter with them while riding (--xm-dark) */
+   them, faint with them after some play (tc-faint) */
 #levels-block {
   display: flex;
   flex: none;
@@ -450,7 +450,7 @@ body.debug #debug hr {
   height: 36px;
   padding-right: 4px;
   border-radius: 18px;
-  background: rgba(0, 0, 0, var(--xm-dark));
+  background: rgba(0, 0, 0, 0.38);
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
@@ -565,19 +565,7 @@ html.mobile .level-picker-button .lpb-name {
 html.mobile #levels-block .level-favorite-button {
   width: 36px;
   height: 36px;
-  transition: transform 0.15s; /* (its color back at once after riding, like the buttons) */
-}
-
-/* (a phone, riding: the heart faint, a little red left, faded with the
-   buttons; stopped, back at once) */
-html.mobile .tc-riding #levels-block .level-favorite-button {
-  color: #ffffff;
-  opacity: 0.4;
-  transition: color 2.5s ease-in-out, opacity 2.5s ease-in-out;
-}
-
-html.mobile .tc-riding #levels-block .level-favorite-button.lp-favorite {
-  color: #ff9aa8;
+  transition: transform 0.15s;
 }
 
 html.lp-no-scroll {
@@ -1372,7 +1360,7 @@ html:not(.mobile) .rp-button:hover {
   height: 36px;
   padding: 0 4px 0 14px;
   border-radius: 18px;
-  background: rgba(0, 0, 0, var(--xm-dark));
+  background: rgba(0, 0, 0, 0.38);
   transform: translate(-50%, -50%);
 }
 
@@ -1569,7 +1557,7 @@ html.mobile .rp-exit svg {
   padding: 0 6px;
   border: none;
   border-radius: 22px;
-  background: rgba(0, 0, 0, var(--xm-dark));
+  background: rgba(0, 0, 0, 0.38);
   color: #ffffff;
   font-family: inherit;
   cursor: pointer;
@@ -2112,51 +2100,25 @@ html.mobile .rp-game .rp-fullscreen, html.mobile .rp-game .rp-spacer {
   display: none;
 }
 
-/* The darkness behind the pill of the ghosts and the buttons at the top of a
-   phone: 0.38, the bike stopped (before the first touch, dead, at the
-   flower); 0.16 riding (tc-riding on the container of the game,
-   Moto#riding, TouchControls). Lighter slowly, darker at once (the transition
-   only towards riding). A registered property: it fades on its own, the
-   background of a button pressed and released changes at once */
-@property --xm-dark {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0.38;
+/* A phone: the buttons at the top, the level and the pill of the ghosts are
+   clear when the bike is stopped (the start, dead, the flower, a menu), and
+   fade out after some play (tc-faint on the container of the game,
+   TouchControls#update): slowly out, quickly back. Only their opacity moves
+   (the graphics chip does it) */
+html.mobile :is(.tc-button, #levels-block, .rp-game .rp-center) {
+  transition: opacity 0.3s;
 }
 
-/* (the 4 controls of a phone too: their opacity, 0.55 stopped, 0.22 riding;
-   the one pressed stays bright) */
-@property --xm-pad {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0.55;
-}
-
-/* (and what's in them, the icons and the texts of the buttons at the top
-   and of the pill of the ghosts: 1 stopped, 0.6 riding) */
-@property --xm-content {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 1;
-}
-
-.tc-riding {
-  --xm-dark: 0.16;
-  --xm-pad: 0.22;
-  --xm-content: 0.6;
-  transition: --xm-dark 2.5s ease-in-out, --xm-pad 2.5s ease-in-out, --xm-content 2.5s ease-in-out;
-}
-
-html.mobile .tc-button > *, html.mobile .level-picker-button > *,
-html.mobile .rp-game .rp-mode, html.mobile .rp-game .rp-ghosts {
-  opacity: var(--xm-content);
+html.mobile .tc-faint :is(.tc-button, #levels-block, .rp-game .rp-center) {
+  opacity: 0.4;
+  transition: opacity 2s ease-in-out;
 }
 
 /* (a level played on a phone: the pill alone over the level, dark like the
    buttons at the top) */
 html.mobile .rp-game .rp-center {
   pointer-events: auto;
-  background: rgba(0, 0, 0, var(--xm-dark));
+  background: rgba(0, 0, 0, 0.38);
   box-shadow: none;
 }
 
@@ -2428,12 +2390,23 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
   border: 2px solid rgba(255, 255, 255, 0.75);
   border-radius: 50%;
   color: #ffffff;
-  opacity: var(--xm-pad); /* (0.55, faint while riding: --xm-pad) */
+  opacity: 0.7;
   /* (only the transform and the opacity move: the graphics chip does it, the
      buttons aren't painted again at each frame of a press, that made the
      game drop frames on a phone) */
-  transition: transform 0.08s ease-out, opacity 0.25s;
+  transition: transform 0.08s ease-out, opacity 0.3s;
   will-change: transform, opacity;
+}
+
+/* (faint after some play, like the buttons at the top: slowly out; once
+   faint, tc-settled, a control released is faint again quickly) */
+.tc-faint .tc-pad {
+  opacity: 0.2;
+  transition: transform 0.08s ease-out, opacity 2s ease-in-out;
+}
+
+.tc-faint.tc-settled .tc-pad {
+  transition: transform 0.08s ease-out, opacity 0.25s;
 }
 
 /* the background (::before) and, pressed, the bright background with the
@@ -2473,6 +2446,7 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
 .tc-zone.tc-on .tc-pad {
   opacity: 0.95;
   transform: scale(0.94);
+  transition: transform 0.08s ease-out, opacity 0.1s;
 }
 
 .tc-zone.tc-on .tc-pad::before { opacity: 0; }
@@ -2534,7 +2508,7 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
   padding: 0 10px;
   border: none;
   border-radius: 22px;
-  background: rgba(0, 0, 0, var(--xm-dark)); /* (lighter while riding: --xm-dark) */
+  background: rgba(0, 0, 0, 0.38);
   color: #ffffff;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   touch-action: manipulation;

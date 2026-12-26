@@ -247,10 +247,13 @@ upright (`mobile-turned`; the touch zones follow with `elementFromPoint`).
 - The buttons over the game are clicked when the finger leaves the screen
   (`touchend`, mobile.js): the browser sends no click while another finger is
   on the screen (the throttle), nor after a long press (Firefox).
-- Stopped (before the first key, dead, at the flower) the buttons are clear;
-  riding they get lighter in 2.5s, back at once (`Moto#riding`, class
-  `tc-riding`, the registered CSS properties `--xm-dark`, `--xm-pad`,
-  `--xm-content`).
+- Stopped (before the first key, dead, at the flower, paused by the settings
+  or the list of levels) the controls and the buttons are clear. After 1s of
+  play they fade out in 2s (class `tc-faint` on the container,
+  `TouchControls#update`, `Moto#riding`), the control pressed stays bright.
+  Back in 0.3s after 5s without a press (a control, a key, the tap that
+  turns the bike), a button pressed, a restart or a checkpoint
+  (`TouchControls#show`). Plain `opacity` transitions on each element.
 - The phone vibrates for a strawberry and a crash, in time with their sound
   (`TouchControls#vibrate`, Chrome on Android only).
 - The renderer of the previous level is destroyed at each new level (its WebGL

@@ -1,38 +1,18 @@
-# The touch controls of a level played on a phone or a tablet
-# (options.mobile, see mobile.js), like the mobile games of the kind
-# (Trials, Bike Baron, Hill Climb Racing):
-#
-# - invisible zones at the bottom, bigger than their icons: under the left
-#   thumb lean back (outside) and lean forward (inside), under the right thumb
-#   brake (inside) and throttle (outside). Several fingers at once, and a
-#   finger can slide from one zone to the next (the zone under it counts);
-# - the icons show the action: a small bike leaning back or forward under a
-#   short arrow, the pedals of the throttle (green when pressed) and of the
-#   brake (red); a glow when pressed; faint while riding (tc-riding,
-#   Moto#riding), clear when the bike is stopped (the zones
-#   stay);
-# - vibrations (Android, Chrome: not Firefox nor an iPhone): a small one for a
-#   strawberry, a big one for a crash (vibrate);
-# - the change of direction: a tap anywhere else on the screen (the zones
-#   stay close around their icons: just above the throttle turns the bike),
-#   a "⇄" shows where;
-# - buttons: restart alone in the top right corner, the list of levels next to
-#   it (with the name of the level), the settings and the fullscreen (when the
-#   game isn't fullscreen) next to restart;
-# - the settings (the gear): a menu over the game, paused while it's open:
-#   the sound (on/off, Sounds.muted), antialiasing (on/off), the resolution
-#   (1, 1.5, 2, 3: one after the other), the fps meter (on/off) (GameSettings);
-#   a value that isn't the default is blue. The antialiasing and the
-#   resolution are the renderer's: closing the menu starts the level again
-#   with them ($.xmoto.reload);
-# - after a death, a tap goes back to the checkpoint or restarts the level
-#   (Backspace or Enter on a keyboard);
-# - a watched replay (ReplayPlayer has its controls): only the list of levels.
+# The touch controls of a level played on a phone or a tablet (options.mobile,
+# mobile.js), like the mobile games of the kind (Trials, Hill Climb Racing):
+# invisible zones at the bottom, bigger than their icons (left thumb: lean
+# back, lean forward; right thumb: brake, throttle), several fingers at once,
+# a finger can slide from a zone to the next. A tap anywhere else turns the
+# bike. At the top right: the list of levels, the fullscreen, the settings
+# (the game waits while their menu is open) and restart. A watched replay
+# (ReplayPlayer has its controls): only the buttons at the top.
 class TouchControls
 
   DEAD_DELAY  = 400  # ms after a death before a tap goes on (the fingers still on the screen)
+  FAINT_DELAY = 1000 # ms of play before the buttons fade out
+  FAINT_FADE  = 2000 # ms of the fade (style.css)
+  IDLE_DELAY  = 5000 # ms without a press: the buttons are back
 
-  # The keys of the zones
   KEYS = { 'lean-back': 'left', 'lean-forward': 'right', 'brake': 'down', 'throttle': 'up' }
 
   # (a small bike, the arrow of its rotation above it: not the circle of restart)
@@ -64,8 +44,9 @@ class TouchControls
   init: ->
     @container = $(@level.options.container)
     @container.find('.tc-layer').remove() # (the controls of the previous level)
-    @container.removeClass('tc-riding')
-    @riding = false
+    @container.removeClass('tc-faint tc-settled')
+    @faint = 0
+    @show()
     return if !@level.options.mobile
 
     @build()
@@ -77,7 +58,7 @@ class TouchControls
     $(@level.options.levels_block).detach() if @element # (the level of the page, out before the layer is removed: kept with its handlers for the next level)
     @element?.remove()
     @element = null
-    @container?.removeClass('tc-riding')
+    @container?.removeClass('tc-faint tc-settled')
 
   build: ->
     zone = (name, icon, label, extra = '') ->
@@ -109,7 +90,6 @@ class TouchControls
     """
 
     if !@active()
-      # (a watched replay: the buttons only, the rest is ReplayPlayer's)
       @element = $("<div class=\"tc-layer tc-watching\">#{top}</div>")
     else
       @element = $("""
@@ -149,11 +129,11 @@ class TouchControls
         @close_menu() if @menu_open && !event.target.closest('.tc-top')
       )
 
-    # (pressed: lit while the finger is on it, see style.css)
     # (the buttons of the level too: they stay from a level to the next)
     pressable = @element.find('.tc-top button, .tc-option')
     pressable.off('.tc-pressed')
-    pressable.on('pointerdown.tc-pressed', (event) -> $(event.currentTarget).addClass('tc-pressed'))
+    pressable.on('pointerdown.tc-pressed', (event) => $(event.currentTarget).addClass('tc-pressed'); @show())
+    @container.find('.rp-player').off('.tc-show').on('pointerdown.tc-show', => @show()) # (the pill of the ghosts)
     pressable.on('pointerup.tc-pressed pointercancel.tc-pressed pointerleave.tc-pressed', (event) -> $(event.currentTarget).removeClass('tc-pressed'))
 
     button = (name, action) =>
@@ -173,8 +153,6 @@ class TouchControls
     document.addEventListener('fullscreenchange',       @show_fullscreen)
     document.addEventListener('webkitfullscreenchange', @show_fullscreen)
 
-  # FINGERS
-
   # The zone under a point of the screen (the layer may be turned:
   # elementFromPoint follows the transforms)
   zone_at: (x, y) ->
@@ -186,7 +164,7 @@ class TouchControls
     KEYS[zone] || null
 
   pointer_down: (event) =>
-    return if event.target.closest('.tc-top') # (the buttons, the menu)
+    return if event.target.closest('.tc-top')
     event.preventDefault()
     if @menu_open # (a tap beside the menu closes it, and does nothing else)
       @close_menu()
@@ -215,9 +193,9 @@ class TouchControls
     delete @pointers[event.pointerId]
     @apply()
 
-  # The change of direction: a tap in the middle of the screen (where no zone is)
   flip: (event) ->
     @level.input.space = true
+    @last_press = performance.now()
     @flash(event)
 
   # "⇄" where the tap was (in the axes of the layer: it may be turned)
@@ -231,19 +209,30 @@ class TouchControls
     @element.append(flash)
     setTimeout((-> flash.remove()), 600)
 
-  # Every frame (Level#update): the time of the death of the player
+  # The buttons clear again (a button pressed, a restart, a checkpoint)
+  show: ->
+    @last_press    = -Infinity
+    @playing_since = null
+
+  # Every frame (Level#update)
   update: ->
     return if !@element || !@active()
+    now  = performance.now()
     dead = @level.moto.dead
-    @dead_since = performance.now() if dead && !@dead_since?
+    @dead_since = now if dead && !@dead_since?
     @dead_since = null if !dead
 
-    # riding, the controls, the buttons at the top and the pill of the ghosts
-    # (in the bar of ReplayPlayer) lighter: class tc-riding of the container
-    riding = @level.moto.riding()
-    if riding != @riding
-      @riding = riding
-      @container.toggleClass('tc-riding', riding)
+    # played for a while: the buttons fade out (tc-faint), then a control
+    # released is faint again quickly (tc-settled)
+    input = @level.input
+    @last_press = now if input.up || input.down || input.left || input.right
+    playing = @level.moto.riding() && !@level.paused && now - @last_press < IDLE_DELAY
+    @playing_since = if playing then @playing_since ? now else null
+    played = if playing then now - @playing_since else 0
+    faint  = if played >= FAINT_DELAY + FAINT_FADE then 2 else if played >= FAINT_DELAY then 1 else 0
+    if faint != @faint
+      @faint = faint
+      @container.toggleClass('tc-faint', faint > 0).toggleClass('tc-settled', faint == 2)
 
   # All the fingers lifted (the window loses the focus, the list of levels opens)
   release: ->
@@ -283,8 +272,6 @@ class TouchControls
       setTimeout((-> navigator.vibrate(pattern)), Math.min(delay, 200))
     else
       navigator.vibrate(pattern)
-
-  # SETTINGS (GameSettings)
 
   # The game waits while the menu is open (like the list of levels)
   open_menu: ->
@@ -332,8 +319,6 @@ class TouchControls
       $(option).find('.tc-value')
         .text(if name == 'resolution' then "×#{value}" else (if value then 'On' else 'Off'))
         .toggleClass('tc-changed', !default_)
-
-  # BUTTONS
 
   show_fullscreen: =>
     full = !!(document.fullscreenElement || document.webkitFullscreenElement)

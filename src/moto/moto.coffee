@@ -118,7 +118,7 @@ class Moto
 
   # The player rides the bike: a key pressed since the start (or the
   # checkpoint), not dead nor at the flower (TouchControls: the controls
-  # lighter)
+  # fade out)
   riding: ->
     @started && !@dead && !@finished
 

@@ -319,6 +319,7 @@ class Level
 
   restart: ->
     @finish_panel.hide()
+    @touch_controls.show()
     @recorder = new ReplayRecorder(this)
     @reset_level_state()
 
@@ -346,6 +347,7 @@ class Level
   # time goes on, and this run can't be saved anymore
   restart_at_checkpoint: (position, direction) ->
     @recorder.no_saving = true
+    @touch_controls.show()
 
     @scene.player().revive_at(position, direction)
     @camera.init_camera()

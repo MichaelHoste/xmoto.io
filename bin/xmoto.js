@@ -1548,6 +1548,7 @@
 
     restart() {
       this.finish_panel.hide();
+      this.touch_controls.show();
       this.recorder = new ReplayRecorder(this);
       this.reset_level_state();
       this.ghosts.reload();
@@ -1574,6 +1575,7 @@
     // time goes on, and this run can't be saved anymore
     restart_at_checkpoint(position, direction) {
       this.recorder.no_saving = true;
+      this.touch_controls.show();
       this.scene.player().revive_at(position, direction);
       return this.camera.init_camera();
     }
@@ -2822,44 +2824,21 @@
   }).call(this);
 
   TouchControls = (function() {
-    var BIKE, DEAD_DELAY, ICONS, KEYS;
+    var BIKE, DEAD_DELAY, FAINT_DELAY, FAINT_FADE, ICONS, IDLE_DELAY, KEYS;
 
-    // The touch controls of a level played on a phone or a tablet
-    // (options.mobile, see mobile.js), like the mobile games of the kind
-    // (Trials, Bike Baron, Hill Climb Racing):
-
-    // - invisible zones at the bottom, bigger than their icons: under the left
-    //   thumb lean back (outside) and lean forward (inside), under the right thumb
-    //   brake (inside) and throttle (outside). Several fingers at once, and a
-    //   finger can slide from one zone to the next (the zone under it counts);
-    // - the icons show the action: a small bike leaning back or forward under a
-    //   short arrow, the pedals of the throttle (green when pressed) and of the
-    //   brake (red); a glow when pressed; faint while riding (tc-riding,
-    //   Moto#riding), clear when the bike is stopped (the zones
-    //   stay);
-    // - vibrations (Android, Chrome: not Firefox nor an iPhone): a small one for a
-    //   strawberry, a big one for a crash (vibrate);
-    // - the change of direction: a tap anywhere else on the screen (the zones
-    //   stay close around their icons: just above the throttle turns the bike),
-    //   a "⇄" shows where;
-    // - buttons: restart alone in the top right corner, the list of levels next to
-    //   it (with the name of the level), the settings and the fullscreen (when the
-    //   game isn't fullscreen) next to restart;
-    // - the settings (the gear): a menu over the game, paused while it's open:
-    //   the sound (on/off, Sounds.muted), antialiasing (on/off), the resolution
-    //   (1, 1.5, 2, 3: one after the other), the fps meter (on/off) (GameSettings);
-    //   a value that isn't the default is blue. The antialiasing and the
-    //   resolution are the renderer's: closing the menu starts the level again
-    //   with them ($.xmoto.reload);
-    // - after a death, a tap goes back to the checkpoint or restarts the level
-    //   (Backspace or Enter on a keyboard);
-    // - a watched replay (ReplayPlayer has its controls): only the list of levels.
+    // The touch controls of a level played on a phone or a tablet (options.mobile,
+    // mobile.js), like the mobile games of the kind (Trials, Hill Climb Racing):
+    // invisible zones at the bottom, bigger than their icons (left thumb: lean
+    // back, lean forward; right thumb: brake, throttle), several fingers at once,
+    // a finger can slide from a zone to the next. A tap anywhere else turns the
+    // bike. At the top right: the list of levels, the fullscreen, the settings
+    // (the game waits while their menu is open) and restart. A watched replay
+    // (ReplayPlayer has its controls): only the buttons at the top.
     class TouchControls {
       constructor(level) {
         this.pointer_down = this.pointer_down.bind(this);
         this.pointer_move = this.pointer_move.bind(this);
         this.pointer_up = this.pointer_up.bind(this);
-        // BUTTONS
         this.show_fullscreen = this.show_fullscreen.bind(this);
         this.level = level;
         this.pointers = {}; // pointerId => zone under the finger
@@ -2875,8 +2854,9 @@
       init() {
         this.container = $(this.level.options.container);
         this.container.find('.tc-layer').remove(); // (the controls of the previous level)
-        this.container.removeClass('tc-riding');
-        this.riding = false;
+        this.container.removeClass('tc-faint tc-settled');
+        this.faint = 0;
+        this.show();
         if (!this.level.options.mobile) {
           return;
         }
@@ -2895,7 +2875,7 @@
           ref1.remove();
         }
         this.element = null;
-        return (ref2 = this.container) != null ? ref2.removeClass('tc-riding') : void 0;
+        return (ref2 = this.container) != null ? ref2.removeClass('tc-faint tc-settled') : void 0;
       }
 
       build() {
@@ -2921,7 +2901,6 @@
   </div>
 </div>`;
         if (!this.active()) {
-          // (a watched replay: the buttons only, the rest is ReplayPlayer's)
           this.element = $(`<div class=\"tc-layer tc-watching\">${top}</div>`);
         } else {
           this.element = $(`<div class="tc-layer">
@@ -2977,12 +2956,15 @@
             }
           });
         }
-        // (pressed: lit while the finger is on it, see style.css)
         // (the buttons of the level too: they stay from a level to the next)
         pressable = this.element.find('.tc-top button, .tc-option');
         pressable.off('.tc-pressed');
-        pressable.on('pointerdown.tc-pressed', function(event) {
-          return $(event.currentTarget).addClass('tc-pressed');
+        pressable.on('pointerdown.tc-pressed', (event) => {
+          $(event.currentTarget).addClass('tc-pressed');
+          return this.show();
+        });
+        this.container.find('.rp-player').off('.tc-show').on('pointerdown.tc-show', () => {
+          return this.show(); // (the pill of the ghosts)
         });
         pressable.on('pointerup.tc-pressed pointercancel.tc-pressed pointerleave.tc-pressed', function(event) {
           return $(event.currentTarget).removeClass('tc-pressed');
@@ -3018,9 +3000,7 @@
         return document.addEventListener('webkitfullscreenchange', this.show_fullscreen);
       }
 
-      // FINGERS
-
-        // The zone under a point of the screen (the layer may be turned:
+      // The zone under a point of the screen (the layer may be turned:
       // elementFromPoint follows the transforms)
       zone_at(x, y) {
         var element, ref1, zone;
@@ -3039,7 +3019,7 @@
 
       pointer_down(event) {
         var going_on, zone;
-        if (event.target.closest('.tc-top')) { // (the buttons, the menu)
+        if (event.target.closest('.tc-top')) {
           return;
         }
         event.preventDefault();
@@ -3086,9 +3066,9 @@
         return this.apply();
       }
 
-      // The change of direction: a tap in the middle of the screen (where no zone is)
       flip(event) {
         this.level.input.space = true;
+        this.last_press = performance.now();
         return this.flash(event);
       }
 
@@ -3107,25 +3087,39 @@
         }), 600);
       }
 
-      // Every frame (Level#update): the time of the death of the player
+      // The buttons clear again (a button pressed, a restart, a checkpoint)
+      show() {
+        this.last_press = -2e308;
+        return this.playing_since = null;
+      }
+
+      // Every frame (Level#update)
       update() {
-        var dead, riding;
+        var dead, faint, input, now, played, playing, ref1;
         if (!this.element || !this.active()) {
           return;
         }
+        now = performance.now();
         dead = this.level.moto.dead;
         if (dead && (this.dead_since == null)) {
-          this.dead_since = performance.now();
+          this.dead_since = now;
         }
         if (!dead) {
           this.dead_since = null;
         }
-        // riding, the controls, the buttons at the top and the pill of the ghosts
-        // (in the bar of ReplayPlayer) lighter: class tc-riding of the container
-        riding = this.level.moto.riding();
-        if (riding !== this.riding) {
-          this.riding = riding;
-          return this.container.toggleClass('tc-riding', riding);
+        // played for a while: the buttons fade out (tc-faint), then a control
+        // released is faint again quickly (tc-settled)
+        input = this.level.input;
+        if (input.up || input.down || input.left || input.right) {
+          this.last_press = now;
+        }
+        playing = this.level.moto.riding() && !this.level.paused && now - this.last_press < IDLE_DELAY;
+        this.playing_since = playing ? (ref1 = this.playing_since) != null ? ref1 : now : null;
+        played = playing ? now - this.playing_since : 0;
+        faint = played >= FAINT_DELAY + FAINT_FADE ? 2 : played >= FAINT_DELAY ? 1 : 0;
+        if (faint !== this.faint) {
+          this.faint = faint;
+          return this.container.toggleClass('tc-faint', faint > 0).toggleClass('tc-settled', faint === 2);
         }
       }
 
@@ -3199,9 +3193,7 @@
         }
       }
 
-      // SETTINGS (GameSettings)
-
-        // The game waits while the menu is open (like the list of levels)
+      // The game waits while the menu is open (like the list of levels)
       open_menu() {
         this.menu_open = true;
         this.was_paused = this.level.paused;
@@ -3272,8 +3264,12 @@
 
     DEAD_DELAY = 400; // ms after a death before a tap goes on (the fingers still on the screen)
 
-    
-    // The keys of the zones
+    FAINT_DELAY = 1000; // ms of play before the buttons fade out
+
+    FAINT_FADE = 2000; // ms of the fade (style.css)
+
+    IDLE_DELAY = 5000; // ms without a press: the buttons are back
+
     KEYS = {
       'lean-back': 'left',
       'lean-forward': 'right',
@@ -17668,7 +17664,7 @@
 
     // The player rides the bike: a key pressed since the start (or the
     // checkpoint), not dead nor at the flower (TouchControls: the controls
-    // lighter)
+    // fade out)
     riding() {
       return this.started && !this.dead && !this.finished;
     }
