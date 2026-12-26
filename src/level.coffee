@@ -267,6 +267,7 @@ class Level
     @time += (frame_time - @last_frame_time) * @speed if !@paused
     @last_frame_time = frame_time
 
+    @replay_player.seek_pending()
     @physics.update()
     @camera.compute_aabb()
 

@@ -326,15 +326,17 @@ class ReplayPlayer
       @show_bar()
     document.addEventListener('keydown', @keys)
 
-  # Every frame (Level#update): the time asked by the timeline, the end of the
-  # replay, the bar
+  # Every frame, before the level is drawn (Level#update): the time asked by the
+  # timeline. (After, the blocks would be shown at their start: Level#rewind)
+  seek_pending: ->
+    return if !@pending?
+    @seek(@pending)
+    @pending = null
+
+  # Every frame (Level#update): the end of the replay, the bar
   update: ->
     return if !@element
     return @show_ghosts() if !@watching
-
-    if @pending?
-      @seek(@pending)
-      @pending = null
 
     scene = @level.scene
     if @ended && scene.time < @duration # (Enter: the replay again)
@@ -380,6 +382,7 @@ class ReplayPlayer
     guard = 0
     level.physics.step() while level.scene.time < time && guard++ < 1000000
     level.ghosts.player.apply_moving_blocks(level.scene.time) # (skipped while silent)
+    level.physics.remember() # (held, the level is drawn at the previous step: the same place)
     level.physics.last_step_ms = level.time
     level.physics.alpha        = 1
     level.camera.snap          = true

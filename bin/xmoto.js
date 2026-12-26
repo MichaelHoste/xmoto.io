@@ -1470,6 +1470,7 @@
         this.time += (frame_time - this.last_frame_time) * this.speed;
       }
       this.last_frame_time = frame_time;
+      this.replay_player.seek_pending();
       this.physics.update();
       this.camera.compute_aabb();
       this.sky.update();
@@ -2555,8 +2556,17 @@
         return document.addEventListener('keydown', this.keys);
       }
 
-      // Every frame (Level#update): the time asked by the timeline, the end of the
-      // replay, the bar
+      // Every frame, before the level is drawn (Level#update): the time asked by the
+      // timeline. (After, the blocks would be shown at their start: Level#rewind)
+      seek_pending() {
+        if (this.pending == null) {
+          return;
+        }
+        this.seek(this.pending);
+        return this.pending = null;
+      }
+
+      // Every frame (Level#update): the end of the replay, the bar
       update() {
         var paused, scene, state;
         if (!this.element) {
@@ -2564,10 +2574,6 @@
         }
         if (!this.watching) {
           return this.show_ghosts();
-        }
-        if (this.pending != null) {
-          this.seek(this.pending);
-          this.pending = null;
         }
         scene = this.level.scene;
         if (this.ended && scene.time < this.duration) { // (Enter: the replay again)
@@ -2633,6 +2639,7 @@
           level.physics.step();
         }
         level.ghosts.player.apply_moving_blocks(level.scene.time); // (skipped while silent)
+        level.physics.remember(); // (held, the level is drawn at the previous step: the same place)
         level.physics.last_step_ms = level.time;
         level.physics.alpha = 1;
         level.camera.snap = true;
