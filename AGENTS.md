@@ -185,6 +185,9 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   their "bonk" after the last level), the list of levels (opened, closed
   without a choice, sorted, only the favorites), the hearts and the switches
   of the ghosts.
+- After a death of the player, how to go on stays in the middle until the game
+  goes on (`GameMessages`, type `dead`): the checkpoint if there is one, or
+  the level again (a phone: only what a tap does). The other messages fade out.
 - At the flower the level doesn't start again by itself (X-Moto's
   `StateFinished`): `FinishPanel` (time, records, Try again, Next level).
   Each strawberry shows the difference with the ghosts

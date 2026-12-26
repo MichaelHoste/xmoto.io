@@ -8,15 +8,17 @@
 # - medium font, lines centered, white with a black copy one pixel up-left.
 #   The messages of the script ('scripted', Game.Message) are under the
 #   middle, on a black box at half the alpha, under the dark screen of a
-#   death; the messages of the game ('game': after a death, the script
-#   errors) are higher, without box, above it;
-# - the time difference at a strawberry ('time', tinted) isn't in the list
-#   (it would move the others): alone in its place, the next one replaces it.
+#   death; the messages of the game ('game': the script errors) are
+#   higher, without box, above it;
+# - the time difference at a strawberry ('time', tinted) and how to go on after
+#   a death ('dead') aren't in the list (they would move the others): alone in
+#   the middle, the next one replaces it. 'dead' stays until the game goes on
+#   (X-Moto's fades out like the others).
 class GameMessages
 
   PACK_TIME     = 40    # GAMEMESSAGES_PACKTIME
   LINE_GAP      = 2     # UTF8_INTERLINE_SPACE
-  TIME_POSITION = 0.475 # (the time difference: X-Moto's place of a message alone, 0.5 - 0.05 / 2)
+  MIDDLE        = 0.475 # (X-Moto's place of a message alone, 0.5 - 0.05 / 2)
 
   # Font sizes (px): X-Moto's medium font, the time difference smaller. A
   # phone (~360px high, not 600): smaller, its lines stacked in pixels
@@ -32,7 +34,7 @@ class GameMessages
   constructor: (level) ->
     @level    = level
     @messages = []
-    @time     = null # (the time difference: apart from the list)
+    @middle   = null # (the time difference, or how to go on after a death: apart from the list)
 
   # Scene::gameMessage: one message per line (packed again just after), except
   # a "once" message (replaced by the next "once" message). color: the text is
@@ -42,9 +44,9 @@ class GameMessages
     return if text == ''
     time = @level.scene.time
 
-    if type == 'time'
-      @time ?= Object.assign(@new_message(text, 0, true, type), { position: TIME_POSITION })
-      Object.assign(@time, { text: text, color: color, remove_time: time + duration, alpha: 255 })
+    if type in ['time', 'dead']
+      @remove(@middle) if @middle
+      @middle = Object.assign(@new_message(text, time + duration, true, type, color), { position: MIDDLE })
       return
 
     if once
@@ -85,18 +87,22 @@ class GameMessages
     message.lines = message.text.split("\n").length for message in @messages
     return
 
-  # Scene::clearGameMessages
+  # Scene::clearGameMessages (not how to go on after a death: a script may
+  # clear the messages)
   clear: ->
     message.remove_time = 0 for message in @messages
-    @time?.remove_time = 0
+    @middle.remove_time = 0 if @middle?.type == 'time'
     return
 
   # A new level starts: no message
   remove_all: ->
     @remove(message) for message in @messages
-    @remove(@time) if @time
     @messages = []
-    @time     = null
+    @remove_middle()
+
+  remove_middle: ->
+    @remove(@middle) if @middle
+    @middle = null
 
   # Every step (Scene::updateGameMessages): fade out, and move to their place
   # (after a message is removed, X-Moto updates the previous one again, and
@@ -127,7 +133,7 @@ class GameMessages
 
       i++
 
-    @time = null if @time && !@fade(@time, time)
+    @middle = null if @middle && !@fade(@middle, time)
     return
 
   # After its duration a message fades out (false: it's gone)
@@ -150,7 +156,7 @@ class GameMessages
   # Every frame
   render: ->
     @draw(message) for message in @messages
-    @draw(@time) if @time
+    @draw(@middle) if @middle
     return
 
   draw: (message) ->

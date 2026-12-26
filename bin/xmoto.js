@@ -21015,7 +21015,7 @@
   }).call(this);
 
   GameMessages = (function() {
-    var LINE_GAP, MOBILE_DOWN, MOBILE_LINE, PACK_TIME, SIZES, TIME_POSITION;
+    var LINE_GAP, MIDDLE, MOBILE_DOWN, MOBILE_LINE, PACK_TIME, SIZES;
 
     // The messages of the game, like X-Moto's GameMessage (Scene::gameMessage,
     // packGameMessages, updateGameMessages, GameRenderer::_RenderGameMessages):
@@ -21027,15 +21027,17 @@
     // - medium font, lines centered, white with a black copy one pixel up-left.
     //   The messages of the script ('scripted', Game.Message) are under the
     //   middle, on a black box at half the alpha, under the dark screen of a
-    //   death; the messages of the game ('game': after a death, the script
-    //   errors) are higher, without box, above it;
-    // - the time difference at a strawberry ('time', tinted) isn't in the list
-    //   (it would move the others): alone in its place, the next one replaces it.
+    //   death; the messages of the game ('game': the script errors) are
+    //   higher, without box, above it;
+    // - the time difference at a strawberry ('time', tinted) and how to go on after
+    //   a death ('dead') aren't in the list (they would move the others): alone in
+    //   the middle, the next one replaces it. 'dead' stays until the game goes on
+    //   (X-Moto's fades out like the others).
     class GameMessages {
       constructor(level) {
         this.level = level;
         this.messages = [];
-        this.time = null; // (the time difference: apart from the list)
+        this.middle = null; // (the time difference, or how to go on after a death: apart from the list)
       }
 
       
@@ -21049,17 +21051,12 @@
           return;
         }
         time = this.level.scene.time;
-        if (type === 'time') {
-          if (this.time == null) {
-            this.time = Object.assign(this.new_message(text, 0, true, type), {
-              position: TIME_POSITION
-            });
+        if (type === 'time' || type === 'dead') {
+          if (this.middle) {
+            this.remove(this.middle);
           }
-          Object.assign(this.time, {
-            text: text,
-            color: color,
-            remove_time: time + duration,
-            alpha: 255
+          this.middle = Object.assign(this.new_message(text, time + duration, true, type, color), {
+            position: MIDDLE
           });
           return;
         }
@@ -21134,7 +21131,8 @@
         }
       }
 
-      // Scene::clearGameMessages
+      // Scene::clearGameMessages (not how to go on after a death: a script may
+      // clear the messages)
       clear() {
         var len1, message, q, ref1, ref2;
         ref1 = this.messages;
@@ -21142,8 +21140,8 @@
           message = ref1[q];
           message.remove_time = 0;
         }
-        if ((ref2 = this.time) != null) {
-          ref2.remove_time = 0;
+        if (((ref2 = this.middle) != null ? ref2.type : void 0) === 'time') {
+          this.middle.remove_time = 0;
         }
       }
 
@@ -21155,11 +21153,15 @@
           message = ref1[q];
           this.remove(message);
         }
-        if (this.time) {
-          this.remove(this.time);
-        }
         this.messages = [];
-        return this.time = null;
+        return this.remove_middle();
+      }
+
+      remove_middle() {
+        if (this.middle) {
+          this.remove(this.middle);
+        }
+        return this.middle = null;
       }
 
       // Every step (Scene::updateGameMessages): fade out, and move to their place
@@ -21192,8 +21194,8 @@
           }
           i++;
         }
-        if (this.time && !this.fade(this.time, time)) {
-          this.time = null;
+        if (this.middle && !this.fade(this.middle, time)) {
+          this.middle = null;
         }
       }
 
@@ -21239,8 +21241,8 @@
           message = ref1[q];
           this.draw(message);
         }
-        if (this.time) {
-          this.draw(this.time);
+        if (this.middle) {
+          this.draw(this.middle);
         }
       }
 
@@ -21340,7 +21342,7 @@
 
     LINE_GAP = 2; // UTF8_INTERLINE_SPACE
 
-    TIME_POSITION = 0.475; // (the time difference: X-Moto's place of a message alone, 0.5 - 0.05 / 2)
+    MIDDLE = 0.475; // (X-Moto's place of a message alone, 0.5 - 0.05 / 2)
 
     
     // Font sizes (px): X-Moto's medium font, the time difference smaller. A
@@ -21441,7 +21443,7 @@
   }).call(this);
 
   GameScene = (function() {
-    var DEAD_MESSAGE_DURATION, DIFF_AHEAD, DIFF_BEHIND, JUSTDEAD_CHECKPOINT, JUSTDEAD_RESTART, MESSAGE_DURATION, TOUCH_CHECKPOINT, TOUCH_RESTART, VIBRATION_STRAWBERRY;
+    var DIFF_AHEAD, DIFF_BEHIND, JUSTDEAD_CHECKPOINT, JUSTDEAD_RESTART, MESSAGE_DURATION, TOUCH_CHECKPOINT, TOUCH_RESTART, VIBRATION_STRAWBERRY;
 
     // The rules of a level while it's played (port of the parts of X-Moto's Scene,
     // src/xmscene/Scene.cpp, that are not the physics of the bike): the clock,
@@ -22018,19 +22020,13 @@
       }
 
       // StateDeadJust::enter: the messages are cleared, and how to go on is shown
-      // (X-Moto adds "Press ESC to display the menu": there's no such menu here)
+      // until the game goes on: back to the checkpoint if there is one, or the
+      // level again (a phone: a tap does only one of them)
       show_dead_message() {
         var ref1, text;
         this.messages.clear();
-        if ((ref1 = this.level.touch_controls) != null ? ref1.active() : void 0) {
-          // (a tap: back to the checkpoint if there is one, else the level again;
-          // one line, in the middle of the screen)
-          text = this.checkpoint ? TOUCH_CHECKPOINT : TOUCH_RESTART;
-        } else {
-          text = this.checkpoint ? JUSTDEAD_CHECKPOINT : '';
-          text += "\n" + JUSTDEAD_RESTART;
-        }
-        return this.messages.add(text, DEAD_MESSAGE_DURATION, true);
+        text = ((ref1 = this.level.touch_controls) != null ? ref1.active() : void 0) ? this.checkpoint ? TOUCH_CHECKPOINT : TOUCH_RESTART : this.checkpoint ? `${JUSTDEAD_CHECKPOINT}\n${JUSTDEAD_RESTART}` : JUSTDEAD_RESTART;
+        return this.messages.add(text, 2e308, true, 'dead');
       }
 
       // Scene::playToCheckpoint (Backspace after a death)
@@ -22040,6 +22036,7 @@
           return;
         }
         this.messages.clear();
+        this.messages.remove_middle();
         position = this.checkpoint.entity.position;
         this.level.restart_at_checkpoint(position, this.checkpoint.dir);
         this.zones_touching = [];
@@ -22208,15 +22205,13 @@
 
     
     // StateDeadJust
-    DEAD_MESSAGE_DURATION = 260;
-
     JUSTDEAD_RESTART = 'Press ENTER to try again';
 
-    JUSTDEAD_CHECKPOINT = 'Press BACKSPACE to return to Checkpoint';
+    JUSTDEAD_CHECKPOINT = 'Press BACKSPACE to return to checkpoint';
 
-    TOUCH_RESTART = 'Tap to try again'; // (on a phone: TouchControls)
+    TOUCH_RESTART = 'TAP to try again'; // (on a phone: TouchControls)
 
-    TOUCH_CHECKPOINT = 'Tap to return to the checkpoint';
+    TOUCH_CHECKPOINT = 'TAP to return to checkpoint';
 
     return GameScene;
 

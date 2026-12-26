@@ -26,11 +26,10 @@ class GameScene
   DIFF_BEHIND = 0xFF5959 # (later, red)
 
   # StateDeadJust
-  DEAD_MESSAGE_DURATION = 260
-  JUSTDEAD_RESTART      = 'Press ENTER to try again'
-  JUSTDEAD_CHECKPOINT   = 'Press BACKSPACE to return to Checkpoint'
-  TOUCH_RESTART         = 'Tap to try again'                # (on a phone: TouchControls)
-  TOUCH_CHECKPOINT      = 'Tap to return to the checkpoint'
+  JUSTDEAD_RESTART    = 'Press ENTER to try again'
+  JUSTDEAD_CHECKPOINT = 'Press BACKSPACE to return to checkpoint'
+  TOUCH_RESTART       = 'TAP to try again' # (on a phone: TouchControls)
+  TOUCH_CHECKPOINT    = 'TAP to return to checkpoint'
 
   constructor: (level) ->
     @level = level
@@ -394,23 +393,22 @@ class GameScene
       @level.sounds.play_theme_sound('Checkpoint', @player().sound_options())
 
   # StateDeadJust::enter: the messages are cleared, and how to go on is shown
-  # (X-Moto adds "Press ESC to display the menu": there's no such menu here)
+  # until the game goes on: back to the checkpoint if there is one, or the
+  # level again (a phone: a tap does only one of them)
   show_dead_message: ->
     @messages.clear()
-    if @level.touch_controls?.active()
-      # (a tap: back to the checkpoint if there is one, else the level again;
-      # one line, in the middle of the screen)
-      text = if @checkpoint then TOUCH_CHECKPOINT else TOUCH_RESTART
+    text = if @level.touch_controls?.active()
+      if @checkpoint then TOUCH_CHECKPOINT else TOUCH_RESTART
     else
-      text  = if @checkpoint then JUSTDEAD_CHECKPOINT else ''
-      text += "\n" + JUSTDEAD_RESTART
-    @messages.add(text, DEAD_MESSAGE_DURATION, true)
+      if @checkpoint then "#{JUSTDEAD_CHECKPOINT}\n#{JUSTDEAD_RESTART}" else JUSTDEAD_RESTART
+    @messages.add(text, Infinity, true, 'dead')
 
   # Scene::playToCheckpoint (Backspace after a death)
   play_to_checkpoint: ->
     return if !@checkpoint
 
     @messages.clear()
+    @messages.remove_middle()
 
     position = @checkpoint.entity.position
     @level.restart_at_checkpoint(position, @checkpoint.dir)
