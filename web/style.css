@@ -2111,7 +2111,7 @@ html.mobile :is(.tc-button, #levels-block, .rp-game .rp-center) {
 
 html.mobile .tc-faint :is(.tc-button, #levels-block, .rp-game .rp-center) {
   opacity: 0.4;
-  transition: opacity 2s ease-in-out;
+  transition: opacity 1.2s ease-in-out;
 }
 
 /* (a level played on a phone: the pill alone over the level, dark like the
@@ -2402,7 +2402,7 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
    faint, tc-settled, a control released is faint again quickly) */
 .tc-faint .tc-pad {
   opacity: 0.2;
-  transition: transform 0.08s ease-out, opacity 2s ease-in-out;
+  transition: transform 0.08s ease-out, opacity 1.2s ease-in-out;
 }
 
 .tc-faint.tc-settled .tc-pad {

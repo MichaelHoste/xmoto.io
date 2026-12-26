@@ -248,8 +248,8 @@ upright (`mobile-turned`; the touch zones follow with `elementFromPoint`).
   (`touchend`, mobile.js): the browser sends no click while another finger is
   on the screen (the throttle), nor after a long press (Firefox).
 - Stopped (before the first key, dead, at the flower, paused by the settings
-  or the list of levels) the controls and the buttons are clear. After 1s of
-  play they fade out in 2s (class `tc-faint` on the container,
+  or the list of levels) the controls and the buttons are clear. After 0.6s of
+  play they fade out in 1.2s (class `tc-faint` on the container,
   `TouchControls#update`, `Moto#riding`), the control pressed stays bright.
   Back in 0.3s after 5s without a press (a control, a key, the tap that
   turns the bike), a button pressed, a restart or a checkpoint

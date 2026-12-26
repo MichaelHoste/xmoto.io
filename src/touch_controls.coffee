@@ -9,8 +9,8 @@
 class TouchControls
 
   DEAD_DELAY  = 400  # ms after a death before a tap goes on (the fingers still on the screen)
-  FAINT_DELAY = 1000 # ms of play before the buttons fade out
-  FAINT_FADE  = 2000 # ms of the fade (style.css)
+  FAINT_DELAY = 600  # ms of play before the buttons fade out
+  FAINT_FADE  = 1200 # ms of the fade (style.css)
   IDLE_DELAY  = 5000 # ms without a press: the buttons are back
 
   KEYS = { 'lean-back': 'left', 'lean-forward': 'right', 'brake': 'down', 'throttle': 'up' }
