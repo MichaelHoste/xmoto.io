@@ -92,6 +92,11 @@ in `web/`): it loads the libraries of `lib/`, `bin/xmoto.js` and calls
  * **Physics blocks** (`src/chipmunk/`): X-Moto's Chipmunk.
  * **Replays** (`src/moto/official_replay.coffee`, `replay_recorder.coffee`):
    X-Moto's `.rpl` files, read and written.
+   A replay of X-Moto holds the positions of the bike (25 per second, to a few
+   cm), not the keys of the player: it's shown from these positions, not
+   played again by the physics. So the replays can't prove that the physics is
+   exact: `yarn test:physics` compares it with the original code, on the same
+   keys.
  * **Rendering** (`src/level_elements/`, `src/moto/`, `src/camera.coffee`):
    PixiJS (WebGL, else WebGPU, else its canvas renderer on the CPU:
    `?renderer=canvas`), X-Moto's camera, parallax layers; what the camera
@@ -130,12 +135,24 @@ The world-record replays of xmoto.org are in `records/` (not in git,
 
     rsync -r --progress records/ deploy@xmoto.io:/home/deploy/apps/xmoto_io/records/
 
-### Video of this README
+### Videos
 
-`web/images/demo.webp` is a run of level 943 on a phone, played from the keys
-of `test/demo_video/run.json` (needs the web server, ffmpeg and img2webp):
+Both are filmed in the game by a script, image by image (they need the web
+server and ffmpeg).
+
+The video of this README (`web/images/demo.webp`, needs img2webp too): a run of
+level 943 on a phone, played from the keys of `test/demo_video/run.json`.
 
     node test/demo_video/record.js
+
+The teaser (`teaser.mp4`, a bit more than 1 minute, not in git), made mostly
+from the world records (needs `records/`; the titles use a font of macOS). Its
+shots, their texts and their order are in `test/teaser/shots.js`.
+
+    node test/teaser/record.js            # films the shots (or only some: record.js mario replay)
+    node test/teaser/compose.js           # the titles, the music, the video
+    node test/teaser/compose.js --at=4.5  # only an image, at this second
+    node test/teaser/compose.js --sound   # only the sound again, in the same video (--no-engine: without the bike)
 
 ### Deployment
 

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<!-- A frame of the teaser: compose.js calls render(time) for each one. The
+     images of the shots, with the titles, the frames (window, phone) and
+     the logo. Everything depends on the time only: no CSS transition. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1920px; height: 1080px; overflow: hidden; background: #0b0d12; font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif; color: #fff; }
+  body > * { position: absolute; }
+  #back { inset: -80px; width: 2080px; height: 1240px; object-fit: cover; filter: blur(38px) brightness(0.38) saturate(1.2); }
+  #stage { left: 0; top: 0; transform-origin: 50% 50%; overflow: hidden; }
+  #stage img { display: block; width: 100%; height: 100%; }
+  #phone { left: 180px; top: 168px; width: 1560px; height: 744px; border-radius: 84px; background: linear-gradient(145deg, #4a4f59, #15171c 22%, #0c0d11 78%, #3a3e47); box-shadow: 0 50px 110px rgba(0,0,0,.65), inset 0 0 0 3px rgba(255,255,255,.14); }
+  #phone .screen { position: absolute; left: 22px; top: 22px; right: 22px; bottom: 22px; border-radius: 64px; overflow: hidden; background: #000; }
+  #phone .screen img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #phone .camera { position: absolute; left: 44px; top: 50%; width: 24px; height: 24px; margin-top: -12px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #27406b, #05070b 60%); box-shadow: 0 0 0 3px #000; }
+  #phone .button { position: absolute; top: -6px; height: 7px; border-radius: 5px 5px 0 0; background: #2d3038; }
+  #flash { inset: 0; background: #fff; }
+  #title { left: 0; right: 0; top: 190px; text-align: center; font-weight: 700; font-size: 132px; line-height: 1; letter-spacing: -3.5px; text-shadow: 0 6px 40px rgba(0,0,0,.7), 0 2px 6px rgba(0,0,0,.45); white-space: nowrap; }
+  #logo { left: 960px; top: 0; --unit: 1.9px; width: calc(511 * var(--unit)); height: calc(107 * var(--unit)); margin-left: calc(-255.5 * var(--unit)); filter: drop-shadow(0 6px 26px rgba(0,0,0,.65)); }
+  #logo svg { display: block; width: 100%; height: 100%; }
+  #logo .dot { position: absolute; left: calc(356.5 * var(--unit)); top: calc(54.05 * var(--unit)); width: calc(54 * var(--unit)); height: calc(54 * var(--unit)); background: url('../../web/images/strawberry.png') 0 0 / 2600% 100% no-repeat; }
+  #play { left: 0; right: 0; top: 545px; text-align: center; font-weight: 600; font-size: 58px; letter-spacing: -1px; }
+  #source { left: 0; right: 0; top: 722px; text-align: center; font-weight: 500; font-size: 42px; line-height: 1.4; letter-spacing: -.5px; }
+  #source b { font-weight: 700; }
+  #home { left: 747px; top: 95px; width: 426px; height: 890px; border-radius: 74px; background: linear-gradient(145deg, #4a4f59, #15171c 22%, #0c0d11 78%, #3a3e47); box-shadow: 0 50px 110px rgba(0,0,0,.65), inset 0 0 0 3px rgba(255,255,255,.14); }
+  #home .screen { position: absolute; inset: 18px; border-radius: 58px; overflow: hidden; background: linear-gradient(165deg, #35507f, #6d4f86 55%, #b0675f); }
+  #home .app { position: absolute; width: 78px; height: 78px; border-radius: 19px; background: rgba(255,255,255,.2); }
+  #home .xmoto { position: absolute; left: 144px; top: 452px; width: 102px; height: 102px; border-radius: 25px; overflow: hidden; box-shadow: 0 10px 28px rgba(0,0,0,.4); }
+  #home .xmoto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #home .name { position: absolute; left: 95px; width: 200px; top: 564px; text-align: center; font-weight: 600; font-size: 24px; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+  #home .finger { position: absolute; left: 162px; top: 470px; width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,.45); border: 3px solid rgba(255,255,255,.9); }
+  #made { left: 0; right: 0; bottom: 92px; text-align: center; font-weight: 500; font-size: 32px; color: rgba(255,255,255,.85); }
+  /* (the bike is in the middle: the titles are above it, on a shade) */
+  #dim { left: 0; right: 0; top: 0; height: 620px; background: linear-gradient(rgba(0,0,0,.8), rgba(0,0,0,.6) 45%, transparent); }
+  #black { inset: 0; background: #000; }
+</style>
+</head>
+<body>
+  <img id="back">
+  <div id="stage"><img></div>
+  <div id="phone">
+    <span class="button" style="left:230px;width:120px"></span><span class="button" style="left:380px;width:120px"></span>
+    <div class="screen"><img></div><span class="camera"></span>
+  </div>
+  <div id="home"><div class="screen"><div class="apps"></div><div class="name">XMoto</div><div class="xmoto"><img class="game"><img class="icon" src="../../web/icons/icon-512.png"></div><div class="finger"></div></div></div>
+  <div id="dim"></div>
+  <div id="title"></div>
+  <div id="logo"><div class="svg"></div><span class="dot"></span></div>
+  <div id="play">Play now, in your browser.</div>
+  <div id="source"><b>Open source</b><br>github.com/michaelhoste/xmoto.io</div>
+  <div id="made">Made with love by a fan of X-Moto.</div>
+  <div id="flash"></div>
+  <div id="black"></div>
+<script>
+  const $ = (selector) => document.querySelector(selector);
+  const clamp = (t) => Math.max(0, Math.min(1, t));
+  const out   = (t) => 1 - Math.pow(1 - clamp(t), 3); // (fast, then slow)
+  const mix   = (a, b, t) => a + (b - a) * t;
+  const TITLE = 1.7; // seconds of a title
+  let shots, frames, titles = [], total = 0;
+
+  window.setup = (list, directory, logo) => {
+    shots  = list;
+    frames = directory;
+    for (const shot of shots) {
+      shot.start = total;
+      total += shot.length;
+      (shot.titles || []).forEach(([at, text]) => titles.push({ at: shot.start + at, text }));
+    }
+    // (the other apps: plain squares)
+    for (let i = 0; i < 24; i++) {
+      if ([13, 14, 17, 18].includes(i)) continue; // (the place of the icon)
+      const app = document.createElement('div');
+      app.className  = 'app';
+      app.style.left = `${22 + (i % 4) * 89}px`;
+      app.style.top  = `${70 + Math.floor(i / 4) * 131}px`;
+      $('#home .apps').appendChild(app);
+    }
+    $('#logo .svg').innerHTML = logo.replace(/#[0-9a-f]{6}\b/gi, '#ffffff');
+  };
+
+  const load = async (img, src) => {
+    if (img.dataset.src === src) return;
+    img.dataset.src = src;
+    img.src = src;
+    await img.decode();
+  };
+  const show = (selector, opacity) => { const { style } = $(selector); style.opacity = opacity; style.visibility = opacity > 0 ? 'visible' : 'hidden'; };
+
+  window.render = async (time) => {
+    const shot  = shots.find((shot) => time < shot.start + shot.length - 1e-6) || shots[shots.length - 1];
+    const t     = time - shot.start;
+    const index = shots.indexOf(shot);
+    const image = (id, second) => `file://${frames}/${id}/${String(Math.max(0, Math.round(second * 60))).padStart(4, '0')}.jpg`;
+    const src   = shot.background ? image(shot.background, Math.min(t * 0.5, 2.9)) : image(shot.id, t);
+    const framed = shot.frame;
+    // (the first shot of a group in the same frame: the frame comes in)
+    const first  = !shots[index - 1] || shots[index - 1].frame != shot.frame;
+    const enter  = first ? out(t / 0.7) : 1;
+
+    show('#back', framed ? 1 : 0);
+    if (framed) await load($('#back'), src);
+
+    // full screen, or a window: from the whole screen to its place
+    const stage = $('#stage'), full = !framed;
+    show('#stage', full || framed == 'window' ? 1 : 0);
+    if (full || framed == 'window') {
+      await load($('#stage img'), src);
+      const k = full ? 0 : enter;
+      const width = mix(1920, 1600, k), height = width * 9 / 16;
+      stage.style.width  = `${width}px`;
+      stage.style.height = `${height}px`;
+      stage.style.left   = `${(1920 - width) / 2}px`;
+      stage.style.top    = `${mix(0, 64, k)}px`;
+      stage.style.borderRadius = `${20 * k}px`;
+      stage.style.boxShadow    = `0 40px 100px rgba(0,0,0,${0.6 * k})`;
+      // (each cut lands: a little closer for an instant)
+      stage.style.transform = full ? `scale(${1 + 0.05 * (1 - out(t / 0.35))})` : '';
+    }
+
+    show('#phone', framed == 'phone' ? 1 : 0);
+    if (framed == 'phone') {
+      await load($('#phone .screen img'), src);
+      const s = first ? mix(1.38, 1, enter) : 1;
+      const turn = Math.sin(time * 0.9) * 2.2;
+      $('#phone').style.transform = `perspective(2600px) rotateX(${mix(0, 4, enter)}deg) rotateY(${mix(0, turn - 3, enter)}deg) scale(${s})`;
+    }
+
+    // the home screen of a phone: the icon arrives, a finger opens it
+    show('#home', framed == 'home' ? 1 : 0);
+    if (framed == 'home') {
+      const lands = clamp((t - 1.6) / 0.3), press = t >= 2.3 && t < 2.5 ? 0.9 : 1, open = out((t - 2.5) / 0.45);
+      const back  = 1 + 2.2 * Math.pow(lands - 1, 3) + 1.2 * Math.pow(lands - 1, 2); // (a little too big, then its size)
+      // the icon grows into the start screen of the game
+      const app = $('#home .xmoto').style;
+      app.left   = `${mix(144, 0, open)}px`;
+      app.top    = `${mix(452, 0, open)}px`;
+      app.width  = `${mix(102, 390, open)}px`;
+      app.height = `${mix(102, 854, open)}px`;
+      app.borderRadius = `${mix(25, 58, open)}px`;
+      app.transform    = `scale(${(lands ? back : 0) * press})`;
+      await load($('#home .game'), image(shot.id, Math.max(0, t - 2.5)));
+      $('#home .icon').style.opacity   = 1 - clamp((t - 2.5) / 0.12);
+      $('#home .name').style.opacity   = lands * (1 - clamp(open * 3));
+      $('#home .finger').style.opacity = t >= 2.15 && t < 2.55 ? 1 : 0;
+      $('#home').style.transform = `perspective(2600px) rotateY(${Math.sin(time * 0.9) * 3}deg) scale(${mix(0.94, 1, enter)})`;
+    }
+
+    // a title: it lands from closer, stays, then goes towards us as it fades
+    const title = titles.find((title) => time >= title.at && time < title.at + TITLE);
+    const since_title = title ? time - title.at : 0;
+    const shown = title ? Math.min(out(since_title / 0.22), clamp((TITLE - since_title) / 0.35)) : 0;
+    if (title) {
+      const leaving = clamp((since_title - TITLE + 0.35) / 0.35);
+      $('#title').textContent     = title.text;
+      $('#title').style.transform = `translateY(-50%) scale(${mix(1.25, 1, out(since_title / 0.3)) + 0.03 * since_title + 0.16 * leaving * leaving})`;
+    }
+    show('#title', shown);
+
+    // the logo, its strawberry turning like in the game (26 frames, 1.3s)
+    const end  = shot.id == 'end';
+    const logo = shot.logo !== undefined ? t - shot.logo : -1;
+    show('#logo', logo >= 0 ? clamp(logo / 0.12) : 0);
+    show('#dim', Math.max(shown, logo >= 0 && !end ? clamp(logo / 0.2) : 0));
+    if (logo >= 0) {
+      const k = out(logo / 0.4);
+      $('#logo').style.top       = end ? '300px' : '100px';
+      $('#logo').style.transform = `scale(${mix(1.5, 1, k) * (end ? 1 + 0.012 * logo : 1)})`;
+      const turn = (time % 1.3) / 1.3;
+      $('#logo .dot').style.backgroundPositionX = `${Math.floor(turn * 26) * 4}%`;
+      $('#logo .dot').style.transform = `translateY(${-6 + 13 * (1 - Math.abs(2 * turn - 1))}%)`;
+    }
+    show('#play', end ? out((t - 0.5) / 0.4) : 0);
+    show('#source', end ? out((t - 0.9) / 0.4) : 0);
+    show('#made', end ? out((t - 1.4) / 0.5) : 0);
+
+    // a flash at the start of each part
+    const part = shot.titles && shot.start > 0 && !framed || end || (shot.logo && t >= shot.logo);
+    const since = shot.logo && t >= shot.logo ? t - shot.logo : t;
+    show('#flash', part ? 0.55 * (1 - clamp(since / 0.22)) : 0);
+    show('#black', Math.max(1 - clamp(time / 0.35), clamp((time - total + 0.5) / 0.45)));
+  };
+</script>
+</body>
+</html>

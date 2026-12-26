@@ -33,7 +33,8 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   `Math.fround` where X-Moto uses `float`, ODE's row order and random
   shuffle). `yarn test:physics` compares them, step by step, with the
   original code compiled in C++ (`test/physics/reference_simulator`). Run it
-  after any change in these 3 files.
+  after any change in these 3 files. That's the only proof: the replays of the
+  players don't have their keys, a real run can't be played again to compare.
 - A physics step allocates as little as possible (100 per second: the garbage
   made Firefox pause on a phone): the rows and contacts of ODE are reused
   (`OdeWorld#row`, `BikePhysics#add_contact`), the collision checks have no
