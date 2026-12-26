@@ -145,7 +145,7 @@ level 943 on a phone, played from the keys of `test/demo_video/run.json`.
 
     node test/demo_video/record.js
 
-The teaser (`teaser.mp4`, a bit more than 1 minute, not in git), made mostly
+The teaser (`xmoto-io-teaser.mp4`, a bit more than 1 minute, not in git), made mostly
 from the world records (needs `records/`; the titles use a font of macOS). Its
 shots, their texts and their order are in `test/teaser/shots.js`.
 

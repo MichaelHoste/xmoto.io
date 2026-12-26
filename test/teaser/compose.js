@@ -20,7 +20,7 @@ const args   = process.argv.slice(2);
 const option = (name, value) => (args.find((arg) => arg.startsWith(`--${name}=`)) || `--${name}=${value}`).slice(name.length + 3);
 const FRAMES = path.resolve(option('frames', path.join(os.tmpdir(), 'xmoto-teaser')));
 const AT     = option('at', '');
-const OUTPUT = path.resolve(args.find((arg) => !arg.startsWith('--')) || 'teaser.mp4');
+const OUTPUT = path.resolve(args.find((arg) => !arg.startsWith('--')) || 'xmoto-io-teaser.mp4');
 const LOGO   = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'images', 'logo.svg'), 'utf8');
 const FPS    = 60;
 
