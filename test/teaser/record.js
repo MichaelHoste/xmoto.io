@@ -427,8 +427,8 @@ const SCENES = {
       const start  = Date.now();
       const context = await browser.newContext(phone
         ? { viewport: upright ? { width: 390, height: 848 } : { width: 800, height: 370 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }
-        // (in a window of the teaser, the interface is bigger, to be read)
-        : shot.frame == 'window' || shot.bigger ? { viewport: { width: 1024, height: 576 }, deviceScaleFactor: 1.875 }
+        // (the interface is bigger where it has to be read)
+        : ['race', 'replay', 'levels'].includes(shot.scene) ? { viewport: { width: 1024, height: 576 }, deviceScaleFactor: 1.875 }
         : { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 });
       const page = await context.newPage();
       page.on('pageerror', (error) => console.log(shot.id, 'page error:', error.message));

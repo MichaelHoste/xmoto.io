@@ -6,7 +6,7 @@
 //   scene:       a scene of record.js, instead of a plain world record
 //   zoom:        closer than the game (hide_record: without the name of the
 //                player under the time)
-//   frame:       'window' or 'phone': the game in it, smaller
+//   frame:       'phone': the game in it, smaller
 //                ('home': the home screen of a phone, 'end': the last image)
 //   titles:      [second of the shot, text], shown once, for 1.7s: it's the
 //                subject until the next one
@@ -36,8 +36,8 @@ module.exports = [
 
   { id: 'race',      length: 9, scene: 'race',   level: 943, from: 8.2, behind: 55, bigger: [0.4, 1.2, 7.2, 7.9],
     titles: [[0, 'Race the world record.'], [2.9, 'Or your best time.']], switches: [[1.9, 'record'], [4.1, 'personal'], [6.3, 'record']] },
-  { id: 'replay',    length: 6, scene: 'replay', level: 943, from: 27.2, frame: 'window', titles: [[0, 'Rewind the world records.']] },
-  { id: 'levels',    length: 5, scene: 'levels', level: 943, frame: 'window', titles: [[0, 'The original 3,300 levels.']] },
+  { id: 'replay',    length: 6, scene: 'replay', level: 943, from: 27.2, titles: [[0, 'Rewind the world records.']] },
+  { id: 'levels',    length: 5, scene: 'levels', level: 943, titles: [[0, 'The original 3,300 levels.']] },
 
   { id: 'phone_ride',   length: 3, scene: 'phone_ride', level: 943,  from: 19.8, frame: 'phone', titles: [[0, 'Play on your phone.']] },
   { id: 'phone_inputs', length: 5, scene: 'phone_ride', level: 7388, frame: 'phone', turns: [1.85, 3.55],
