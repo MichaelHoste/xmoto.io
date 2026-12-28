@@ -170,7 +170,7 @@
         // World records of xmoto.org (records/, see test/replays/download_world_records.js):
         // level file => { player:, time: (hundredths), replay: }
         var records = {}
-        var levels  = []        // [[number, name], ...] by number (data/Levels/levels_list.json)
+        var levels  = []        // [[number, name, crappy], ...] by number (data/Levels/levels_list.json)
         var current = 'l943.lvl' // the file of the level being played (the first visit: Green Hill Zone Act 1)
         var mode    = 'play'    // 'play' (with the ghosts of the record and of the best run) or 'watch' (a replay)
         var picker  = null      // the list of levels (level_picker.js)
@@ -294,8 +294,8 @@
         }
 
         // prev and next buttons: the level before or after in the list of levels,
-        // in its order, only the pack and the favorites if it shows them (not its
-        // filter: LevelPicker#neighbour). The arrow nudges (blue), with a click;
+        // in its order, only those it shows (the pack, the favorites; not the text of
+        // its filter: LevelPicker#neighbour). The arrow nudges (blue), with a click;
         // at the end of the list, it shakes (red) with a "bonk"
         var neighbour = function(delta) {
           if(picker) { var level = picker.neighbour(current, delta); return level && level.file }

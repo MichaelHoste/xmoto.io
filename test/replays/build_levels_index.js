@@ -3,13 +3,16 @@
 //    file. The game uses it to open the level of an official replay (.rpl).
 //  - data/Levels/levels_list.json: [number, name] of each level (file
 //    l<number>.lvl), by number: the list of levels of index.html (filter by
-//    name), with the world records of records/records.json.
-//  - data/Levels/packs.json: { group, name, ordered, levels: [number, ...] } of
-//    each level pack of X-Moto (LevelsManager::makePacks). The standard packs are
-//    in the list of the levels of xmoto.org (the files don't have them all): from
-//    X-Moto's cache by default, or from --list=<file or url>. "Scripted levels"
-//    and "Physics levels" come from the files (Level::isScripted, isPhysics).
-//    ordered: the levels are in the order of the pack (else by number).
+//    name), with the world records of records/records.json. [number, name, 1]:
+//    marked as crappy on xmoto.org.
+//  - data/Levels/packs.json: { name, standard, ordered, levels: [number, ...] }
+//    of each level pack of X-Moto (LevelsManager::makePacks). "Scripted levels"
+//    and "Physics levels" come from the files (Level::isScripted, isPhysics), the
+//    standard packs from xmoto.org (the files don't have them all). ordered: the
+//    levels are in the order of the pack (else by number).
+//
+// The list of the levels of xmoto.org (packs, crappy levels): from X-Moto's cache
+// by default, or from --list=<file or url>.
 //
 //   node test/replays/build_levels_index.js
 //   node test/replays/build_levels_index.js --list=https://xmoto.org/levels.xml
@@ -57,40 +60,44 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.lvl')).sort())
 }
 list.sort((a, b) => a[0] - b[0]);
 
-// The standard packs, by name like X-Moto: their levels are the ones of the
-// list, in the order of the pack if each one has its own position (packnum;
-// X-Moto sorts them as texts: 10 before 2)
-function standard_packs(xml) {
+// The levels of the list of xmoto.org that are here
+function web_levels(xml) {
   const numbers = new Set(list.map((l) => l[0]));
-  const packs   = {};
-  for (const tag of xml.match(/<level\s[^>]*>/g) || []) {
-    const pack   = tag.match(/\spackname="([^"]+)"/);
-    const number = tag.match(/\surl="[^"]*\/l(\d+)\.lvl"/);
-    if (!pack || !number || !numbers.has(Number(number[1]))) continue;
-    const position = tag.match(/\spacknum="(\d+)"/);
-    (packs[decode(pack[1])] ??= []).push({ number: Number(number[1]), position: position && Number(position[1]) });
-  }
+  return (xml.match(/<level\s[^>]*>/g) || []).map((tag) => {
+    const attr = (name) => (tag.match(new RegExp(`\\s${name}="([^"]*)"`)) || [])[1] || '';
+    return { number: Number((attr('url').match(/\/l(\d+)\.lvl$/) || [])[1]), pack: decode(attr('packname')),
+             position: /^\d+$/.test(attr('packnum')) ? Number(attr('packnum')) : null, crappy: attr('crappy') === 'true' };
+  }).filter((level) => numbers.has(level.number));
+}
+
+// The standard packs, by name like X-Moto, in the order of the pack if each level
+// has its own position (packnum; X-Moto sorts them as texts: 10 before 2)
+function standard_packs(web) {
+  const packs = {};
+  for (const level of web) if (level.pack) (packs[level.pack] ??= []).push(level);
   return Object.keys(packs).sort((a, b) => a.toUpperCase() < b.toUpperCase() ? -1 : 1)
                .map((name) => {
                  const levels  = packs[name];
                  const ordered = levels.every((l) => l.position !== null) && new Set(levels.map((l) => l.position)).size === levels.length;
                  levels.sort((a, b) => ordered ? a.position - b.position : a.number - b.number);
-                 return { group: 'Standard', name, ordered, levels: levels.map((l) => l.number) };
+                 return { name, standard: true, ordered, levels: levels.map((l) => l.number) };
                });
 }
 
 async function main() {
   const xml = /^https?:/.test(web_list) ? await (await fetch(web_list)).text() : fs.readFileSync(web_list, 'utf8');
-  const packs = standard_packs(xml);
-  if (!packs.length) throw new Error(`no level pack in ${web_list}`);
-  for (const [name, levels] of [['Scripted levels', scripted], ['Physics levels', physics]]) {
-    packs.push({ group: 'Dynamic', name, ordered: false, levels: levels.sort((a, b) => a - b) });
-  }
+  const web = web_levels(xml);
+  if (!web.length) throw new Error(`no level in ${web_list}`);
+  const crappy = new Set(web.filter((l) => l.crappy).map((l) => l.number));
+  for (const level of list) if (crappy.has(level[0])) level.push(1);
+
+  const packs = [['Scripted levels', scripted], ['Physics levels', physics]].map(([name, levels]) =>
+    ({ name, standard: false, ordered: false, levels: levels.sort((a, b) => a - b) })).concat(standard_packs(web));
 
   fs.writeFileSync(path.join(dir, 'levels.json'), JSON.stringify(index) + '\n');
   fs.writeFileSync(path.join(dir, 'levels_list.json'), '[\n' + list.map((l) => JSON.stringify(l)).join(',\n') + '\n]\n');
   fs.writeFileSync(path.join(dir, 'packs.json'), '[\n' + packs.map((p) => JSON.stringify(p)).join(',\n') + '\n]\n');
-  console.log(`${Object.keys(index).length} levels in data/Levels/levels.json, ${list.length} in data/Levels/levels_list.json, ${packs.length} packs in data/Levels/packs.json`);
+  console.log(`${Object.keys(index).length} levels in data/Levels/levels.json, ${list.length} in data/Levels/levels_list.json (${crappy.size} crappy), ${packs.length} packs in data/Levels/packs.json`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

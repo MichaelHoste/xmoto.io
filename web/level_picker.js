@@ -5,9 +5,9 @@
 // play button before a time watches that run (Shift+Enter: the world record).
 //
 //   var picker = new LevelPicker({
-//     levels:      [[number, name], ...],          // data/Levels/levels_list.json
+//     levels:      [[number, name, crappy], ...],  // data/Levels/levels_list.json (crappy: 1 or nothing)
 //     records:     { 'l1.lvl': { player, time } }, // records/records.json
-//     packs:       [{ group, name, ordered, levels: [number, ...] }, ...], // (optional) data/Levels/packs.json
+//     packs:       [{ name, standard, ordered, levels: [number, ...] }, ...], // (optional) data/Levels/packs.json
 //     bests:       { 'l1.lvl': { time } },         // (optional) the best times of the player (LocalRecords)
 //     format_time: function(hundredths) { ... },
 //     format_diff: function(hundredths) { ... },   // '+5:49'
@@ -23,9 +23,9 @@
 //
 // The favorite levels (LevelFavorites, kept by the browser): a heart on each
 // row, a heart in the filter (only the favorites).
-// The level packs: a pill in the filter opens their menu (only the levels of
-// the pack chosen, its name in the pill, until its × is clicked), in the order
-// of the pack if it has one.
+// The pill of the filter names what the list shows: all the levels, or a level
+// pack chosen in its menu (in the order of the pack if it has one), until its ×
+// is clicked. The switch of the menu: with or without the crappy levels.
 //   picker.set_best('l1.lvl', time)
 //   picker.open()
 (function() {
@@ -130,6 +130,7 @@
   };
   window.LevelFavorites = LevelFavorites;
 
+  var CRAPPY_KEY   = 'xmoto-crappy-levels'; // (localStorage: 'true' when they are shown)
   var ROW_HEIGHT   = 32;  // (style.css: --lp-row-height; measured once shown)
   var FILTER_DELAY = 50; // ms without typing before the list is filtered
 
@@ -175,17 +176,20 @@
     this.options = options;
     this.records = options.records || {};
     this.bests   = options.bests   || {};
-    this.packs   = (options.packs || []).map(function(p) {
-      return Object.assign({ numbers: new Set(p.levels) }, p);
-    });
-    this.pack    = null; // the pack chosen (null: all the levels)
     this.levels  = options.levels.map(function(l, i) {
       var name = l[1] || '';
-      return { index: i, number: l[0], file: 'l' + l[0] + '.lvl', name: name, folded: fold(name), number_text: String(l[0]),
+      return { index: i, number: l[0], file: 'l' + l[0] + '.lvl', name: name, crappy: !!l[2], folded: fold(name), number_text: String(l[0]),
                name_html: name ? escape_html(name) : NO_NAME, number_html: String(l[0]), shown: true };
     });
     this.by_file  = {};
     this.levels.forEach(function(level) { this.by_file[level.file] = level; }, this);
+    this.packs = [{ name: 'All levels', standard: false, levels: this.levels }].concat((options.packs || []).map(function(p) {
+      return Object.assign({}, p, { levels: p.levels.map(function(number) { return this.by_file['l' + number + '.lvl']; }, this).filter(Boolean) });
+    }, this));
+    this.packs.forEach(function(pack) { pack.set = new Set(pack.levels); });
+    this.pack = this.packs[0]; // the pack chosen
+    this.show_crappy = false;  // (hidden at first, like X-Moto)
+    try { this.show_crappy = localStorage.getItem(CRAPPY_KEY) === 'true'; } catch (e) {}
     this.sort_key = 'number';
     this.sort_dir = 1;
     this.query    = null;
@@ -215,11 +219,11 @@
       '<div class="lp-dialog" role="dialog" aria-modal="true" aria-label="Levels">' +
         '<div class="lp-header">' +
           '<label class="lp-search">' + ICONS.search +
-            '<span class="lp-pack"' + (this.packs.length ? '' : ' hidden') + '>' +
-              '<button class="lp-pack-button" type="button" title="Only the levels of a pack" aria-haspopup="listbox" aria-expanded="false">' +
-                '<span class="lp-pack-name">Packs</span>' + ICONS.sort +
+            '<span class="lp-pack">' +
+              '<button class="lp-pack-button" type="button" title="Choose a level pack" aria-haspopup="menu" aria-expanded="false">' +
+                '<span class="lp-pack-name"></span>' + ICONS.sort +
               '</button>' +
-              '<button class="lp-pack-clear" type="button" title="All the levels" aria-label="All the levels" hidden>' + ICONS.close + '</button>' +
+              '<button class="lp-pack-clear" type="button" title="All the levels" aria-label="All the levels">' + ICONS.close + '</button>' +
             '</span>' +
             '<input class="lp-filter" type="text" placeholder="Filter by name or number" autocomplete="off" spellcheck="false"' +
                   ' role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="lp-list" aria-label="Filter the levels">' +
@@ -229,7 +233,7 @@
           '<span class="lp-count" aria-live="polite"></span>' +
           '<button class="lp-close" type="button" title="Close (Esc)" aria-label="Close">' + ICONS.close + '</button>' +
         '</div>' +
-        '<div class="lp-pack-menu" role="listbox" aria-label="Level packs" hidden><div class="lp-pack-columns">' + this.packs_html() + '</div></div>' +
+        '<div class="lp-pack-menu" role="menu" aria-label="Level packs" hidden><div class="lp-pack-columns">' + this.packs_html() + '</div></div>' +
         '<div class="lp-columns">' +
           '<button class="lp-col lp-col-number" type="button" data-sort="number" title="Sort by number">#<span class="lp-sort">' + ICONS.sort + '</span></button>' +
           '<button class="lp-col lp-col-name" type="button" data-sort="name" title="Sort by name">Level<span class="lp-sort">' + ICONS.sort + '</span></button>' +
@@ -349,24 +353,35 @@
     this.sort(null);
   };
 
-  // The packs of the menu, under the name of their group
+  // The packs of the menu, in 3 columns (from top to bottom), a line above the
+  // standard ones (each part has its own rows), then the switch of the crappy levels
   LevelPicker.prototype.packs_html = function() {
-    return this.packs.map(function(pack, i, packs) {
-      var title = i === 0 || packs[i - 1].group !== pack.group ? '<div class="lp-pack-group">' + escape_html(pack.group) + '</div>' : '';
-      return title +
-        '<button class="lp-pack-option" type="button" tabindex="-1" role="option" aria-selected="false" data-index="' + i + '">' +
-          '<span class="lp-pack-name">' + escape_html(pack.name) + '</span><span class="lp-pack-count">' + pack.numbers.size + '</span>' +
-        '</button>';
-    }).join('');
+    var packs = this.packs, row = 1, html = '';
+    var line  = function() { return '<div class="lp-pack-line" style="grid-row: ' + row++ + '"></div>'; };
+    for (var start = 0, end; start < packs.length; start = end) {
+      for (end = start; end < packs.length && packs[end].standard === packs[start].standard;) end++;
+      if (start > 0) html += line();
+      var rows = Math.ceil((end - start) / 3);
+      for (var i = start; i < end; i++) {
+        var place = (row + (i - start) % rows) + ' / ' + (1 + Math.floor((i - start) / rows));
+        html += '<button class="lp-pack-option" type="button" tabindex="-1" role="menuitemradio" data-index="' + i + '" style="grid-area: ' + place + '">' +
+                  '<span class="lp-pack-name">' + escape_html(packs[i].name) + '</span><span class="lp-pack-count"></span>' +
+                '</button>';
+      }
+      row += rows;
+    }
+    return html + line() +
+      '<button class="lp-pack-option lp-crappy" type="button" tabindex="-1" role="menuitemcheckbox" title="The levels marked as crappy on xmoto.org" style="grid-row: ' + row + '">' +
+        '<span class="lp-pack-name">Show the crappy levels</span><span class="rp-switch"></span>' +
+      '</button>';
   };
 
   LevelPicker.prototype.build_packs = function() {
     var self = this;
-    this.pack_pill    = this.el.querySelector('.lp-pack');
-    this.pack_button  = this.el.querySelector('.lp-pack-button');
-    this.pack_clear   = this.el.querySelector('.lp-pack-clear');
-    this.pack_menu    = this.el.querySelector('.lp-pack-menu');
-    this.pack_options = Array.prototype.slice.call(this.el.querySelectorAll('.lp-pack-option'));
+    this.pack_pill   = this.el.querySelector('.lp-pack');
+    this.pack_button = this.el.querySelector('.lp-pack-button');
+    this.pack_menu   = this.el.querySelector('.lp-pack-menu');
+    this.pack_items  = Array.prototype.slice.call(this.el.querySelectorAll('.lp-pack-option')); // (the packs, then the switch)
 
     this.pack_button.addEventListener('click', function(event) {
       event.preventDefault(); // (in the label: not a click on the input)
@@ -374,18 +389,39 @@
       self.show_packs(self.pack_menu.hidden);
       if (self.pack_menu.hidden) self.focus_filter();
     });
-    this.pack_clear.addEventListener('click', function(event) {
+    this.el.querySelector('.lp-pack-clear').addEventListener('click', function(event) {
       event.preventDefault();
-      self.choose_pack(null);
+      self.choose_pack(self.packs[0]);
     });
     this.pack_menu.addEventListener('click', function(event) {
-      var option = event.target.closest('.lp-pack-option');
-      if (option) self.choose_pack(self.packs[option.getAttribute('data-index')]);
+      var item = event.target.closest('.lp-pack-option');
+      if (!item) return;
+      if (item.classList.contains('lp-crappy')) self.toggle_crappy();
+      else self.choose_pack(self.packs[item.getAttribute('data-index')]);
     });
     // (a click beside the menu closes it)
     this.el.addEventListener('mousedown', function(event) {
       if (!event.target.closest('.lp-pack, .lp-pack-menu')) self.show_packs(false);
     });
+    this.update_packs();
+  };
+
+  // The pill and the menu: the pack chosen, the levels of each one, the switch
+  LevelPicker.prototype.update_packs = function() {
+    this.pack_pill.classList.toggle('lp-chosen', this.pack !== this.packs[0]);
+    this.pack_button.firstChild.textContent = this.pack.name;
+    this.packs.forEach(function(pack, i) {
+      this.pack_items[i].setAttribute('aria-checked', String(pack === this.pack));
+      this.pack_items[i].lastChild.textContent = this.count_levels(pack);
+    }, this);
+    var crappy = this.pack_items[this.packs.length];
+    crappy.setAttribute('aria-checked', String(this.show_crappy));
+    crappy.classList.toggle('rp-off', !this.show_crappy);
+  };
+
+  // The levels of a pack, without the crappy ones if they are hidden
+  LevelPicker.prototype.count_levels = function(pack) {
+    return this.show_crappy ? pack.levels.length : pack.levels.filter(function(level) { return !level.crappy; }).length;
   };
 
   // The menu of the packs, opened under the filter (on its left side) or closed
@@ -397,35 +433,43 @@
     var search = this.el.querySelector('.lp-search');
     this.pack_menu.style.top  = search.offsetTop + search.offsetHeight + 6 + 'px';
     this.pack_menu.style.left = search.offsetLeft + 'px';
-    this.pack_options[Math.max(0, this.packs.indexOf(this.pack))].focus();
+    this.pack_items[this.packs.indexOf(this.pack)].focus();
   };
 
-  // Only the levels of a pack (null: all the levels), in its order if it has
-  // one (until a column is sorted)
+  // Only the levels of a pack, in its order if it has one (until a column is
+  // sorted). The first pack: all the levels
   LevelPicker.prototype.choose_pack = function(pack) {
     this.pack = pack;
     InterfaceSounds.play('tick');
-    this.pack_pill.classList.toggle('lp-chosen', !!pack);
-    this.pack_button.firstChild.textContent = pack ? pack.name : 'Packs';
-    this.pack_clear.hidden = !pack;
-    this.pack_options.forEach(function(option, i) { option.setAttribute('aria-selected', String(this.packs[i] === pack)); }, this);
     this.show_packs(false);
-    if (pack && pack.ordered) { this.sort_key = 'pack'; this.sort_dir = 1; }
+    if (pack.ordered) { this.sort_key = 'pack'; this.sort_dir = 1; }
     else if (this.sort_key === 'pack') this.sort_key = 'number';
     this.sort(null);
+    this.update_packs();
     this.query = null; // (filtered again)
     this.filter();
     this.focus_filter();
   };
 
-  // The keys while the menu of the packs is open (Enter: the click of the pack)
+  // The crappy levels shown or hidden, kept by the browser (the menu stays open:
+  // the numbers of its packs change)
+  LevelPicker.prototype.toggle_crappy = function() {
+    this.show_crappy = !this.show_crappy;
+    try { localStorage.setItem(CRAPPY_KEY, String(this.show_crappy)); } catch (e) {}
+    InterfaceSounds.play(this.show_crappy ? 'switch_on' : 'switch_off');
+    this.update_packs();
+    this.query = null; // (filtered again)
+    this.filter();
+  };
+
+  // The keys while the menu of the packs is open (Enter: the click of the item)
   LevelPicker.prototype.packs_keydown = function(event) {
-    var i = this.pack_options.indexOf(document.activeElement), last = this.pack_options.length - 1;
+    var i = this.pack_items.indexOf(document.activeElement), last = this.pack_items.length - 1;
     switch (event.key) {
       case 'Escape':
       case 'Tab':       this.show_packs(false); this.focus_filter(); break;
-      case 'ArrowDown': this.pack_options[i >= last ? 0 : i + 1].focus(); break;
-      case 'ArrowUp':   this.pack_options[i <= 0 ? last : i - 1].focus(); break;
+      case 'ArrowDown': this.pack_items[i >= last ? 0 : i + 1].focus(); break;
+      case 'ArrowUp':   this.pack_items[i <= 0 ? last : i - 1].focus(); break;
       default: return;
     }
     event.preventDefault();
@@ -436,12 +480,14 @@
     if (level.row) return level.row;
     var record = this.records[level.file], template = document.createElement('template');
     template.innerHTML =
-      '<div class="lp-row" id="lp-row-' + level.number + '" role="option" aria-selected="false" data-index="' + level.index + '">' +
+      '<div class="lp-row' + (level.crappy ? ' lp-crappy-level' : '') + '" id="lp-row-' + level.number + '" role="option" aria-selected="false" data-index="' + level.index + '">' +
         '<span class="lp-first">' +
           '<button class="lp-heart" type="button" tabindex="-1" title="Add to your favorite levels" aria-label="Favorite" aria-pressed="false">' + ICONS.heart + '</button>' +
           '<span class="lp-number">' + level.number_html + '</span>' +
         '</span>' +
-        '<span class="lp-name"><span class="lp-name-text">' + level.name_html + '</span></span>' +
+        '<span class="lp-name"><span class="lp-name-text">' + level.name_html + '</span>' +
+          (level.crappy ? '<span class="lp-tag" title="Marked as crappy on xmoto.org">crappy</span>' : '') +
+        '</span>' +
         '<span class="lp-best"></span>' +
         '<span class="lp-record">' +
           (record
@@ -560,9 +606,10 @@
     if (this.options.closed) this.options.closed();
   };
 
-  // A level of the pack chosen, and a favorite if only them are shown
+  // A level of the pack chosen, and a favorite if only them are shown (even a
+  // crappy one), else not a crappy one if they are hidden
   LevelPicker.prototype.in_list = function(level) {
-    return (!this.pack || this.pack.numbers.has(level.number)) && (!this.favorites_only || LevelFavorites.has(level.file));
+    return this.pack.set.has(level) && (this.favorites_only ? LevelFavorites.has(level.file) : this.show_crappy || !level.crappy);
   };
 
   // Shows the levels that match all the words of the filter (in the name, or
@@ -601,8 +648,8 @@
       if (level.row && level.number_html !== level.row_html[1]) level.number_el.innerHTML = level.row_html[1] = level.number_html;
     });
 
-    var filtered = terms.length || this.favorites_only || this.pack;
-    var total    = this.pack ? this.pack.numbers.size : this.levels.length;
+    var filtered = terms.length || this.favorites_only || this.pack !== this.packs[0];
+    var total    = this.count_levels(this.pack);
     this.count.textContent = this.favorites_only ? count + (count === 1 ? ' favorite' : ' favorites')
                            : terms.length ? count + ' of ' + total + ' levels' : total + ' levels';
     this.empty.textContent = this.favorites_only && !LevelFavorites.count() ? 'No favorite level yet'
@@ -642,7 +689,7 @@
       else { this.sort_key = key; this.sort_dir = 1; }
     }
     var dir = this.sort_dir, records = this.records, bests = this.bests, by = this.sort_key;
-    var positions = new Map(by === 'pack' ? this.pack.levels.map(function(number, i) { return [number, i + 1]; }) : []);
+    var positions = new Map(by === 'pack' ? this.pack.levels.map(function(level, i) { return [level, i + 1]; }) : []);
     this.order = this.levels.slice().sort(function(a, b) {
       var c;
       if (by === 'name') {
@@ -654,7 +701,7 @@
         if (!ra !== !rb) return ra ? -1 : 1; // (no time: at the end)
         c = ra ? ra.time - rb.time : 0;
       } else { // (the levels out of the pack: before it, the next one is its first)
-        c = (positions.get(a.number) || 0) - (positions.get(b.number) || 0);
+        c = (positions.get(a) || 0) - (positions.get(b) || 0);
       }
       return (c || a.number - b.number) * (by === 'number' || c ? dir : 1);
     });
@@ -711,9 +758,9 @@
   };
 
   // The level before or after a level (delta: -1 or 1) in the order of the
-  // list (even closed), only the pack and the favorites if it shows them (not
-  // the text of its filter). null: none (the end of the list). An empty list:
-  // all the levels
+  // list (even closed): only those of the pack, the favorites, without the crappy
+  // ones, as the list shows them (not the text of its filter). null: none (the end
+  // of the list). An empty list: all the levels
   LevelPicker.prototype.neighbour = function(file, delta) {
     var order = this.order, all = !order.some(this.in_list, this);
     var i = order.indexOf(this.by_file[file]);
@@ -726,12 +773,13 @@
   // title): 'your favorite levels, sorted by name'
   LevelPicker.prototype.describe = function() {
     if (!this.el) return null;
-    var filtered = (this.favorites_only || this.pack) && this.order.some(this.in_list, this);
+    var chosen   = this.pack !== this.packs[0];
+    var filtered = (this.favorites_only || chosen) && this.order.some(this.in_list, this);
     var sorts = { name: 'name', best: 'your best time', time: 'world record' };
     var sorted = !/^(number|pack)$/.test(this.sort_key) || this.sort_dir < 0
       ? 'sorted by ' + (sorts[this.sort_key] || 'number') + (this.sort_dir < 0 ? ', the other way' : '') : null;
     if (filtered) {
-      var pack = this.pack && 'the pack "' + this.pack.name + '"';
+      var pack = chosen && 'the pack "' + this.pack.name + '"';
       var list = !this.favorites_only ? pack : 'your favorite levels' + (pack ? ' of ' + pack : '');
       return list + (sorted ? ', ' + sorted : '');
     }

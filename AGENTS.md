@@ -147,6 +147,7 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   ones from the list of levels of xmoto.org (X-Moto's cache, or `--list=`: the
   level files don't have them all), "Scripted levels" and "Physics levels" from
   the files. `ordered`: the 7 packs whose levels have a position (`packnum`).
+  In `levels_list.json`, `[number, name, 1]`: marked as crappy on xmoto.org.
 - `yarn test:replays` plays the level normally while the bike follows a replay
   (`options.check_replay`, `ReplayBikePhysics` with `check: true`) and compares
   the events and the finish time. The replays are only that precise: 99.9% of
@@ -170,9 +171,12 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   `?level=`, the page opens the last level played (localStorage
   `xmoto-last-level`), else 943 (Green Hill Zone Act 1). The
   arrows on the sides go to the level before/after in the order of the list
-  (only the favorites, or the pack, if it shows them: `LevelPicker#neighbour`).
-  The pill "Packs" of its filter: only the levels of a pack, in its order if it
-  has one. The levels X-Moto hides by default ("crappy") are shown.
+  (only those it shows: the pack, the favorites: `LevelPicker#neighbour`).
+  The pill of its filter names what it shows: "All levels", or the level pack
+  chosen in its menu, in its order if it has one. The crappy levels are hidden, like
+  X-Moto does, except in the favorites; the switch of the menu shows them
+  (localStorage `xmoto-crappy-levels`). In the list, their name is
+  darker, with a grey tag on hover or selected (always on a phone).
 - The bar under the game (`src/replay_player.coffee`, hidden after 3s without
   moving the mouse on the container). Played: restart, sound, fullscreen, and
   "Race" with the chips "Your best" and "WR" (`Ghosts#toggle`; localStorage
