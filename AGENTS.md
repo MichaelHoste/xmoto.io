@@ -232,7 +232,12 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
 - The page (windowed, not on a phone): the logo `web/images/logo.svg` with X-Moto's
   strawberry turning in its dot (`web/images/strawberry.png`); on its line,
   at the right edge of the game, the links "Changelog" and "GitHub"
-  (`.page-links`).
+  (`.page-links`). At the bottom, the logos of Android and iOS (`.app-links`):
+  how to install the game on a phone (`web/install_help.js`), a dialog with a
+  video of a phone next to its steps, the one shown is lit. The videos are
+  filmed by `test/install_videos/record.js` in a phone drawn by `phone.html`
+  (only what is tapped is written, the rest is grey); the times of the steps
+  follow its `TAPS`.
 
 ## Changelog
 

@@ -23,6 +23,66 @@ body::after {
   flex: 2;
 }
 
+/* How to install the game on a phone (install_help.js): the logos at the bottom
+   of the page, under its free height */
+body::after {
+  order: 1;
+}
+
+.app-links {
+  order: 2;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* (like the badges of the app stores) */
+.app-links button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 31px;
+  padding: 0 12px 0 9px;
+  border: none;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  color: #333333;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.app-links button:hover {
+  background: #F6F7F9;
+}
+
+.app-links small {
+  display: block;
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 9px;
+  opacity: 0.75;
+}
+
+.app-links svg {
+  height: 17px;
+}
+
+.app-links [data-system=android] svg {
+  height: 15px;
+  color: #2FB870;
+}
+
+html:is(.mobile, .wide) .app-links {
+  display: none;
+}
+
 /* Deployed commit, added by deploy.sh at the end of the page: shown when
    the mouse is on it */
 #deploy-info {
@@ -263,8 +323,8 @@ body::after {
   }
 }
 
-/* (the keys, centered under the game: quiet, flat keys with a thin edge,
-   grey words) */
+/* (the keys, centered under the game, or over it when it fills the window:
+   html.wide #hint. The same light glass) */
 #hint {
   display: flex;
   align-items: center;
@@ -277,7 +337,7 @@ body::after {
 #hint .hint-item {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
 }
 
 #hint .hint-item .key-cap {
@@ -285,14 +345,15 @@ body::after {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-width: 22px;
-  height: 22px;
+  min-width: 26px;
+  height: 26px;
   padding: 0 5px;
-  border: 1px solid #dadada;
+  border: 1px solid rgba(255, 255, 255, 0.45);
   border-radius: 5px;
-  background: #ffffff;
-  box-shadow: 0 1px 0 #d0d0d0; /* (the edge of the key) */
-  color: #8a8a8a;
+  background: rgba(255, 255, 255, 0.5);
+  background-clip: padding-box; /* (not under the border) */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  color: rgba(0, 0, 0, 0.75);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -305,13 +366,14 @@ body::after {
 }
 
 #hint .hint-item .key-cap-wide {
-  min-width: 64px; /* (a space bar) */
+  min-width: 76px; /* (a space bar) */
 }
 
 #hint .hint-item .hint-label {
-  margin-left: 5px;
-  color: #999999;
-  font-size: 13px;
+  margin-left: 6px;
+  color: #777777;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 div#debug {
@@ -1794,7 +1856,7 @@ html:not(.mobile) :is(.rp-button, .rp-ghost-action, .lp-close):active,
   filter: brightness(1.25);
 }
 
-html:not(.mobile) :is(.fp-button, .page-links a):active, .fp-button.tc-pressed {
+html:not(.mobile) :is(.fp-button, .page-links a, .app-links button):active, .fp-button.tc-pressed {
   scale: 0.96;
 }
 
@@ -1810,7 +1872,7 @@ html:not(.mobile) :is(#prev-level, #next-level):active {
   color: #555555;
 }
 
-html:not(.mobile) :is(.rp-button, .rp-ghost-action, .rp-ghost-toggle, .lp-close, .level-picker-button, .fp-button, .page-links a) {
+html:not(.mobile) :is(.rp-button, .rp-ghost-action, .rp-ghost-toggle, .lp-close, .level-picker-button, .fp-button, .page-links a, .app-links button) {
   transition: scale 0.1s, filter 0.1s, background 0.15s, box-shadow 0.15s, color 0.15s, opacity 0.3s;
 }
 
@@ -1885,6 +1947,132 @@ html.mobile .fps-meter {
   top: 76px; /* (under the time panel, beside the menu of the settings) */
   left: 8px;
   transform: none;
+}
+
+/* HOW TO INSTALL THE GAME ON A PHONE (install_help.js): the screen of a phone
+   filmed, next to its steps; the one shown is lit */
+.ih-dialog {
+  --screen: min(600px, 100vh - 110px); /* (its height) */
+  box-sizing: border-box;
+  width: 760px;
+  max-width: calc(100vw - 32px);
+  padding: 0;
+  border: none;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #DCE1E7; /* (light, but not white: the phone stands out) */
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  color: #1D2127;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.ih-dialog[open] {
+  animation: fp-in 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.ih-dialog::backdrop {
+  background: rgba(10, 12, 16, 0.4);
+}
+
+.ih-content {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 32px 36px;
+}
+
+.ih-content video {
+  flex: none;
+  box-sizing: content-box;
+  height: var(--screen);
+  aspect-ratio: 390 / 844;
+  border: 7px solid #08090b; /* (the edge of the phone) */
+  border-radius: 40px;
+  background: #08090b;
+  box-shadow: 0 0 0 1.5px #5B626C, 0 14px 32px rgba(20, 30, 45, 0.35);
+}
+
+.ih-content h2 {
+  margin: 0 0 20px 14px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.ih-content ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.ih-step {
+  counter-increment: step;
+  display: flex;
+  gap: 13px;
+  width: 100%;
+  padding: 11px 14px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: #59616C;
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ih-step::before {
+  content: counter(step);
+  flex: none;
+  width: 22px;
+  border-radius: 50%;
+  background: rgba(20, 30, 45, 0.1);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ih-step:hover, .ih-step.ih-current {
+  color: #14181D;
+}
+
+.ih-step.ih-current {
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.ih-step.ih-current::before {
+  background: #1F7FC8;
+  color: #ffffff;
+}
+
+.ih-step b {
+  font-weight: 600;
+}
+
+.ih-step svg {
+  width: 17px;
+  height: 17px;
+  margin: 0 1px;
+  vertical-align: -3px;
+}
+
+.ih-dialog .lp-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  color: #59616C;
+}
+
+.ih-dialog .lp-close:hover {
+  background: rgba(20, 30, 45, 0.1);
+  color: #14181D;
+}
+
+:is(.ih-step, .ih-dialog .lp-close, .app-links button):focus-visible {
+  outline: 2px solid #1F7FC8;
+  outline-offset: -2px;
 }
 
 /* THE END OF A LEVEL (src/finish_panel.coffee): a card over the game, a
@@ -2277,8 +2465,8 @@ html.wide .page-links a:hover {
   background: rgba(0, 0, 0, 0.55);
 }
 
-/* (the keys: light glass, the game behind them. A reminder of the keyboard, not
-   buttons like the dark ones of the bar below) */
+/* (the keys, over the game: a reminder of the keyboard, not buttons like the ones
+   of the bar below) */
 html.wide #hint {
   position: fixed;
   left: 0;
@@ -2290,29 +2478,8 @@ html.wide #hint {
   pointer-events: none;
 }
 
-html.wide #hint .hint-item {
-  gap: 4px;
-}
-
-html.wide #hint .hint-item .key-cap {
-  min-width: 26px;
-  height: 26px;
-  border-color: rgba(255, 255, 255, 0.45);
-  background: rgba(255, 255, 255, 0.5);
-  background-clip: padding-box; /* (not under the border) */
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-  color: rgba(0, 0, 0, 0.75);
-}
-
-html.wide #hint .hint-item .key-cap-wide {
-  min-width: 76px;
-}
-
 html.wide #hint .hint-item .hint-label {
-  margin-left: 6px;
   color: rgba(255, 255, 255, 0.92);
-  font-size: 14px;
-  font-weight: 500;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
 }
 

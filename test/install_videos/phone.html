@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<!--
+  The screen of a phone where XMoto.io is installed (record.js films it): the real
+  start screen of the game, the menus of Safari (iOS 27, "Compact" tabs) and of
+  Chrome (Android, 150 and later) drawn after the help pages of Apple and Google:
+    https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios
+    https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid
+  What isn't tapped is a grey bar: only the way to follow is written.
+
+  seek(time) draws an instant, in seconds. In a browser, it plays:
+    http://localhost:3001/test/install_videos/phone.html?system=ios (or android)
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=block">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 390px; height: 844px; overflow: hidden; background: #000; -webkit-font-smoothing: antialiased; }
+  body.ios     { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; }
+  body.android { font-family: Roboto, "Helvetica Neue", sans-serif; }
+  body:not(.ios) .only-ios, body:not(.android) .only-android { display: none !important; }
+  svg  { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #phone, .layer { position: absolute; inset: 0; overflow: hidden; }
+  .bar { height: 9px; border-radius: 5px; background: #d9dce1; }
+
+  /* The status bar */
+  #status { position: absolute; z-index: 9; top: 0; left: 0; right: 0; color: #fff; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .ios     #status { height: 54px; padding: 6px 30px 0 44px; font-size: 17px; }
+  .android #status { height: 34px; padding: 0 18px; font-size: 14px; font-weight: 500; }
+  #status svg { width: 26px; height: 14px; }
+  #island { position: absolute; z-index: 10; top: 11px; left: 133px; width: 124px; height: 36px; border-radius: 18px; background: #000; }
+
+  /* The browser and the game */
+  .game { position: absolute; left: 0; width: 390px; }
+  .ios .game { top: 54px; height: 790px; }
+  .android #browser .game { top: 90px; height: 754px; }
+  .android #app .game { top: 0; height: 844px; }
+  #browser { background: #101e2c; }
+  #app { background: #000; transform-origin: 0 0; }
+  #splash { position: absolute; left: 135px; top: 362px; width: 120px; height: 120px; border-radius: 50%; }
+
+  #safari { position: absolute; left: 22px; right: 22px; bottom: 26px; display: flex; gap: 8px; color: #fff; }
+  #safari > div { height: 48px; border-radius: 24px; background: rgba(52, 54, 60, 0.86); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.35), 0 6px 20px rgba(0, 0, 0, 0.3); display: flex; align-items: center; justify-content: center; }
+  #safari .round { width: 48px; }
+  #safari .address { flex: 1; justify-content: space-between; padding: 0 15px; font-size: 17px; }
+  #safari svg { width: 22px; height: 22px; }
+
+  #chrome { position: absolute; top: 0; left: 0; right: 0; height: 90px; padding: 34px 4px 0 14px; background: #1f2023; color: #e3e3e3; display: flex; align-items: center; gap: 12px; }
+  #chrome .address { flex: 1; height: 42px; padding: 0 16px; border-radius: 21px; background: #35363a; display: flex; align-items: center; gap: 10px; font-size: 16px; }
+  #chrome svg { width: 22px; height: 22px; }
+  #more { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+
+  /* The menus and the sheets */
+  .menu, .sheet, #dialog { box-shadow: 0 8px 34px rgba(0, 0, 0, 0.35); }
+  .menu { position: absolute; background: #fff; color: #1b1c1f; overflow: hidden; }
+  .ios     .menu { left: 78px; bottom: 26px; width: 250px; padding: 10px 0; border-radius: 30px; transform-origin: 20px 100%; }
+  .android .menu { right: 8px; top: 40px; width: 268px; padding: 8px 0; border-radius: 16px; transform-origin: 100% 0; }
+  .row { position: relative; display: flex; align-items: center; gap: 16px; height: 48px; padding: 0 20px; font-size: 17px; white-space: nowrap; }
+  .android .row { font-size: 16px; }
+  .row svg { flex: none; width: 23px; height: 23px; }
+  .row .dot { flex: none; width: 21px; height: 21px; margin: 0 1px; border-radius: 7px; background: #e4e6ea; }
+  .row::before { content: ''; position: absolute; inset: 2px 8px; border-radius: 14px; background: rgba(38, 150, 230, var(--lit, 0)); z-index: 0; }
+  .row > * { position: relative; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #f4f5f7; color: #1b1c1f; border-radius: 34px 34px 0 0; }
+  .android .sheet { background: #fff; border-radius: 28px 28px 0 0; }
+
+  .site { display: flex; align-items: center; gap: 14px; }
+  .site img { width: 54px; height: 54px; border-radius: 13px; }
+  .android .site img { border-radius: 50%; }
+  .site b { display: block; font-size: 18px; font-weight: 600; }
+  .android .site b { font-weight: 500; }
+  .site span { color: #7a7d84; font-size: 14px; }
+
+  #share { height: 760px; padding: 22px 0 0; }
+  #share .site { padding: 0 22px 18px; }
+  #share .people { display: flex; gap: 18px; padding: 16px 22px; border-top: 1px solid #e3e5e9; }
+  #share .people i { flex: none; width: 60px; height: 60px; border-radius: 50%; background: #dfe2e7; }
+  #share .people.apps i { border-radius: 15px; }
+  #share .round-actions { display: flex; justify-content: space-between; padding: 18px 22px; border-top: 1px solid #e3e5e9; }
+  #share .round-actions div { width: 76px; text-align: center; font-size: 12px; }
+  #share .round-actions i { display: flex; align-items: center; justify-content: center; width: 58px; height: 58px; margin: 0 auto 8px; border-radius: 50%; background: #e3e6ea; }
+  #share .round-actions .bar { width: 46px; margin: 3px auto 0; }
+  #share svg { width: 24px; height: 24px; }
+  #share .list { margin: 0 16px; padding: 6px 0; border-radius: 26px; background: #fff; }
+
+  #add { height: 760px; padding: 18px 16px; }
+  #add header { display: flex; align-items: center; justify-content: space-between; height: 44px; font-size: 17px; font-weight: 600; }
+  #add header > :first-child { width: 44px; height: 44px; padding: 11px; border-radius: 50%; background: #fff; }
+  #add header svg { width: 22px; height: 22px; }
+  #add-button { padding: 0 18px; line-height: 44px; border-radius: 22px; background: #0a84ff; color: #fff; }
+  #add .card { margin-top: 20px; padding: 16px; border-radius: 26px; background: #fff; }
+  #add .switch-row { display: flex; align-items: center; justify-content: space-between; font-size: 17px; }
+  #add .switch { width: 62px; height: 28px; padding: 2px; border-radius: 14px; background: #34c759; }
+  #add .switch::after { content: ''; display: block; width: 38px; height: 24px; margin-left: 20px; border-radius: 12px; background: #fff; }
+
+  #choice { height: 330px; padding: 34px 24px 0; }
+  #choice::before { content: ''; position: absolute; top: 12px; left: 179px; width: 32px; height: 4px; border-radius: 2px; background: #c4c7cc; }
+  #choice .option { position: relative; display: flex; align-items: center; gap: 18px; margin-top: 14px; padding: 18px; border-radius: 20px; background: #f1f3f6; font-size: 17px; font-weight: 500; }
+  #choice .site + .option { margin-top: 24px; }
+  #choice .option svg { width: 24px; height: 24px; }
+  #choice .option .bar { width: 190px; margin-top: 9px; height: 7px; }
+  #choice .option::before { content: ''; position: absolute; inset: 0; border-radius: 20px; background: rgba(38, 150, 230, var(--lit, 0)); }
+
+  #dialog { position: absolute; left: 32px; right: 32px; top: 310px; padding: 24px; border-radius: 28px; background: #fff; color: #1b1c1f; }
+  #dialog h2 { font-size: 23px; font-weight: 400; margin-bottom: 20px; }
+  #dialog footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; font-size: 15px; font-weight: 500; color: #0b57d0; }
+  #dialog footer span { padding: 11px 18px; border-radius: 20px; }
+  #dialog footer span:last-child { background: #0b57d0; color: #fff; }
+
+  /* The home screen */
+  #home { background: linear-gradient(165deg, #1b3a5e, #3f79a8 45%, #8fbecb 75%, #d7c9a0); }
+  .grid { position: absolute; top: 88px; left: 26px; right: 26px; display: grid; grid-template-columns: repeat(4, 62px); justify-content: space-between; row-gap: 22px; }
+  .icon { height: 82px; text-align: center; color: #fff; font-size: 12.5px; font-weight: 500; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+  .icon i, .icon img { display: block; width: 62px; height: 62px; margin-bottom: 6px; border-radius: 15px; background: rgba(255, 255, 255, 0.24); }
+  .android .icon :is(i, img) { border-radius: 50%; }
+  .icon .bar { width: 38px; height: 6px; margin: 0 auto; background: rgba(255, 255, 255, 0.3); }
+  .dock { position: absolute; left: 13px; right: 13px; bottom: 13px; height: 92px; padding: 15px 13px; border-radius: 34px; background: rgba(255, 255, 255, 0.2); display: flex; justify-content: space-between; }
+  .android .dock { background: none; bottom: 84px; }
+  .search { position: absolute; left: 26px; right: 26px; bottom: 34px; height: 50px; border-radius: 25px; background: rgba(255, 255, 255, 0.28); }
+  #handle { position: absolute; z-index: 9; bottom: 8px; left: 125px; width: 140px; height: 5px; border-radius: 3px; background: #fff; }
+
+  /* The finger */
+  #finger { position: absolute; z-index: 20; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; background: rgba(38, 150, 230, 0.38); box-shadow: 0 0 0 2.5px #fff, 0 4px 16px rgba(0, 0, 0, 0.45); }
+  #ripple { position: absolute; z-index: 19; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; box-shadow: 0 0 0 3px #2696e6; }
+</style>
+</head>
+<body>
+<div id="phone">
+  <div class="layer" id="home">
+    <div class="grid" id="grid"></div>
+    <div class="dock" id="dock"></div>
+    <div class="search only-android"></div>
+  </div>
+
+  <div class="layer" id="browser">
+    <img class="game" id="game-browser">
+    <div id="chrome" class="only-android">
+      <div class="address"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/></svg>xmoto.io</div>
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>
+      <div id="more"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" style="fill: currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></div>
+    </div>
+    <div id="safari" class="only-ios">
+      <div class="round"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <div class="address"><svg id="page-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h12"/></svg>xmoto.io<svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.6-5.7M17.5 2.5v4.2h-4.2"/></svg></div>
+      <div class="round"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 4.5A2 2 0 0 0 14 3H6a3 3 0 0 0-3 3v8a2 2 0 0 0 1.5 2"/></svg></div>
+    </div>
+  </div>
+
+  <div class="menu" id="menu"></div>
+
+  <div class="sheet only-ios" id="share">
+    <div class="site"><img src="../../web/icons/apple-touch-icon.png"><div><b>XMoto.io</b><span>xmoto.io</span></div></div>
+    <div class="people"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="people apps"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="round-actions">
+      <div><i></i><p class="bar"></p></div><div><i></i><p class="bar"></p></div><div><i></i><p class="bar"></p></div>
+      <div><i id="view-more"><svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></i>View More</div>
+    </div>
+    <div class="list" id="share-list"></div>
+  </div>
+  <div class="sheet only-ios" id="add">
+    <header><div><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></div>Add to Home Screen<div id="add-button">Add</div></header>
+    <div class="card site"><img src="../../web/icons/apple-touch-icon.png"><div><b>XMoto</b><span>https://xmoto.io/</span></div></div>
+    <div class="card switch-row">Open as Web App<div class="switch"></div></div>
+  </div>
+  <div class="sheet only-android" id="choice">
+    <div class="site"><img src="../../web/icons/icon-maskable-512.png"><div><b>XMoto.io</b><span>xmoto.io</span></div></div>
+    <div class="option" id="install"><svg viewBox="0 0 24 24"><path d="M13 3H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-4M17 3v8M13.5 8l3.5 3.5L20.500 8"/></svg><div>Install<p class="bar"></p></div></div>
+    <div class="option"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg><div>Create shortcut<p class="bar"></p></div></div>
+  </div>
+  <div class="layer only-android" id="confirm">
+    <div id="dialog"><h2>Install app</h2><div class="site"><img src="../../web/icons/icon-maskable-512.png"><div><b>XMoto.io</b><span>xmoto.io</span></div></div><footer><span>Cancel</span><span id="confirm-button">Install</span></footer></div>
+  </div>
+
+  <div class="layer" id="app"><img class="game" id="game-app"><img id="splash" class="only-android" src="../../web/icons/icon-maskable-512.png"></div>
+
+  <div id="status">9:41<svg viewBox="0 0 26 14" stroke="none"><rect x="1" y="2" width="21" height="10" rx="3" stroke="currentColor" stroke-width="1.2"/><rect x="3" y="4" width="14" height="6" rx="1.5" fill="currentColor" stroke="none"/><rect x="23.500" y="5" width="1.600" height="4" rx="0.8" fill="currentColor" stroke="none"/></svg></div>
+  <div id="island" class="only-ios"></div>
+  <div id="handle"></div>
+  <div id="ripple"></div>
+  <div id="finger"></div>
+</div>
+
+<script>
+  const system = new URLSearchParams(location.search).get('system') == 'ios' ? 'ios' : 'android';
+  document.body.className = system;
+  const $ = (id) => document.getElementById(id);
+
+  const ICONS = {
+    share:   '<svg viewBox="0 0 24 24"><path d="M12 14.500V3M8 6.500L12 2.800l4 3.700M7.500 10H6.500A1.500 1.500 0 0 0 5 11.500v8A1.500 1.500 0 0 0 6.500 21h11a1.500 1.500 0 0 0 1.500-1.500v-8a1.500 1.500 0 0 0-1.500-1.500h-1"/></svg>',
+    add:     '<svg viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="4.500"/><path d="M12 8v8M8 12h8"/></svg>',
+    install: '<svg viewBox="0 0 24 24"><path d="M13 3H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-4M17 3v8M13.500 8l3.500 3.500L20.500 8"/></svg>'
+  };
+  const grey = (width) => `<div class="row"><i class="dot"></i><p class="bar" style="width: ${width}px"></p></div>`;
+  const row  = (id, icon, text) => `<div class="row" id="${id}">${ICONS[icon]}<span>${text}</span></div>`;
+  $('menu').innerHTML = system == 'ios'
+    ? row('share-row', 'share', 'Share') + [120, 150, 96, 138, 110].map(grey).join('')
+    : [70, 130, 62, 88, 80, 104, 58, 92].map(grey).join('') + row('install-row', 'install', 'Install and create shortcut') + [96, 66].map(grey).join('');
+  $('share-list').innerHTML = [130, 96].map(grey).join('') + row('add-row', 'add', 'Add to Home Screen') + [110, 74].map(grey).join('');
+
+  const icon = '<div class="icon"><i></i><p class="bar"></p></div>';
+  $('grid').innerHTML = icon.repeat(10) + `<div class="icon" id="xmoto"><img src="../../web/icons/${system == 'ios' ? 'apple-touch-icon' : 'icon-maskable-512'}.png">XMoto</div>`;
+  $('dock').innerHTML = '<div class="icon"><i></i></div>'.repeat(4);
+
+  // The taps: [second, what is tapped]. The times of the steps written next to
+  // the video (web/install_help.js) follow them
+  const TAPS = {
+    android: [[2.8, 'more'], [4.9, 'install-row'], [6.7, 'install'], [8.4, 'confirm-button'], [11.4, 'xmoto']],
+    ios:     [[2.8, 'page-menu'], [4.5, 'share-row'], [6.3, 'view-more'], [8.1, 'add-row'], [10.4, 'add-button'], [13.2, 'xmoto']]
+  }[system];
+  const LENGTH = { android: 14.4, ios: 16.2 }[system];
+
+  const clamp = (value) => Math.max(0, Math.min(1, value));
+  const ease  = (value) => 1 - Math.pow(1 - clamp(value), 3);
+  const show  = (id, opacity, transform = '') => { const { style } = $(id); style.visibility = opacity > 0 ? '' : 'hidden'; style.opacity = opacity; style.transform = transform; };
+
+  window.seek = (time) => {
+    const since = (at, length = 0.35) => ease((time - at) / length); // (0 before "at", 1 after its length)
+    const taps  = TAPS.map(([at]) => at);
+    const open  = (from, to) => since(taps[from] + 0.1) * (1 - since(taps[to] + 0.1, 0.25)); // (shown from a tap to another)
+
+    // the menu
+    const menu = open(0, 1);
+    show('menu', clamp(menu * 2), `scale(${0.7 + 0.3 * menu})`);
+
+    // the sheets
+    const home = system == 'ios' ? 4 : 3; // (the tap that installs)
+    if (system == 'ios') {
+      const more = since(taps[2] + 0.1, 0.5);
+      const shared = since(taps[1] + 0.15, 0.5) * (1 - since(taps[4] + 0.1));
+      show('share', shared && 1, `translateY(${760 - shared * (470 + 290 * more)}px)`);
+      const add = since(taps[3] + 0.15, 0.5) * (1 - since(taps[4] + 0.1));
+      show('add', add && 1, `translateY(${760 - add * 760}px)`);
+    } else {
+      const choice = since(taps[1] + 0.15, 0.4) * (1 - since(taps[2] + 0.1, 0.3));
+      show('choice', choice && 1, `translateY(${330 - choice * 330}px)`);
+      const dialog = open(2, 3);
+      show('confirm', dialog, `scale(${1.04 - 0.04 * dialog})`);
+    }
+
+    // the home screen, then the icon of the game
+    const left = since(taps[home] + 0.45, 0.45), at = taps[home] + 1.2;
+    show('browser', 1 - left, `scale(${1 - 0.35 * left})`);
+    $('browser').style.borderRadius = `${left * 60}px`;
+    const pop = clamp((time - at) / 0.45);
+    show('xmoto', clamp(pop * 3), `scale(${pop < 1 ? 1 + Math.sin(pop * Math.PI * 1.5) * 0.18 * (1 - pop) - Math.pow(1 - pop, 3) * 0.7 : 1})`);
+
+    // the game opened: from its icon to the whole screen
+    const opened = since(taps[home + 1] + 0.15, 0.5);
+    const x = $('grid').offsetLeft + $('xmoto').offsetLeft, y = $('grid').offsetTop + $('xmoto').offsetTop;
+    show('app', clamp(opened * 4), `translate(${x * (1 - opened)}px, ${y * (1 - opened)}px) scale(${(62 + 328 * opened) / 390}, ${(62 + 782 * opened) / 844})`);
+    $('app').style.borderRadius = `${(1 - opened) * 90}px`;
+    if (system == 'android') { // (its splash screen: black, with the icon; no status bar then)
+      const loaded = since(taps[home + 1] + 0.95, 0.3);
+      show('game-app', loaded);
+      show('splash', 1 - loaded);
+      show('status', 1 - opened);
+    }
+
+    // the finger: over what it taps 0.8s before, pressed, then a ripple
+    for (const [at, id] of TAPS) if ($(id)) $(id).style.setProperty('--lit', time > at && time < at + 0.4 ? 0.18 : 0);
+    const next = TAPS.find(([at]) => time < at + 0.35);
+    if (!next || time < next[0] - 0.9) { show('finger', 0); show('ripple', 0); return; }
+    // (on the icon of a row or of an app: its text stays readable)
+    const [tap, id] = next, box = $(id).matches('.row, .option, .icon') ? $(id).firstElementChild : $(id);
+    // (once tapped, it stays where it was then: what is under it moves)
+    if (time >= tap && window.tapped != tap) { seek(tap - 0.001); window.tapped = tap; return seek(time); }
+    if (time < tap) { window.tapped = null; window.rect = box.getBoundingClientRect(); }
+    const rect = window.rect;
+    const place = `translate(${rect.left + rect.width / 2}px, ${rect.top + rect.height / 2}px)`;
+    const shown = since(tap - 0.9, 0.3), pressed = since(tap - 0.12, 0.12), gone = since(tap + 0.08, 0.27);
+    show('finger', shown * (1 - gone), `${place} scale(${1.35 - 0.35 * shown - 0.24 * pressed + 0.1 * gone})`);
+    const ripple = clamp((time - tap) / 0.35);
+    show('ripple', ripple && 1 - ripple, `${place} scale(${0.8 + ripple})`);
+  };
+  window.LENGTH = LENGTH;
+  seek(0);
+
+  // (opened in a browser: played)
+  if (!navigator.webdriver) requestAnimationFrame(function play(now) { seek(now / 1000 % LENGTH); requestAnimationFrame(play); });
+</script>
+</body>
+</html>

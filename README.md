@@ -38,8 +38,9 @@ versions used general physics engines, and can still be played:
  * **Phone and tablet:** the game fills the screen in landscape after a first
    tap. Lean back/forward under the left thumb, brake/throttle under the right
    one, a tap anywhere else changes the direction. It can be installed on the
-   home screen ("Add to home screen" in Chrome, Share > "Add to Home Screen" in
-   Safari). `?mobile=true` (or `false`) forces it.
+   home screen ("Install and create shortcut" in the menu of Chrome, Share >
+   "Add to Home Screen" in Safari: the logos at the bottom of the page, on a
+   computer, show how). `?mobile=true` (or `false`) forces it.
  * **Ghosts and replays:** your best run of each level is kept by the browser
    and becomes your ghost, with the world record of xmoto.org. The chips of
    the bar under the game show/hide them, their ▶ watches the run
@@ -137,7 +138,7 @@ The world-record replays of xmoto.org are in `records/` (not in git,
 
 ### Videos
 
-Both are filmed in the game by a script, image by image (they need the web
+They are filmed in the game by a script, image by image (they need the web
 server and ffmpeg).
 
 The video of this README (`web/images/demo.webp`, needs img2webp too): a run of
@@ -153,6 +154,13 @@ shots, their texts and their order are in `test/teaser/shots.js`.
     node test/teaser/compose.js           # the titles, the music, the video
     node test/teaser/compose.js --at=4.5  # only an image, at this second
     node test/teaser/compose.js --sound   # only the sound again, in the same video (--no-engine: without the bike)
+
+How to install the game on a phone (`web/videos/`, shown by `web/install_help.js`):
+the start screen of the game, in the menus of Chrome and Safari drawn by
+`test/install_videos/phone.html` (to update when these menus change).
+
+    node test/install_videos/record.js             # both (or only one: record.js ios)
+    node test/install_videos/record.js ios --at=5  # only an image, at this second
 
 ### Deployment
 
