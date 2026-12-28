@@ -34,7 +34,7 @@ versions used general physics engines, and can still be played:
    Backspace to go back to the last checkpoint, F for fullscreen.
    The arrows on the sides of the game go to the level before/after, the pill
    at the top right opens the list of levels (with the world records and your
-   best times).
+   best times, your favorites and the level packs of X-Moto).
  * **Phone and tablet:** the game fills the screen in landscape after a first
    tap. Lean back/forward under the left thumb, brake/throttle under the right
    one, a tap anywhere else changes the direction. It can be installed on the

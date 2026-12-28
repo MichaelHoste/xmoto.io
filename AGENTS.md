@@ -142,7 +142,11 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   with rsync): the replays of xmoto.org and `records/records.json` (level file
   => player, time, replay), from `node test/replays/download_world_records.js`.
   `data/Levels/levels.json` and `levels_list.json` come from
-  `node test/replays/build_levels_index.js` (run it after adding levels).
+  `node test/replays/build_levels_index.js` (run it after adding levels), with
+  `packs.json`: X-Moto's level packs (`LevelsManager::makePacks`), the standard
+  ones from the list of levels of xmoto.org (X-Moto's cache, or `--list=`: the
+  level files don't have them all), "Scripted levels" and "Physics levels" from
+  the files. `ordered`: the 7 packs whose levels have a position (`packnum`).
 - `yarn test:replays` plays the level normally while the bike follows a replay
   (`options.check_replay`, `ReplayBikePhysics` with `check: true`) and compares
   the events and the finish time. The replays are only that precise: 99.9% of
@@ -166,7 +170,9 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   `?level=`, the page opens the last level played (localStorage
   `xmoto-last-level`), else 943 (Green Hill Zone Act 1). The
   arrows on the sides go to the level before/after in the order of the list
-  (only the favorites if it shows them: `LevelPicker#neighbour`).
+  (only the favorites, or the pack, if it shows them: `LevelPicker#neighbour`).
+  The pill "Packs" of its filter: only the levels of a pack, in its order if it
+  has one. The levels X-Moto hides by default ("crappy") are shown.
 - The bar under the game (`src/replay_player.coffee`, hidden after 3s without
   moving the mouse on the container). Played: restart, sound, fullscreen, and
   "Race" with the chips "Your best" and "WR" (`Ghosts#toggle`; localStorage

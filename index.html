@@ -294,8 +294,8 @@
         }
 
         // prev and next buttons: the level before or after in the list of levels,
-        // in its order, only the favorites if it shows them (not its filter:
-        // LevelPicker#neighbour). The arrow nudges (blue), with a click;
+        // in its order, only the pack and the favorites if it shows them (not its
+        // filter: LevelPicker#neighbour). The arrow nudges (blue), with a click;
         // at the end of the list, it shakes (red) with a "bonk"
         var neighbour = function(delta) {
           if(picker) { var level = picker.neighbour(current, delta); return level && level.file }
@@ -360,12 +360,13 @@
           LocalRecords.times().then(function(times) { deferred.resolve(times || {}) }, function() { deferred.resolve({}) })
           return deferred.promise()
         }
-        $.when(load_json('records/records.json'), load_json('data/Levels/levels_list.json'), load_bests()).then(function(record_list, level_list, bests) {
+        $.when(load_json('records/records.json'), load_json('data/Levels/levels_list.json'), load_json('data/Levels/packs.json'), load_bests()).then(function(record_list, level_list, packs, bests) {
           records = record_list || {}
           levels  = level_list  || []
           picker  = new LevelPicker({
             levels:      levels,
             records:     records,
+            packs:       packs, // (the pill of the filter)
             bests:       bests,
             format_time: format_time,
             format_diff: format_diff,

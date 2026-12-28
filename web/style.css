@@ -630,16 +630,31 @@ html.lp-no-scroll {
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
+/* the filter: a box with the search icon, the pill of the packs, the text, the
+   × that clears it and the heart of the favorites */
 .lp-search {
-  position: relative;
+  box-sizing: border-box;
   flex: 1;
   display: flex;
   align-items: center;
+  min-width: 0;
+  height: 40px;
+  padding: 0 7px 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  cursor: text;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.lp-search:has(.lp-filter:focus) {
+  border-color: rgba(79, 192, 255, 0.6);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 0 3px rgba(79, 192, 255, 0.16);
 }
 
 .lp-search > svg {
-  position: absolute;
-  left: 11px;
+  flex: none;
   width: 17px;
   height: 17px;
   color: rgba(255, 255, 255, 0.45);
@@ -647,24 +662,17 @@ html.lp-no-scroll {
 }
 
 .lp-filter {
-  box-sizing: border-box;
-  width: 100%;
-  height: 40px;
-  padding: 0 72px 0 36px; /* (the search icon, the × that clears it, the heart of the favorites) */
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.07);
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px;
+  border: none;
+  outline: none;
+  background: transparent;
   color: #ffffff;
   font-family: inherit;
   font-size: 16px;
-  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
-}
-
-.lp-filter:focus {
-  outline: none;
-  border-color: rgba(79, 192, 255, 0.6);
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 0 0 3px rgba(79, 192, 255, 0.16);
+  text-overflow: ellipsis;
 }
 
 .lp-filter::placeholder {
@@ -917,11 +925,9 @@ html.lp-no-scroll {
   transform: scale(0.85);
 }
 
-/* the heart of the filter: only the favorites */
 /* the × that clears the filter (shown when there is a text) */
 .lp-clear {
-  position: absolute;
-  right: 40px;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -948,9 +954,166 @@ html.lp-no-scroll {
   height: 16px;
 }
 
-.lp-favorites-only {
+/* PACKS: the pill of the filter, discreet, in blue with the name of the pack
+   and a × once a pack is chosen */
+.lp-pack {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 26px;
+  margin: 0 2px 0 9px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.7);
+  transition: background 0.15s, color 0.15s;
+}
+
+.lp-pack:hover, .lp-pack:has([aria-expanded="true"]) {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.lp-pack.lp-chosen {
+  background: #4FC0FF;
+  color: #10141A;
+}
+
+.lp-pack.lp-chosen:hover {
+  background: #7FD3FF;
+}
+
+.lp-pack[hidden], .lp-pack-clear[hidden], .lp-pack-menu[hidden] {
+  display: none;
+}
+
+.lp-pack-button, .lp-pack-clear {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  border: none;
+  border-radius: 13px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lp-pack-button {
+  gap: 3px;
+  padding: 0 8px 0 12px;
+}
+
+.lp-pack-button .lp-pack-name {
+  max-width: 200px;
+}
+
+.lp-pack-button svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* (chosen: the × instead of the arrow) */
+.lp-chosen .lp-pack-button {
+  padding-right: 2px;
+}
+
+.lp-chosen .lp-pack-button svg {
+  display: none;
+}
+
+.lp-pack-clear {
+  padding: 0 8px 0 4px;
+  opacity: 0.65;
+}
+
+.lp-pack-clear:hover {
+  opacity: 1;
+}
+
+.lp-pack-clear svg {
+  width: 14px;
+  height: 14px;
+}
+
+.lp-pack-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* their menu, over the list, under the filter (its place: LevelPicker#show_packs) */
+.lp-pack-menu {
   position: absolute;
-  right: 8px;
+  z-index: 2;
+  box-sizing: border-box;
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 76px);
+  padding: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 14px;
+  background: #23262D;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  animation: lp-fade-in 0.12s ease-out;
+}
+
+/* (from top to bottom, each column as wide as its names) */
+.lp-pack-columns {
+  display: grid;
+  grid-template-rows: repeat(11, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(210px, auto);
+  align-items: end;
+  column-gap: 8px;
+}
+
+.lp-pack-group {
+  padding: 8px 10px 6px;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lp-pack-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #EDEDEE;
+  font-family: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lp-pack-option:hover, .lp-pack-option:focus-visible {
+  outline: none;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.lp-pack-option[aria-selected="true"] {
+  background: rgba(79, 192, 255, 0.18);
+  color: #7FD3FF;
+}
+
+.lp-pack-count {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* the heart of the filter: only the favorites */
+.lp-favorites-only {
   width: 28px;
   height: 28px;
   border-radius: 6px;
@@ -962,7 +1125,7 @@ html.lp-no-scroll {
   height: 17px;
 }
 
-.lp-favorites-only:focus-visible {
+.lp-favorites-only:focus-visible, .lp-pack-button:focus-visible, .lp-pack-clear:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px rgba(79, 192, 255, 0.35);
 }
@@ -2680,9 +2843,18 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
   padding: 6px 6px 6px 10px;
 }
 
-.lp-mobile .lp-filter {
-  height: 36px;
-  font-size: 16px; /* (16px: iOS doesn't zoom on the field) */
+.lp-mobile .lp-search {
+  height: 36px; /* (its text: 16px, or iOS zooms on the field) */
+}
+
+/* (3 columns: the small height of a phone held sideways) */
+.lp-mobile .lp-pack-menu {
+  max-height: calc(100% - 56px);
+}
+
+.lp-mobile .lp-pack-columns {
+  grid-template-rows: repeat(7, auto);
+  grid-auto-columns: auto;
 }
 
 .lp-mobile .lp-footer, .lp-mobile .lp-count {
