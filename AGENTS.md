@@ -221,6 +221,14 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
 - The page (windowed, not on a phone): the logo `web/images/logo.svg` with X-Moto's
   strawberry turning in its dot (`web/images/strawberry.png`), a "Fork me" pill.
 
+## Changelog
+
+The page xmoto.io/changelog (linked from the page of the game) is another repository,
+github.com/MichaelHoste/xmoto-changelog, in the folder `changelog/` (ignored by this
+one, uploaded apart with rsync): its README tells how to write a change, build the
+page and film the old versions of the game. A new change of the game that a player
+can see gets its `.md` file there, once it's committed here.
+
 ## Phones and tablets
 
 `web/mobile.js`, `options.mobile`, `src/touch_controls.coffee`. A touch screen
