@@ -338,6 +338,8 @@
         $("#next-level").on('click', function() { switch_level(1) })
                         .on('mouseenter', function() { this.title = arrow_title(1) })
 
+        $(".page-links a").on('click', function() { this.blur() }) // (back in the game, Enter restarts: it would open the link)
+
         $(document).on('dragover', function(event) { event.preventDefault() })
         $(document).on('drop', function(event) {
           var files = event.originalEvent.dataTransfer.files

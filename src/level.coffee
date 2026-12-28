@@ -377,7 +377,7 @@ class Level
   @fullscreen_element: ->
     document.fullscreenElement || document.webkitFullscreenElement
 
-  # The logo and the keys over the game of a visitor who arrives (a computer,
+  # The logo, the links and the keys over the game of a visitor who arrives (a computer,
   # fullscreen.js) leave for good: the first ride, another level
   @end_welcome: ->
     Level.welcomed = true

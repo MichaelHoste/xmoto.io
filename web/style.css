@@ -1942,9 +1942,9 @@ html:is(.mobile, .wide) body {
 }
 
 html:is(.mobile, .wide) body::before, html:is(.mobile, .wide) body::after,
-html:is(.mobile, .wide) :is(#deploy-info, .page-links),
+html:is(.mobile, .wide) #deploy-info,
 html.mobile #content > *:not(#xmoto):not(#loading),
-html.wide #content > *:not(#xmoto):not(#loading):not(#site-logo):not(#hint):not(#level-name) {
+html.wide #content > *:not(#xmoto):not(#loading):not(#site-logo):not(.page-links):not(#hint):not(#level-name) {
   display: none !important;
 }
 
@@ -2002,18 +2002,29 @@ html.wide #xmoto canvas {
   display: block;
 }
 
+/* (not "fixed": it would be a layer of its own, the logo over all of it. Like
+   this the logo, the links and the keys are over the game and its bar, and
+   under the list of levels) */
+html.wide #xmoto {
+  position: absolute;
+}
+
+html.wide body {
+  padding: 0;
+}
+
 /* WIDE: a computer, the game fills the window like on a phone (class "wide"
    of <html>, fullscreen.js; t or the button of the bar: the game in the
    page). Over the game until the first ride or another level (class "welcomed", Level.end_welcome):
    the logo of the page, white and bigger like on the start screen of a
-   phone, and the keys under it. Not over a watched replay nor the list of
-   levels */
+   phone, the links under it, and the keys at the bottom, above the bar. Not
+   over a watched replay nor the list of levels */
 html.wide #site-logo {
   --unit: calc(100vmin / 950);
   position: fixed;
   top: 7vh;
   bottom: auto;
-  z-index: 1;
+  z-index: 5;
   opacity: 1;
   filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.6));
   pointer-events: none;
@@ -2032,27 +2043,68 @@ html.wide.welcomed .site-logo-dot {
   animation-play-state: paused;
 }
 
-html.wide #hint {
+/* (the links: dark pills, like the level at the top right) */
+html.wide .page-links {
   position: fixed;
-  left: 0;
-  right: 0;
+  left: 50%;
+  right: auto;
   top: calc(7vh + 100vmin * 107 / 950 + 22px);
-  z-index: 1;
-  min-height: 0;
-  padding: 0;
-  pointer-events: none;
+  bottom: auto;
+  z-index: 5;
+  gap: 8px;
+  transform: translateX(-50%);
 }
 
-html.wide #hint .hint-item .key-cap {
-  border-color: rgba(255, 255, 255, 0.35);
+html.wide .page-links a {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 15px;
   background: rgba(0, 0, 0, 0.38);
   box-shadow: none;
   color: #ffffff;
 }
 
+html.wide .page-links a:hover {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+/* (the keys: light glass, the game behind them. A reminder of the keyboard, not
+   buttons like the dark ones of the bar below) */
+html.wide #hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 76px; /* (the bar: 46px) */
+  z-index: 5;
+  min-height: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+html.wide #hint .hint-item {
+  gap: 4px;
+}
+
+html.wide #hint .hint-item .key-cap {
+  min-width: 26px;
+  height: 26px;
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.5);
+  background-clip: padding-box; /* (not under the border) */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  color: rgba(0, 0, 0, 0.75);
+}
+
+html.wide #hint .hint-item .key-cap-wide {
+  min-width: 76px;
+}
+
 html.wide #hint .hint-item .hint-label {
-  color: #ffffff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  margin-left: 6px;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 14px;
+  font-weight: 500;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
 }
 
 /* (behind them, the shade at the top of the start screen of a phone: white
@@ -2067,12 +2119,12 @@ html.wide #xmoto::before {
   pointer-events: none;
 }
 
-html.wide :is(#site-logo, #hint), html.wide #xmoto::before {
+html.wide :is(#site-logo, .page-links, #hint), html.wide #xmoto::before {
   transition: opacity 0.6s, visibility 0s;
 }
 
-html.wide.welcomed :is(#site-logo, #hint),
-html.wide #content:has(#xmoto.rp-active, .lp-open) :is(#site-logo, #hint),
+html.wide.welcomed :is(#site-logo, .page-links, #hint),
+html.wide #content:has(#xmoto.rp-active, .lp-open) :is(#site-logo, .page-links, #hint),
 html.wide.welcomed #xmoto::before, html.wide #xmoto:is(.rp-active, :fullscreen)::before {
   opacity: 0;
   visibility: hidden;

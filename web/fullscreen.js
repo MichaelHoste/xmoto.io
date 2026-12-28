@@ -8,7 +8,7 @@
 // A computer has no start screen, the level is played at once, in 3 modes
 // (like a video of YouTube):
 // - wide (the default, class "wide" of <html>): the game fills the window,
-//   with the logo and the keys over it until the first ride or another
+//   with the logo, the links and the keys over it until the first ride or another
 //   level (class "welcomed", Level.end_welcome);
 // - windowed: the game in the page, with the links, the arrows, the keys.
 //   t or the button of the bar goes from one to the other (toggle_wide),

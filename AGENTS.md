@@ -200,9 +200,10 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
 - A computer has no start screen: the level is played at once, in 3 modes like
   a video of YouTube (`web/fullscreen.js`). Wide (the default, class `wide`
   on `<html>`): the game fills the window, laid out like on a phone, with the
-  logo and the keys of the page over it until the first ride or another level
-  (class `welcomed`, `Level.end_welcome`). Windowed: the game in the page, with the links, the arrows
-  and the keys; `t` (left to a level script that uses the key) or the button
+  logo and the links of the page over it, and the keys at the bottom, until the
+  first ride or another level (class `welcomed`, `Level.end_welcome`).
+  Windowed: the game in the page, with the links, the arrows and the keys;
+  `t` (left to a level script that uses the key) or the button
   of the bar switches (`XMotoFullscreen.toggle_wide`, localStorage
   `xmoto-windowed`; `?debug=true`, `?width=`, `?height=`: windowed).
   Fullscreen: `f`, the button, a double click. The game fits the window in
