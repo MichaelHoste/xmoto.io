@@ -219,7 +219,9 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   screen (`devicePixelRatio` between 1 and 2). Changing the antialiasing or the
   resolution starts the level again (`$.xmoto.reload`).
 - The page (windowed, not on a phone): the logo `web/images/logo.svg` with X-Moto's
-  strawberry turning in its dot (`web/images/strawberry.png`), a "Fork me" pill.
+  strawberry turning in its dot (`web/images/strawberry.png`); on its line,
+  at the right edge of the game, the links "Changelog" and "GitHub"
+  (`.page-links`).
 
 ## Changelog
 
