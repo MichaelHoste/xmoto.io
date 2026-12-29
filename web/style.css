@@ -1987,7 +1987,7 @@ html.mobile .fps-meter {
   height: var(--screen);
   aspect-ratio: 390 / 844;
   border: 7px solid #08090b; /* (the edge of the phone) */
-  border-radius: 40px;
+  border-radius: calc(var(--screen) / 15); /* (40px, less in a short window: the clock of the phone stays whole) */
   background: #08090b;
   box-shadow: 0 0 0 1.5px #5B626C, 0 14px 32px rgba(20, 30, 45, 0.35);
 }
