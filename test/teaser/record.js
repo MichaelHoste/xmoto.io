@@ -117,13 +117,13 @@ class Recorder {
       Object.getPrototypeOf(xmoto_level.scene.messages).add = () => {};
       xmoto_level.scene.messages.clear();
     });
-    await this.page.addStyleTag({ content: '#level-name, #hint, #site-logo { display: none !important }' });
+    await this.page.addStyleTag({ content: '#hint, #site-logo { display: none !important }' });
   }
 
   async loaded(level) {
     await this.page.waitForFunction((file) => {
       const level = window.xmoto_level;
-      return level && level.scene && level.moto && level.replay_player && level.replay_player.element && (!file || level.options.level_name == file || level !== window.__old_level);
+      return level && level.scene && level.moto && level.replay_player && level.replay_player.element && (!file || level !== window.__old_level);
     }, level, { timeout: 30000, polling: 50 });
     await this.page.waitForTimeout(500);
   }

@@ -170,7 +170,7 @@ html:is(.mobile, .wide) .app-links {
   transform: translateX(-50%);
   line-height: 0;
   opacity: 0.6; /* (discreet next to the game) */
-  transition: opacity 0.2s;
+  transition: opacity 0.6s; /* (it comes back from the game: html.welcome) */
   user-select: none;
   -webkit-user-select: none;
 }
@@ -197,6 +197,7 @@ html:is(.mobile, .wide) .app-links {
 
 #site-logo:hover {
   opacity: 0.8;
+  transition-duration: 0.2s;
 }
 
 #site-logo:hover .site-logo-dot {
@@ -240,7 +241,7 @@ html:is(.mobile, .wide) .app-links {
 #xmoto {
   position: relative;
   box-shadow: 0px 0px 30px #888;
-  user-select: none; /* (a game: no text selected, ex. the name of the level) */
+  user-select: none; /* (a game: no text selected) */
   -webkit-user-select: none;
 }
 
@@ -290,7 +291,7 @@ html:is(.mobile, .wide) .app-links {
   color: #999999;
 }
 
-#loading, #level-name {
+#loading {
   font-family: "Helvetica Neue",Helvetica,Arial,sans-serif;
   font-size: 19px;
   position: absolute;
@@ -305,26 +306,8 @@ html:is(.mobile, .wide) .app-links {
   color: white;
 }
 
-#level-name {
-  opacity: 0.0;
-}
-
-#level-name.fade-out {
-  animation: fadeOut 1.7s ease-in-out forwards;
-}
-
-@keyframes fadeOut {
-  0% {
-    opacity: 0.6;
-  }
-  100% {
-    opacity: 0;
-    visibility: hidden; /* prevents it from blocking clicks after fading */
-  }
-}
-
-/* (the keys, centered under the game, or over it when it fills the window:
-   html.wide #hint. The same light glass) */
+/* (the keys, until the first ride (WELCOME below): centered under the game, or
+   over it when it fills the window: html.wide #hint. The same light glass) */
 #hint {
   display: flex;
   align-items: center;
@@ -599,12 +582,6 @@ html:not(.mobile) #levels-block .level-favorite-button:hover {
 html:not(.mobile) #content:has(.rp-player.rp-idle) #levels-block {
   opacity: 0;
   pointer-events: none;
-}
-
-/* (a computer: the line under the game, the keys, as high as when the level
-   was in it: the game doesn't move, centered on the height of the page) */
-html:not(.mobile) #hint {
-  min-height: 27px;
 }
 
 /* (a phone: as high as the buttons beside it, for the fingers; the name
@@ -2341,13 +2318,8 @@ html:is(.mobile, .wide) body {
 html:is(.mobile, .wide) body::before, html:is(.mobile, .wide) body::after,
 html:is(.mobile, .wide) #deploy-info,
 html.mobile #content > *:not(#xmoto):not(#loading),
-html.wide #content > *:not(#xmoto):not(#loading):not(#site-logo):not(.page-links):not(#hint):not(#level-name) {
+html.wide #content > *:not(#xmoto):not(#loading):not(#site-logo):not(.page-links):not(#hint) {
   display: none !important;
-}
-
-/* (not "display": its animation would start again, back in the page) */
-html.wide #level-name {
-  visibility: hidden !important;
 }
 
 /* (a level loading: in the middle of the screen) */
@@ -2410,16 +2382,17 @@ html.wide body {
   padding: 0;
 }
 
-/* WIDE: a computer, the game fills the window like on a phone (class "wide"
-   of <html>, fullscreen.js; t or the button of the bar: the game in the
-   page). Over the game until the first ride or another level (class "welcomed", Level.end_welcome):
-   the logo of the page, white and bigger like on the start screen of a
-   phone, the links under it, and the keys at the bottom, above the bar. Not
-   over a watched replay nor the list of levels */
-html.wide #site-logo {
-  --unit: calc(100vmin / 950);
-  position: fixed;
-  top: 7vh;
+/* WELCOME: a computer, until the first ride or another level
+   (Level.end_welcome): the logo of the page is over the game, white and bigger
+   like on the start screen of a phone, and the keys are shown. Not over a
+   watched replay nor the list of levels. The classes of <html>:
+   - "wide" (fullscreen.js; t or the button of the bar): the game fills the
+     window like on a phone, with the links over it too, under the logo, and
+     the keys at the bottom, above the bar;
+   - "welcome", from the start: the logo is over the game in the page too;
+   - "welcomed", at the end: they fade out, then "welcome" is removed. In the
+     page, the logo fades in at its place, above the game */
+html:is(.wide, .welcome) #site-logo {
   bottom: auto;
   z-index: 5;
   opacity: 1;
@@ -2427,11 +2400,22 @@ html.wide #site-logo {
   pointer-events: none;
 }
 
-html.wide #site-logo img {
+html.welcome #site-logo {
+  --unit: 0.63px; /* (the game of the page: 600px high) */
+  top: 42px;
+}
+
+html.wide #site-logo {
+  --unit: calc(100vmin / 950);
+  position: fixed;
+  top: 7vh;
+}
+
+html:is(.wide, .welcome) #site-logo img {
   filter: brightness(0) invert(1);
 }
 
-html.wide .site-logo-dot {
+html:is(.wide, .welcome) .site-logo-dot {
   animation-play-state: running;
 }
 
@@ -2473,7 +2457,6 @@ html.wide #hint {
   right: 0;
   bottom: 76px; /* (the bar: 46px) */
   z-index: 5;
-  min-height: 0;
   padding: 0;
   pointer-events: none;
 }
@@ -2483,10 +2466,15 @@ html.wide #hint .hint-item .hint-label {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
 }
 
+/* (the game isn't drawn yet: white letters on black, not on the page) */
+html.welcome #xmoto:not(:has(canvas)) {
+  background: #000000;
+}
+
 /* (behind them, the shade at the top of the start screen of a phone: white
    letters over a cloud. Round, the time in the corner stays clear. In the
    game, under its buttons; it leaves with them) */
-html.wide #xmoto::before {
+html:is(.wide, .welcome) #xmoto::before {
   content: "";
   position: absolute;
   inset: 0 0 50%;
@@ -2495,16 +2483,21 @@ html.wide #xmoto::before {
   pointer-events: none;
 }
 
-html.wide :is(#site-logo, .page-links, #hint), html.wide #xmoto::before {
+html:is(.wide, .welcome) #site-logo, html.wide :is(.page-links, #hint), html:is(.wide, .welcome) #xmoto::before {
   transition: opacity 0.6s, visibility 0s;
 }
 
-html.wide.welcomed :is(#site-logo, .page-links, #hint),
-html.wide #content:has(#xmoto.rp-active, .lp-open) :is(#site-logo, .page-links, #hint),
-html.wide.welcomed #xmoto::before, html.wide #xmoto:is(.rp-active, :fullscreen)::before {
+html:is(.wide, .welcome).welcomed #site-logo, html.wide.welcomed .page-links, html.welcomed #hint,
+html:is(.wide, .welcome) #content:has(.lp-open) #site-logo, html.wide #content:has(.lp-open) :is(.page-links, #hint),
+html:is(.wide, .welcome).welcomed #xmoto::before, html:is(.wide, .welcome) #xmoto:fullscreen::before {
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.6s, visibility 0s 0.6s;
+}
+
+/* (once they have left, t doesn't fade them again, in the window or in the page) */
+html.wide.welcomed:not(.welcome) :is(#site-logo, .page-links) {
+  display: none;
 }
 
 /* (the button of the bar: a computer, not in fullscreen) */
@@ -2658,10 +2651,6 @@ html.mobile-fullscreen .tc-fullscreen, html.mobile-fullscreen .rp-fullscreen {
 .start-screen.start-hidden {
   opacity: 0;
   pointer-events: none;
-}
-
-.starting #level-name {
-  visibility: hidden;
 }
 
 /* (#site-logo, bigger, its letters white) */

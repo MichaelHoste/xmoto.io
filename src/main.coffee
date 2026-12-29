@@ -37,9 +37,8 @@ $.xmoto = (level_filename, options = {}) ->
     defaults =
 
       # Selectors
-      container:  '#xmoto'      # empty div where the game will be created
-      loading:    '#loading'    # loading selector
-      level_name: '#level-name' # level name selector
+      container: '#xmoto'   # empty div where the game will be created
+      loading:   '#loading' # loading selector
 
       # Size
       width:  800

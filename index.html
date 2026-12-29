@@ -70,9 +70,6 @@
         Loading, please wait...
       </div>
 
-      <div id="level-name">
-      </div>
-
       <div id="hint">
         <span class="hint-item">
           <span class="key-cap">
@@ -174,7 +171,6 @@
         if(mobile) XMotoFullscreen.show_start_screen(document.getElementById('xmoto'), function() {
           var level = window.xmoto_level
           if(!level || !level.scene) return
-          level.show_level_name() // (hidden by the start screen)
           if(level.options.playable) level.need_to_restart = true
           else if(level.replay_player && level.replay_player.element) level.replay_player.seek(0)
         })

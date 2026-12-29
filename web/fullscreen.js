@@ -9,8 +9,9 @@
 // (like a video of YouTube):
 // - wide (the default, class "wide" of <html>): the game fills the window,
 //   with the logo, the links and the keys over it until the first ride or another
-//   level (class "welcomed", Level.end_welcome);
-// - windowed: the game in the page, with the links, the arrows, the keys.
+//   level (Level.end_welcome);
+// - windowed: the game in the page, with the links and the arrows. Until then,
+//   the logo is over the game too (class "welcome") and the keys under it.
 //   t or the button of the bar goes from one to the other (toggle_wide),
 //   kept by the browser (localStorage xmoto-windowed);
 // - fullscreen: f, the button of the bar, a double click, from both
@@ -26,6 +27,7 @@
       try { windowed = windowed || localStorage.getItem('xmoto-windowed') === 'true'; } catch (e) {}
       this.wide = !windowed;
       document.documentElement.classList.toggle('wide', this.wide);
+      document.documentElement.classList.add('welcome'); // (removed by Level.end_welcome)
     },
 
     // The game in the window or in the page (not in fullscreen: it has no
@@ -54,7 +56,7 @@
         '<div class="start-text">Tap to play</div>';
       container.appendChild(start);
       this.starting = true;
-      document.documentElement.classList.add('starting'); // (the name of the level waits)
+      document.documentElement.classList.add('starting'); // (the buttons of the game wait)
 
       var self = this;
       var show = function() {

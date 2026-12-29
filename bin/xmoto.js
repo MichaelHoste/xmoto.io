@@ -1326,12 +1326,11 @@
       if (this.fills_window()) {
         this.enter_fullscreen();
       }
-      if (Level.arrived) { // (another level)
+      if (Level.arrived || !this.options.playable) { // (another level, a watched replay)
         Level.end_welcome();
       }
       Level.arrived = true;
-      this.hide_loading();
-      return this.show_level_name();
+      return this.hide_loading();
     }
 
     // Another level is loaded: this one stops its music, sounds and keys
@@ -1503,16 +1502,6 @@
       return $(this.options.loading).hide();
     }
 
-    show_level_name() {
-      var selector;
-      selector = $(this.options.level_name);
-      selector.text(this.infos.name);
-      // Force animation refresh
-      selector.removeClass('fade-out');
-      selector[0].offsetWidth;
-      return selector.addClass('fade-out');
-    }
-
     // The level as it was at the start (blocks and entities moved by the
     // script, strawberries...)
     reset_level_state() {
@@ -1614,10 +1603,19 @@
     }
 
     // The logo, the links and the keys over the game of a visitor who arrives (a computer,
-    // fullscreen.js) leave for good: the first ride, another level
+    // fullscreen.js) leave for good: the first ride, another level. They fade out,
+    // then the logo takes its place in the page (style.css: WELCOME)
     static end_welcome() {
+      var root;
+      if (Level.welcomed) {
+        return;
+      }
       Level.welcomed = true;
-      return document.documentElement.classList.add('welcomed');
+      root = document.documentElement.classList;
+      root.add('welcomed');
+      return setTimeout((function() {
+        return root.remove('welcome');
+      }), 600);
     }
 
     // A computer: the game in the window or in the page (fullscreen.js)
@@ -1861,7 +1859,6 @@
         // Selectors
         container: '#xmoto', // empty div where the game will be created
         loading: '#loading', // loading selector
-        level_name: '#level-name', // level name selector
         
         // Size
         width: 800,

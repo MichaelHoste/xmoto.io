@@ -171,11 +171,10 @@ class Level
     @replay_player.init()
     @touch_controls.init()
     @enter_fullscreen() if @fills_window()
-    Level.end_welcome() if Level.arrived # (another level)
+    Level.end_welcome() if Level.arrived || !@options.playable # (another level, a watched replay)
     Level.arrived = true
 
     @hide_loading()
-    @show_level_name()
 
   # Another level is loaded: this one stops its music, sounds and keys
   destroy: ->
@@ -295,15 +294,6 @@ class Level
   hide_loading: ->
     $(@options.loading).hide()
 
-  show_level_name: ->
-    selector = $(@options.level_name)
-    selector.text(@infos.name)
-
-    # Force animation refresh
-    selector.removeClass('fade-out')
-    selector[0].offsetWidth
-    selector.addClass('fade-out')
-
   # The level as it was at the start (blocks and entities moved by the
   # script, strawberries...)
   reset_level_state: ->
@@ -378,10 +368,14 @@ class Level
     document.fullscreenElement || document.webkitFullscreenElement
 
   # The logo, the links and the keys over the game of a visitor who arrives (a computer,
-  # fullscreen.js) leave for good: the first ride, another level
+  # fullscreen.js) leave for good: the first ride, another level. They fade out,
+  # then the logo takes its place in the page (style.css: WELCOME)
   @end_welcome: ->
+    return if Level.welcomed
     Level.welcomed = true
-    document.documentElement.classList.add('welcomed')
+    root = document.documentElement.classList
+    root.add('welcomed')
+    setTimeout((-> root.remove('welcome')), 600)
 
   # A computer: the game in the window or in the page (fullscreen.js)
   toggle_wide: ->

@@ -211,8 +211,10 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   a video of YouTube (`web/fullscreen.js`). Wide (the default, class `wide`
   on `<html>`): the game fills the window, laid out like on a phone, with the
   logo and the links of the page over it, and the keys at the bottom, until the
-  first ride or another level (class `welcomed`, `Level.end_welcome`).
-  Windowed: the game in the page, with the links, the arrows and the keys;
+  first ride or another level (`Level.end_welcome`).
+  Windowed: the game in the page, with the links and the arrows; the logo starts
+  over the game too (class `welcome`), the keys under it, they fade out at the
+  same time (`welcomed`), then the logo fades in above it (`welcome` removed);
   `t` (left to a level script that uses the key) or the button
   of the bar switches (`XMotoFullscreen.toggle_wide`, localStorage
   `xmoto-windowed`; `?debug=true`, `?width=`, `?height=`: windowed).
