@@ -2765,7 +2765,7 @@
           if (this.level.preview()) { // (behind the start screen)
             return this.hide_bar_later(IDLE_TIME);
           }
-          if (delay > 0 && $(LINKS_OVER_GAME).is(':hover')) {
+          if (delay > 0 && $(`${LINKS_OVER_GAME}:hover`).length) {
             return this.hide_bar_later(IDLE_TIME);
           }
           if (delay > 0 && !this.level.options.mobile && this.element.find('.rp-bar:hover').length) { // (a phone: :hover stays after a tap)

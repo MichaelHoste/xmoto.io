@@ -465,7 +465,7 @@ class ReplayPlayer
     @idle_timer = setTimeout(=>
       return if !@element || (@watching && @level.paused) || @dragging || @element.find('.rp-speed-menu').hasClass('rp-open')
       return @hide_bar_later(IDLE_TIME) if @level.preview() # (behind the start screen)
-      return @hide_bar_later(IDLE_TIME) if delay > 0 && $(LINKS_OVER_GAME).is(':hover')
+      return @hide_bar_later(IDLE_TIME) if delay > 0 && $("#{LINKS_OVER_GAME}:hover").length
       return if delay > 0 && !@level.options.mobile && @element.find('.rp-bar:hover').length # (a phone: :hover stays after a tap)
       @element.addClass('rp-idle')
     , delay)
