@@ -120,40 +120,50 @@ html:is(.mobile, .wide) .app-links {
    of the changelog (changelog/tools/page.html) */
 .page-links {
   position: absolute;
-  top: 16px;
+  top: 12px;
   right: max(24px, calc(50% - 500px));
   display: flex;
-  gap: 6px;
+  gap: 29px;
 }
 
+/* (light words, like the logo, with a thin line between them) */
 .page-links a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 26px;
-  padding: 0 12px;
-  border-radius: 13px;
-  background: rgba(0, 0, 0, 0.05);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
-  color: #555555;
+  color: #5b626d;
   font-family: "Helvetica Neue",Helvetica,Arial,sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-size: 14px;
   text-decoration: none;
+  text-underline-offset: 4px;
   white-space: nowrap;
-  transition: background 0.15s, color 0.15s;
+  transition: color 0.15s;
+}
+
+.page-links a + a::before {
+  content: "";
+  position: absolute;
+  left: -15px; /* (the middle of the gap) */
+  width: 1px;
+  height: 12px;
+  background: rgba(0, 0, 0, 0.2);
 }
 
 .page-links a:hover {
-  background: rgba(0, 0, 0, 0.09);
   color: #222222;
+  text-decoration: underline 1px;
+}
+
+.page-links a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 
 .page-links svg {
-  margin-left: -3px;
-  width: 15px;
-  height: 15px;
+  height: 16px;
 }
 
 /* XMoto.io above the game (out of the layout: the game doesn't move):
@@ -1830,7 +1840,7 @@ html:not(.mobile) :is(.rp-button, .rp-ghost-action, .lp-close):active,
   filter: brightness(1.25);
 }
 
-html:not(.mobile) :is(.fp-button, .page-links a, .app-links button):active, .fp-button.tc-pressed {
+html:not(.mobile) :is(.fp-button, .app-links button):active, .fp-button.tc-pressed {
   scale: 0.96;
 }
 
@@ -1846,7 +1856,7 @@ html:not(.mobile) :is(#prev-level, #next-level):active {
   color: #555555;
 }
 
-html:not(.mobile) :is(.rp-button, .rp-ghost-action, .rp-ghost-toggle, .lp-close, .level-picker-button, .fp-button, .page-links a, .app-links button) {
+html:not(.mobile) :is(.rp-button, .rp-ghost-action, .rp-ghost-toggle, .lp-close, .level-picker-button, .fp-button, .app-links button) {
   transition: scale 0.1s, filter 0.1s, background 0.15s, box-shadow 0.15s, color 0.15s, opacity 0.3s;
 }
 
@@ -2421,29 +2431,23 @@ html.wide.welcomed .site-logo-dot {
   animation-play-state: paused;
 }
 
-/* (the links: dark pills, like the level at the top right) */
+/* (the links: white words, like the ones of the keys) */
 html.wide .page-links {
   position: fixed;
   left: 50%;
   right: auto;
   top: calc(7vh + 100vmin * 107 / 950 + 22px);
-  bottom: auto;
   z-index: 5;
-  gap: 8px;
   transform: translateX(-50%);
 }
 
 html.wide .page-links a {
-  height: 30px;
-  padding: 0 14px;
-  border-radius: 15px;
-  background: rgba(0, 0, 0, 0.38);
-  box-shadow: none;
   color: #ffffff;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.75));
 }
 
-html.wide .page-links a:hover {
-  box-shadow: inset 0 0 0 15px rgba(255, 255, 255, 0.14); /* (lit over the dark, like the level) */
+html.wide .page-links a + a::before {
+  background: rgba(255, 255, 255, 0.4);
 }
 
 /* (the keys, over the game: a reminder of the keyboard, not buttons like the ones
