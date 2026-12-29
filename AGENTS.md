@@ -242,6 +242,13 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   (only what is tapped is written, the rest is grey); the times of the steps
   follow its `TAPS`.
 
+## Visits
+
+`web/stats.js` counts the visits and the runs with GoatCounter (stats.xmoto.io), only on
+the host xmoto.io. Nothing in `src/` for it: it looks at `xmoto_level` (`options.playable`,
+`moto.started`, `recorder`, `recorder.finished`, `file`, `infos.name`): follow it when one of
+them changes. The server: `stats/` (not in git).
+
 ## Changelog
 
 The page xmoto.io/changelog (linked from the page of the game) is another repository,
