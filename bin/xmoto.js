@@ -2145,7 +2145,7 @@
   }).call(this);
 
   ReplayPlayer = (function() {
-    var GHOSTS, HIDDEN_MOVE, ICONS, IDLE_TIME, JUMP, SPEEDS;
+    var GHOSTS, HIDDEN_MOVE, ICONS, IDLE_TIME, JUMP, LINKS_OVER_GAME, SPEEDS;
 
     // The bar at the bottom of the game (hidden after a while without moving the
     // mouse), the same for a level played and a watched replay.
@@ -2348,8 +2348,10 @@
             if (!this.near_hidden(event)) {
               return this.show_bar();
             }
-          }).on('mouseleave.rp-idle', () => {
-            return this.hide_bar_later(0);
+          }).on('mouseleave.rp-idle', (event) => {
+            var over_links;
+            over_links = $(event.relatedTarget).closest(LINKS_OVER_GAME).length;
+            return this.hide_bar_later(over_links ? IDLE_TIME : 0);
           });
         }
         if (this.watching) {
@@ -2763,6 +2765,9 @@
           if (this.level.preview()) { // (behind the start screen)
             return this.hide_bar_later(IDLE_TIME);
           }
+          if (delay > 0 && $(LINKS_OVER_GAME).is(':hover')) {
+            return this.hide_bar_later(IDLE_TIME);
+          }
           if (delay > 0 && !this.level.options.mobile && this.element.find('.rp-bar:hover').length) { // (a phone: :hover stays after a tap)
             return;
           }
@@ -2795,6 +2800,10 @@
     HIDDEN_MOVE = 40; // px of the mouse, after a click that hides the bar, to show it again
 
     IDLE_TIME = 3000; // ms without moving the mouse (or a tap): the bar is hidden
+
+    
+    // (the links of the page, when the game fills the window: over it, not in its container)
+    LINKS_OVER_GAME = 'html.wide .page-links';
 
     ICONS = {
       play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',

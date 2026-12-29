@@ -30,6 +30,9 @@ class ReplayPlayer
   HIDDEN_MOVE = 40   # px of the mouse, after a click that hides the bar, to show it again
   IDLE_TIME   = 3000 # ms without moving the mouse (or a tap): the bar is hidden
 
+  # (the links of the page, when the game fills the window: over it, not in its container)
+  LINKS_OVER_GAME = 'html.wide .page-links'
+
   ICONS =
     play:       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>'
     pause:      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>'
@@ -186,7 +189,9 @@ class ReplayPlayer
       @container.on('pointerdown.rp-idle pointerup.rp-idle', => @show_bar() if !@idle())
     else
       @container.on('mousemove.rp-idle', (event) => @show_bar() if !@near_hidden(event))
-                .on('mouseleave.rp-idle', => @hide_bar_later(0))
+                .on('mouseleave.rp-idle', (event) =>
+                  over_links = $(event.relatedTarget).closest(LINKS_OVER_GAME).length
+                  @hide_bar_later(if over_links then IDLE_TIME else 0))
 
     if @watching then @bind_replay() else @bind_game()
 
@@ -460,6 +465,7 @@ class ReplayPlayer
     @idle_timer = setTimeout(=>
       return if !@element || (@watching && @level.paused) || @dragging || @element.find('.rp-speed-menu').hasClass('rp-open')
       return @hide_bar_later(IDLE_TIME) if @level.preview() # (behind the start screen)
+      return @hide_bar_later(IDLE_TIME) if delay > 0 && $(LINKS_OVER_GAME).is(':hover')
       return if delay > 0 && !@level.options.mobile && @element.find('.rp-bar:hover').length # (a phone: :hover stays after a tap)
       @element.addClass('rp-idle')
     , delay)

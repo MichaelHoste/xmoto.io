@@ -2462,7 +2462,7 @@ html.wide .page-links a {
 }
 
 html.wide .page-links a:hover {
-  background: rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 0 0 15px rgba(255, 255, 255, 0.14); /* (lit over the dark, like the level) */
 }
 
 /* (the keys, over the game: a reminder of the keyboard, not buttons like the ones
