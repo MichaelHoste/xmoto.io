@@ -115,12 +115,13 @@ html:is(.mobile, .wide) .app-links {
   color: black;
 }
 
-/* The links to the changelog and to the source code: above the game, at its
-   right edge, on the line of the logo (out of the layout, like it) */
+/* The links to the changelog and to the source code: at the top of the page, at
+   the right edge of the game (1000px wide, centered). The same look as the ones
+   of the changelog (changelog/tools/page.html) */
 .page-links {
   position: absolute;
-  right: 0;
-  bottom: calc(100% + 41px);
+  top: 16px;
+  right: max(24px, calc(50% - 500px));
   display: flex;
   gap: 6px;
 }
@@ -222,10 +223,6 @@ html:is(.mobile, .wide) .app-links {
   #site-logo {
     --unit: 0.21px;
     bottom: calc(100% + 24px);
-  }
-
-  .page-links {
-    bottom: calc(100% + 22px);
   }
 }
 
@@ -2317,8 +2314,8 @@ html:is(.mobile, .wide) body {
 
 html:is(.mobile, .wide) body::before, html:is(.mobile, .wide) body::after,
 html:is(.mobile, .wide) #deploy-info,
-html.mobile #content > *:not(#xmoto):not(#loading),
-html.wide #content > *:not(#xmoto):not(#loading):not(#site-logo):not(.page-links):not(#hint) {
+html.mobile .page-links, html.mobile #content > *:not(#xmoto):not(#loading),
+html.wide #content > *:not(#xmoto):not(#loading):not(#site-logo):not(#hint) {
   display: none !important;
 }
 
@@ -2488,7 +2485,7 @@ html:is(.wide, .welcome) #site-logo, html.wide :is(.page-links, #hint), html:is(
 }
 
 html:is(.wide, .welcome).welcomed #site-logo, html.wide.welcomed .page-links, html.welcomed #hint,
-html:is(.wide, .welcome) #content:has(.lp-open) #site-logo, html.wide #content:has(.lp-open) :is(.page-links, #hint),
+html:is(.wide, .welcome) #content:has(.lp-open) #site-logo, html.wide:has(.lp-open) :is(.page-links, #hint),
 html:is(.wide, .welcome).welcomed #xmoto::before, html:is(.wide, .welcome) #xmoto:fullscreen::before {
   opacity: 0;
   visibility: hidden;

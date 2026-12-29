@@ -232,9 +232,10 @@ github.com/xmoto/xmoto) ported instead of a physics engine.
   screen (`devicePixelRatio` between 1 and 2). Changing the antialiasing or the
   resolution starts the level again (`$.xmoto.reload`).
 - The page (windowed, not on a phone): the logo `web/images/logo.svg` with X-Moto's
-  strawberry turning in its dot (`web/images/strawberry.png`); on its line,
-  at the right edge of the game, the links "Changelog" and "GitHub"
-  (`.page-links`). At the bottom, the logos of Android and iOS (`.app-links`):
+  strawberry turning in its dot (`web/images/strawberry.png`); at the
+  top of the page, at the right edge of the game, the links "Changelog" and
+  "GitHub" (`.page-links`), like the ones of the changelog ("Blog (old)",
+  "Play", "GitHub"). At the bottom, the logos of Android and iOS (`.app-links`):
   how to install the game on a phone (`web/install_help.js`), a dialog with a
   video of a phone next to its steps, the one shown is lit. The videos are
   filmed by `test/install_videos/record.js` in a phone drawn by `phone.html`
